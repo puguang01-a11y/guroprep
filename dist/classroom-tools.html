@@ -66,6 +66,20 @@ details.more summary{cursor:pointer;color:var(--brand);font-weight:600;font-size
 .confirm{display:none;background:var(--warn-soft);border-top:1px solid #f0d9a8;padding:8px 12px;font-size:14px}
 .confirm.show{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .aibox{display:none;background:#f1f6ff;border-bottom:1px solid #d6e2f5;padding:10px 12px;font-size:14px}.aibox.show{display:block}.aibox textarea{display:block;width:100%;min-height:64px;margin:6px 0;font:inherit;padding:8px;border:1px solid #c9d6ea;border-radius:8px;box-sizing:border-box}.ai-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.ai-st{color:#3b4a63}
+.ideas{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 2px}.ideas button{font:inherit;font-size:13px;border:1px solid #c9d6ea;background:#fff;border-radius:999px;padding:4px 10px;cursor:pointer;color:var(--brand)}
+.airate{border-top:1px solid var(--line);background:#fafbfc;border-radius:0 0 10px 10px;padding:10px 12px;font-size:14px}
+.airate .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.airate button.rate{font:inherit;font-size:14px;font-weight:600;border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;cursor:pointer;color:var(--ink)}
+.airate button.rate.on{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}.airate button.rate.down.on{background:var(--warn-soft);border-color:var(--warn);color:var(--warn)}
+.airate .why{display:none;margin-top:8px}.airate .why.show{display:block}.airate .why input{width:100%;margin-top:6px}
+.airate .fbrow button{font-size:13px;padding:5px 11px}
+.howto{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0;padding:0;list-style:none}
+.howto li{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;font-size:14px;display:flex;gap:8px;align-items:flex-start}
+.howto li small{display:block;color:var(--muted);font-size:12.5px}
+@media (max-width:560px){.howto{gap:5px}.howto li{padding:7px 6px;font-size:12.5px;gap:5px;flex-direction:column;align-items:center;text-align:center}.howto li small{display:none}}
+.compsearch{width:100%;margin-bottom:8px}.comp.nohit,.wk.nohit{display:none}.nores{display:none}.nores.show{display:block}
+.jump{position:fixed;right:14px;bottom:18px;z-index:8;box-shadow:0 4px 14px rgba(27,36,51,.25);border-radius:999px;padding:10px 16px}
+@media print{.jump{display:none}}
 .lvls{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
 .item{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0;background:#fff}
 .item .q{font-weight:500}
@@ -113,12 +127,16 @@ footer{font-size:12px;color:var(--muted);margin-top:24px}
 <div class="wrap">
   <header class="top">
     <h1>GuroPrep</h1><span class="by">by GuroWorks · Prepare your next lesson</span>
-    <a class="btn small ghost" href="#weeklyPrep">Weekly prep pack</a> · <a style="color:inherit" href="./teacher-originals.html">Teacher originals</a> · <a style="color:inherit" href="./careers.html">Teach online</a>
+    <a class="btn small ghost" href="#weeklyPrep">Weekly prep pack</a> · <a style="color:inherit" href="./index.html">Lesson workspace</a> · <a style="color:inherit" href="./teacher-originals.html">Teacher originals</a> · <a style="color:inherit" href="./careers.html">Teach online</a>
   </header>
 
   <details class="card whatsnew">
-    <summary>Pilot version 11: what's new</summary>
+    <summary>Pilot version 12: what's new</summary>
     <ul>
+      <li><b>New: the AI learns from teachers.</b> After you use <i>✨ Write with AI</i>, tap 👍 or 👎 under the draft. Drafts that teachers like, edit and download are used as examples, so the next drafts are better for everyone. Nothing is saved with your name.</li>
+      <li><b>New: quick ideas for the AI.</b> Tap a ready idea (more group work, a short game, simpler English…) instead of typing. Use <i>Write again with AI</i> if the first draft is not right.</li>
+      <li><b>New: search the competencies.</b> Type a word (for example "fraction" or "noun") to find your lesson faster.</li>
+      <li><b>Easier start.</b> Step 1 is now at the top of the page. The Weekly prep pack is one tap below it.</li>
       <li><b>New: ✨ Write with AI.</b> In the lesson plan, click <i>Write with AI</i> on the Learning experience part, add your own idea if you like, and GuroPrep drafts every step for you. You can edit it, or click <i>Undo AI</i> to go back.</li>
       <li><b>New: reading texts for English Grades 7–10.</b> Literary-text lessons now come with an original short story, poem or one-act scene printed on the worksheet, used in the lesson plan, with text-based questions, a Character–Value Organizer and a full answer key. Lesson objectives are now written as Cognitive, Psychomotor and Affective.</li>
       <li><b>New: English Grades 2–6, Terms 1 and 2.</b> All 593 competencies from the official Budget of Work are included, so elementary English now covers all three terms. 416 have ready worksheets (letters and word patterns, theme vocabulary, context clues, prefixes and suffixes, subject-verb agreement, adjectives and adverbs, propaganda techniques, references, reading comprehension). 177 are speaking, writing, viewing or form-filling tasks with task cards and a rubric.</li>
@@ -139,23 +157,11 @@ footer{font-size:12px;color:var(--muted);margin-top:24px}
     <button class="btn small" id="continueBtn">Continue</button>
   </div>
 
-  <details class="card" id="weeklyPrep" open>
-    <summary><strong>Weekly prep pack</strong></summary>
-    <p class="note">Choose a grade, subject and term below. Mark only the days this class meets and enter its minutes for each meeting. The schedule is editable and should match your school timetable.</p>
-    <a href="#step1">Set grade, subject and term</a>
-    <form id="weeklyForm">
-      <label>Week of <input type="date" id="weeklyDate" required></label>
-      <label>School BOW / textbook reference <input id="weeklySource" placeholder="School, edition, unit or page"></label>
-      <label>Class or section <input id="weeklyClass" maxlength="80" placeholder="e.g. Grade 7 Sampaguita"></label>
-      <label>Saved week <select id="weeklySaved"><option value="">New week</option></select></label>
-      <button type="button" class="btn small ghost" id="weeklyEveryDay">Monday to Friday</button>
-      <button type="button" class="btn small ghost" id="weeklyFill">Suggest lessons</button>
-      <div id="weeklyDays"></div>
-      <button type="submit" class="btn" id="weeklyGenerate">Prepare weekly pack</button>
-    </form>
-    <p id="weeklyStatus" role="status"></p>
-    <div id="weeklyOutput"></div>
-  </details>
+  <ol class="howto" aria-label="How GuroPrep works">
+    <li><span class="step">1</span><div><b>Choose your lesson</b><small>Grade, subject and competency</small></div></li>
+    <li><span class="step">2</span><div><b>Review and edit</b><small>Use ✨ Write with AI for the steps</small></div></li>
+    <li><span class="step">3</span><div><b>Print or download</b><small>PDF or editable Word file</small></div></li>
+  </ol>
 
   <!-- STEP 1 -->
   <section class="card" id="step1">
@@ -173,6 +179,8 @@ footer{font-size:12px;color:var(--muted);margin-top:24px}
     <div class="chips" id="termChips"></div>
 
     <div class="lbl">Learning competency</div>
+    <input type="search" id="compSearch" class="compsearch" placeholder="🔎 Search, e.g. fraction, noun, weather" aria-label="Search the learning competencies" autocomplete="off">
+    <p class="note nores" id="compNone">No competency has those words. Try a shorter word, or choose "My own competency" at the end of the list.</p>
     <div id="compList"></div>
 
     <details class="more" id="moreSettings">
@@ -201,6 +209,24 @@ footer{font-size:12px;color:var(--muted);margin-top:24px}
       <button class="btn small ghost" id="prepareNo">Keep my lesson</button>
     </div>
   </section>
+
+  <details class="card" id="weeklyPrep">
+    <summary><strong>📅 Weekly prep pack</strong> <span class="note">· plan a whole week for one class (tap to open)</span></summary>
+    <p class="note">Choose a grade, subject and term below. Mark only the days this class meets and enter its minutes for each meeting. The schedule is editable and should match your school timetable.</p>
+    <a href="#step1">Set grade, subject and term in step 1 above</a>
+    <form id="weeklyForm">
+      <label>Week of <input type="date" id="weeklyDate" required></label>
+      <label>School BOW / textbook reference <input id="weeklySource" placeholder="School, edition, unit or page"></label>
+      <label>Class or section <input id="weeklyClass" maxlength="80" placeholder="e.g. Grade 7 Sampaguita"></label>
+      <label>Saved week <select id="weeklySaved"><option value="">New week</option></select></label>
+      <button type="button" class="btn small ghost" id="weeklyEveryDay">Monday to Friday</button>
+      <button type="button" class="btn small ghost" id="weeklyFill">Suggest lessons</button>
+      <div id="weeklyDays"></div>
+      <button type="submit" class="btn" id="weeklyGenerate">Prepare weekly pack</button>
+    </form>
+    <p id="weeklyStatus" role="status"></p>
+    <div id="weeklyOutput"></div>
+  </details>
 
   <!-- STEP 2 -->
   <section class="card hidden" id="step2">
@@ -284,6 +310,7 @@ footer{font-size:12px;color:var(--muted);margin-top:24px}
 
   <footer>GuroPrep drafts. You decide. Objectives and learning experiences must be reviewed and adapted by the teacher (DepEd Order No. 016, s. 2026). Check competency wording and codes against your school's Curriculum Guide. Pilot prototype. Settings and the current draft stay on this device only. GuroPrep is an independent project and not an official DepEd product. <a href="./about.html">About</a> · <a href="./about.html#privacy">Privacy</a> · <a href="./index.html">Lesson workspace</a> · <a href="./careers.html">Teach English online with Move Up Academy</a></footer>
 </div>
+<button type="button" class="btn jump hidden" id="jumpDl">⬇ Print or download</button>
 <div class="toast" id="toast"></div>
 
 <script id="core">
@@ -5381,7 +5408,19 @@ function renderStep1(){
   const keep=cl.dataset.key===S.grade+'-'+S.term+'-'+S.subject;cl.dataset.key=S.grade+'-'+S.term+'-'+S.subject;if(!keep){const on=cl.querySelector('.comp.on');const nw=cl.querySelector('.wk.now');const tgt=nw||on;cl.scrollTop=tgt?Math.max(0,tgt.offsetTop-8):0}
   if(S.compId==='custom'){const t=document.createElement('input');t.type='text';t.style.width='100%';t.placeholder='Paste the learning competency here';t.value=S.customComp;t.oninput=()=>{S.customComp=t.value;save()};cl.appendChild(t)}
   ['duration','nq','approach','lang','place','week','curOverride'].forEach(k=>{const el=$('#'+k);el.value=S[k];});
+  compFilter();
 }
+/* Search box above the competency list: hides rows (and week headings) that do not match every typed word. */
+function compFilter(){const box=$('#compSearch'),cl=$('#compList');if(!box||!cl)return;
+  const key=cl.dataset.key||'';if(box.dataset.key!==key){box.dataset.key=key;box.value=''}
+  const n=cl.querySelectorAll('.comp').length;box.classList.toggle('hidden',n<8);
+  const ws=box.value.toLowerCase().split(/\s+/).filter(Boolean);let hits=0,head=null,headHits=0;
+  const close=()=>{if(head)head.classList.toggle('nohit',!!ws.length&&!headHits)};
+  [...cl.children].forEach(el=>{
+    if(el.classList.contains('wk')){close();head=el;headHits=0}
+    else if(el.classList.contains('comp')){const t=el.textContent.toLowerCase();const ok=!ws.length||ws.every(w=>t.includes(w))||/My own competency/.test(el.textContent);el.classList.toggle('nohit',!ok);if(ok&&!/My own competency/.test(el.textContent)){hits++;headHits++}}});
+  close();$('#compNone').classList.toggle('show',!!ws.length&&!hits)}
+document.addEventListener('DOMContentLoaded',()=>{const box=$('#compSearch');if(box)box.addEventListener('input',()=>{compFilter();$('#compList').scrollTop=0})});
 function compRow(id,title,badge){const l=document.createElement('label');l.className='comp'+(S.compId===id?' on':'');l.innerHTML=`<input type="radio" name="comp" ${S.compId===id?'checked':''}>${esc(title)} ${badge}`;l.querySelector('input').onchange=()=>{S.compId=id;renderStep1();save()};return l}
 function subjName(){return S.subject==='Other'?(S.subjectOther||'your subject'):S.subject}
 ['duration','nq','approach','lang','place','week','curOverride'].forEach(k=>{
@@ -5458,16 +5497,17 @@ function renderPlan(){
   const L=S.lesson;const box=$('#planSecs');box.innerHTML='';
   ['head','I','L','A','W'].forEach(s=>{
     const d=document.createElement('div');d.className='sec';
-    const aiHead=s==='L'?`${L.prevL?'<button class="btn small ghost" data-undo>Undo AI</button> ':''}<button class="btn small" data-ai>✨ Write with AI</button> `:'';
-    const aiBox=s==='L'?`<div class="aibox"><label for="aiIdea"><b>Your idea for this lesson</b> (optional)</label><textarea id="aiIdea" maxlength="500" placeholder="e.g. Use a sari-sari store example. Lots of pair work. My class has 45 learners and no TV."></textarea><div class="ai-row"><button class="btn small" data-go>Write the steps</button><span class="ai-st"></span></div><p class="note">The competency, objectives and your idea are sent to OpenAI to make a draft. Do not type learners' names. Always check the draft before teaching.</p></div>`:'';
+    const aiHead=s==='L'?`${L.prevL?'<button class="btn small ghost" data-undo>Undo AI</button> ':''}<button class="btn small" data-ai>✨ ${L.aiDraft?'Write again with AI':'Write with AI'}</button> `:'';
+    const aiBox=s==='L'?`<div class="aibox"><label for="aiIdea"><b>Your idea for this lesson</b> (optional)</label><textarea id="aiIdea" maxlength="500" placeholder="e.g. Use a sari-sari store example. Lots of pair work. My class has 45 learners and no TV.">${esc(L.aiIdea||'')}</textarea><div class="ideas" aria-label="Quick ideas">${AI_IDEAS.map(t=>`<button type="button" data-idea="${esc(t)}">+ ${esc(t)}</button>`).join('')}</div><div class="ai-row"><button class="btn small" data-go>Write the steps</button><span class="ai-st"></span></div><p class="note">The competency, objectives and your idea are sent to OpenAI to make a draft. The draft, your 👍/👎 and the final steps you keep are saved without your name, so that future drafts get better for all teachers. Do not type learners' names. Always check the draft before teaching.</p></div>`:'';
+    const rateBox=s==='L'&&L.aiDraft&&L.ai?aiRateHtml(L):'';
     d.innerHTML=`<div class="sec-h"><b>${SECNAMES[s]}</b><span>${L.edited[s]?(s==='L'&&L.aiDraft?'<span class="badge b-edit">AI draft</span>':'<span class="badge b-edit">edited</span>'):''} ${aiHead}${s!=='head'?'<button class="btn small ghost" data-redo>Redo</button>':''}</span></div>
-      ${aiBox}<div class="sec-b" contenteditable="true" spellcheck="true">${L.secs[s]}</div>
+      ${aiBox}<div class="sec-b" contenteditable="true" spellcheck="true">${L.secs[s]}</div>${rateBox}
       <div class="confirm">This part has your edits. Replace it with a new draft?<button class="btn small danger" data-yes>Replace</button><button class="btn small ghost" data-no>Keep</button></div>`;
     const b=d.querySelector('.sec-b');
     b.addEventListener('input',()=>{L.secs[s]=stripLive(b.innerHTML);if(!L.edited[s]){L.edited[s]=true;P.edits[s]=1;d.querySelector('.sec-h span').insertAdjacentHTML('afterbegin','<span class="badge b-edit">edited</span>');pilotUI()}save()});
     const redo=d.querySelector('[data-redo]');
     if(redo){const cf=d.querySelector('.confirm');
-      const doRedo=()=>{L.variant[s]=(L.variant[s]||0)+1;if(s==='L'&&isReadyLesson(L))L.example=makeItems(L.comp,'C',1,(Date.now()%1e9)|0)[0];L.secs[s]=genSec(L,s);L.edited[s]=false;if(s==='L'){L.aiDraft=false;delete L.prevL}P.redos++;renderPlan();pilotUI();save();toast(SECNAMES[s]+' redrafted')};
+      const doRedo=()=>{L.variant[s]=(L.variant[s]||0)+1;if(s==='L'&&isReadyLesson(L))L.example=makeItems(L.comp,'C',1,(Date.now()%1e9)|0)[0];L.secs[s]=genSec(L,s);L.edited[s]=false;if(s==='L'){if(L.aiDraft)aiFb(L,'undo');L.aiDraft=false;delete L.prevL;delete L.ai}P.redos++;renderPlan();pilotUI();save();toast(SECNAMES[s]+' redrafted')};
       redo.onclick=()=>{if(L.edited[s])cf.classList.add('show');else doRedo()};
       d.querySelector('[data-yes]').onclick=doRedo;d.querySelector('[data-no]').onclick=()=>cf.classList.remove('show');}
     if(s==='L')wireAI(d,L);
@@ -5479,10 +5519,30 @@ function renderPlan(){
 async function aiStatus(){try{const r=await fetch('/api/ai/status',{cache:'no-store'});if(!r.ok)throw 0;return await r.json()}catch(e){return {enabled:false,remaining:0}}}
 function htmlText(h){const d=document.createElement('div');d.innerHTML=String(h).replace(/<br\s*\/?>|<\/(p|li|div)>/gi,'$&\n');return (d.textContent||'').replace(/\n\s*\n+/g,'\n').trim()}
 function aiHtml(ph,j){return `<p><b>Materials:</b> ${esc(j.materials||'')}</p><ul>${ph.map(([n,m],i)=>`<li><b>${esc(n)} (${m} min):</b> ${esc(j.steps[i]||'')}</li>`).join('')}</ul>${j.key_question?`<p><b>Key question:</b> ${esc(j.key_question)}</p>`:''}<p class="note">AI draft. Check every step and adapt it to your class before teaching.</p>`}
+const AI_IDEAS=['More pair and group work','Add a short game','Use simpler English','No printed materials needed','Add a real-life example from our barangay','More practice items on the board'];
+const AI_WHY={too_general:'Too general',too_hard:'Too hard for my class',too_easy:'Too easy',too_long:'Too long for the time',no_materials:'Needs materials I don\'t have',wrong:'Wrong or off the competency',other:'Other'};
+/* Learning loop: ratings, downloads and the teacher's final steps go to /api/ai/feedback (no names). Approved drafts become examples for future drafts. */
+function aiFb(L,sig,extra){if(!L||!L.ai||!L.ai.id||location.protocol==='file:')return;
+  try{fetch('/api/ai/feedback',{method:'POST',headers:{'Content-Type':'application/json'},keepalive:true,body:JSON.stringify(Object.assign({id:L.ai.id,tok:L.ai.tok,sig},extra||{}))}).catch(()=>{})}catch(e){}}
+function aiFinal(L){const cur=htmlText(L.secs.L).slice(0,4000);return{final:cur,edited:cur!==L.ai.orig}}
+function aiKept(){const L=S.lesson;if(L&&L.aiDraft&&L.ai)aiFb(L,'download',aiFinal(L))}
+function aiRateHtml(L){const r=L.ai.rate;return `<div class="airate"><div class="row"><b>Is this AI draft useful for your class?</b><button type="button" class="rate${r==='up'?' on':''}" data-rate="up">👍 Useful</button><button type="button" class="rate down${r==='down'?' on':''}" data-rate="down">👎 Needs work</button><span class="note" data-thanks>${r?'Thank you. This helps GuroPrep write better drafts.':''}</span></div>
+  <div class="why${r==='down'?' show':''}"><span class="note">What should be better? (tap one)</span><div class="fbrow">${Object.entries(AI_WHY).map(([k,v])=>`<button type="button" data-why="${k}"${L.ai.reason===k?' class="on"':''}>${esc(v)}</button>`).join('')}</div><input type="text" maxlength="240" placeholder="Tell us more (optional), then press Enter" value="${esc(L.ai.comment||'')}" data-more><p class="note" style="margin:6px 0 0">Tip: add your request in <i>Write again with AI</i>, or edit the steps above. Your edits also teach GuroPrep.</p></div></div>`}
+function wireRate(d,L){const box=d.querySelector('.airate');if(!box)return;
+  const sendDown=()=>aiFb(L,'down',{reason:L.ai.reason||'',comment:L.ai.comment||''});
+  box.querySelectorAll('[data-rate]').forEach(b=>b.onclick=()=>{const v=b.dataset.rate;
+    if(L.ai.rate===v){L.ai.rate=null;aiFb(L,'clear')}else{L.ai.rate=v;if(v==='up')aiFb(L,'up',aiFinal(L));else sendDown()}
+    save();renderPlan()});
+  box.querySelectorAll('[data-why]').forEach(b=>b.onclick=()=>{L.ai.reason=b.dataset.why;sendDown();save();box.querySelectorAll('[data-why]').forEach(x=>x.classList.toggle('on',x===b));box.querySelector('[data-thanks]').textContent='Thank you. This helps GuroPrep write better drafts.'});
+  const more=box.querySelector('[data-more]');if(more)more.onchange=()=>{L.ai.comment=more.value.trim();sendDown();save();toast('Thank you. Your note was saved.')};
+}
 function wireAI(d,L){
   const btn=d.querySelector('[data-ai]'),pan=d.querySelector('.aibox'),go=pan.querySelector('[data-go]'),st=pan.querySelector('.ai-st'),idea=pan.querySelector('textarea');
   const undo=d.querySelector('[data-undo]');
-  if(undo)undo.onclick=()=>{L.secs.L=L.prevL;delete L.prevL;L.aiDraft=false;save();renderPlan();toast('AI draft removed')};
+  if(undo)undo.onclick=()=>{aiFb(L,'undo');L.secs.L=L.prevL;delete L.prevL;L.aiDraft=false;delete L.ai;save();renderPlan();toast('AI draft removed')};
+  wireRate(d,L);
+  idea.oninput=()=>{L.aiIdea=idea.value;save()};
+  pan.querySelectorAll('[data-idea]').forEach(b=>b.onclick=()=>{const t=b.dataset.idea;if(!idea.value.includes(t))idea.value=(idea.value.trim()?idea.value.trim().replace(/[.;,]?$/,'. '):'')+t+'.';idea.value=idea.value.slice(0,500);L.aiIdea=idea.value;save();idea.focus()});
   btn.onclick=async()=>{pan.classList.toggle('show');if(!pan.classList.contains('show'))return;
     st.textContent='Checking…';go.disabled=true;const a=await aiStatus();
     if(!a.enabled){st.textContent='AI drafting is not available right now.';return}
@@ -5498,8 +5558,11 @@ function wireAI(d,L){
       const r=await fetch('/api/ai/lesson-steps',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
       const j=await r.json().catch(()=>({}));
       if(!r.ok||!Array.isArray(j.steps))throw new Error(j.error||'The AI draft could not be made right now. Please try again.');
+      if(L.aiDraft&&L.ai&&L.ai.rate!=='up')aiFb(L,'undo');/* asked again = the last draft was not good enough */
       if(!L.prevL)L.prevL=L.secs.L;L.secs.L=aiHtml(ph,j);L.edited.L=true;L.aiDraft=true;P.ai=(P.ai||0)+1;
-      save();renderPlan();toast('AI draft ready. Please check it.');window.gpTrack&&gpTrack('ai_draft');
+      if(j.id)L.ai={id:j.id,tok:j.tok,orig:htmlText(L.secs.L).slice(0,4000),rate:null};else delete L.ai;
+      save();renderPlan();toast(j.learned?'AI draft ready, written with ideas from lessons other teachers liked. Please check it.':'AI draft ready. Please check it.');window.gpTrack&&gpTrack('ai_draft');
+      const sec=$('#planSecs').children[2];if(sec)sec.scrollIntoView({behavior:'smooth',block:'start'});
     }catch(e){st.textContent=e.message||'The AI draft could not be made right now.';go.disabled=false}
   };
 }
@@ -5713,6 +5776,7 @@ async function saveFile(name,data){
 }
 async function onDownload(kind){window.gpTrack&&gpTrack('download',{detail:kind});
   if(!S.lesson)return;
+  if(kind==='plan'||kind==='docx')aiKept();
   if(kind==='ws'){const b=pdfWorksheets();if(b)await saveFile(fname('worksheets','pdf'),b)}
   if(kind==='key'){const b=pdfFlow(keyBlocks());if(b)await saveFile(fname('answer-key','pdf'),b)}
   if(kind==='plan'){const b=pdfFlow(planBlocks());if(b)await saveFile(fname('ILAW-plan','pdf'),b)}
@@ -5734,6 +5798,9 @@ function fbRow(){const L=S.lesson||{};return{date:new Date().toISOString().slice
 const csvq=v=>'"'+String(v).replace(/"/g,'""')+'"';
 
 /* ---------- Flow ---------- */
+function jumpUI(){const j=$('#jumpDl'),s2=$('#step2'),s3=$('#step3');if(!j||s2.classList.contains('hidden')){j&&j.classList.add('hidden');return}
+  const r2=s2.getBoundingClientRect(),r3=s3.getBoundingClientRect(),h=window.innerHeight;j.classList.toggle('hidden',!(r2.top<h*0.6&&r3.top>h-40))}
+function openWeekly(){if(location.hash==='#weeklyPrep'){const w=$('#weeklyPrep');w.open=true;w.scrollIntoView()}}
 function showLesson(){['#step2','#step3','#pilot'].forEach(s=>$(s).classList.remove('hidden'));CTX.place=S.lesson.place??S.place;renderPlan();renderWS();renderKey();renderStep3();pilotUI()}
 function refreshAll(){if(!S.lesson)return;S.lesson.place=S.place;CTX.place=S.place;
   ['head','I','L','A','W'].forEach(s=>{if(!S.lesson.edited[s])S.lesson.secs[s]=genSec(S.lesson,s)});renderPlan();renderWS();renderKey()}
@@ -5742,13 +5809,16 @@ function anyEdits(){const L=S.lesson;return L&&(Object.values(L.edited).some(Boo
 
 document.addEventListener('DOMContentLoaded',()=>{
   load();CTX.place=S.place;renderStep1();
+  openWeekly();window.addEventListener('hashchange',openWeekly);
+  $('#jumpDl').onclick=()=>$('#step3').scrollIntoView({behavior:'smooth'});
+  window.addEventListener('scroll',jumpUI,{passive:true});window.addEventListener('resize',jumpUI);
   $('#subjectOther').addEventListener('input',e=>{S.subjectOther=e.target.value;save()});
   $('#prepareBtn').onclick=()=>{if(S.compId==='custom'&&!S.customComp.trim()){toast('Type or paste the competency first');return}if(anyEdits())$('#prepareConfirm').classList.add('show');else prepare()};
   $('#prepareYes').onclick=()=>{$('#prepareConfirm').classList.remove('show');P.started=null;prepare()};
   $('#prepareNo').onclick=()=>$('#prepareConfirm').classList.remove('show');
   $$('.tab').forEach(t=>t.onclick=()=>{$$('.tab').forEach(x=>x.classList.toggle('on',x===t));['plan','ws','key'].forEach(n=>$('#tab-'+n).classList.toggle('hidden',n!==t.dataset.tab));if(t.dataset.tab==='key')renderKey()});
   $$('#dlButtons .btn').forEach(b=>b.onclick=()=>onDownload(b.dataset.dl));
-  $('#copyText').onclick=()=>copy(allText(),'Copied. Paste into Word or Google Docs.');
+  $('#copyText').onclick=()=>{aiKept();copy(allText(),'Copied. Paste into Word or Google Docs.')};
   $('#fbDownload').onclick=()=>{const r=fbRow();const csv=Object.keys(r).map(csvq).join(',')+'\n'+Object.values(r).map(csvq).join(',')+'\n';saveFile(`guroprep-feedback-${r.date}.csv`,csv)};
   $('#fbItems').onclick=()=>{const all=Object.values(fbLoad());if(!all.length){toast('No question feedback yet. Use 👍 👎 ⚠ or ✏️ on the Worksheets tab.');return}const cols=Object.keys(all[0]);const csv=cols.map(csvq).join(',')+'\n'+all.map(r=>cols.map(c=>csvq(r[c])).join(',')).join('\n')+'\n';saveFile(`guroprep-question-feedback-${new Date().toISOString().slice(0,10)}.csv`,csv)};
   $('#pFb').textContent=Object.keys(fbLoad()).length;
