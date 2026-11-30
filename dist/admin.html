@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>GuroPrep admin · Usage and applications</title>
+<title>GuroPrep admin · Usage, AI learning and applications</title>
 <link rel="icon" href="./favicon.svg" type="image/svg+xml">
 <style>
 :root{font-family:system-ui,sans-serif;color:#20352e;background:#f4f5ed;line-height:1.45}
@@ -28,6 +28,12 @@ button.ghost{background:#fff;color:#1d745c;border:1px solid #b9d9c6}
 .err{color:#b3261e;margin-top:8px}.muted{color:#5b6f66;font-size:.88rem}
 #app{display:none}
 .bar{height:8px;background:#1d745c;border-radius:4px;min-width:2px}
+.steps{white-space:pre-wrap;font-size:.86rem;background:#f7f9f5;border:1px solid #e6ebe5;border-radius:8px;padding:8px 10px;margin-top:6px;max-height:260px;overflow:auto}
+details summary{cursor:pointer;color:#1d745c;font-weight:600}
+.tag{display:inline-block;font-size:.78rem;border-radius:6px;padding:1px 7px;margin:0 3px 3px 0;background:#e7f3ec;color:#1d5a45;font-weight:600}.tag.warn{background:#fff3dc;color:#9a5b00}.tag.bad{background:#fde8e6;color:#b3261e}
+button.small{padding:5px 10px;font-size:.85rem;border-radius:8px}
+#rules textarea{width:100%;min-height:150px;font:inherit;padding:10px;border:1px solid #c5d1c8;border-radius:10px}
+#suggest label{display:block;margin:6px 0}
 </style>
 </head>
 <body>
@@ -49,6 +55,25 @@ button.ghost{background:#fff;color:#1d745c;border:1px solid #b9d9c6}
   <section class="card"><h2>Daily (last 30 days)</h2><div class="wrap"><table id="daily"></table></div></section>
 
   <section class="card"><h2>Most-prepared grades and subjects (last 30 days)</h2><div class="wrap"><table id="subjects"></table></div></section>
+
+  <section class="card" id="learn"><h2>🧠 AI learning (Write with AI)</h2>
+    <p class="muted">The AI gets better from teachers' use: every draft is saved, teachers rate it, and drafts with a good score are shown to the AI as examples for similar lessons. Score: 👍 +2 · downloaded +1 · edited and kept +3 · 👎 −3 · removed −2. A draft becomes an example at score <span id="minScore">3</span> or more. <span id="learnMode"></span></p>
+    <div class="kpis" id="learnKpis" style="margin-top:8px"></div>
+    <h3 style="font-size:1rem;margin:18px 0 6px">Is it working?</h3>
+    <div class="wrap"><table id="learnCompare"></table></div>
+    <p class="muted">Compare the 👍 rate of drafts written <b>with</b> teacher-approved examples and <b>without</b>. As the example bank grows, the "with examples" row should become the larger one and its 👍 rate should be higher.</p>
+    <div class="wrap"><table id="learnMonths"></table></div>
+    <h3 style="font-size:1rem;margin:18px 0 6px">Why teachers pressed 👎</h3>
+    <div class="wrap"><table id="learnReasons"></table></div>
+    <details style="margin-top:14px"><summary>Drafts that need work (latest 40)</summary><div class="wrap"><table id="learnBad"></table></div></details>
+    <details style="margin-top:10px"><summary>Teacher-approved examples the AI learns from (top 60)</summary>
+      <p class="muted">If an example looks wrong, press <b>Block</b> and the AI will stop using it. ⭐ Pin makes the AI prefer it.</p><div class="wrap"><table id="learnBest"></table></div></details>
+    <h3 style="font-size:1rem;margin:18px 0 6px">Writing rules learned from feedback</h3>
+    <p class="muted">These rules are added to every AI request (one per line, at most 12). Press <b>Suggest rules from feedback</b> to let the AI read the 👎 drafts and teachers' edits and propose new rules. Nothing changes until you press Save.</p>
+    <div id="rules"><textarea id="rulesBox" placeholder="e.g. Give exact numbers in every sample question."></textarea>
+      <p><button id="rulesSave">Save rules</button> <button class="ghost" id="rulesSuggest">Suggest rules from feedback</button> <span class="muted" id="rulesMsg"></span></p>
+      <div id="suggest"></div></div>
+  </section>
 
   <section class="card"><h2>Move Up Academy teacher applications</h2>
     <p><button id="csv">Download all as Excel (CSV)</button> <span class="muted" id="appCount"></span></p>
@@ -88,8 +113,61 @@ button.ghost{background:#fff;color:#1d745c;border:1px solid #b9d9c6}
     var max = Math.max.apply(null, s.topSubjects.map(function(x){ return x.lessons; }).concat([1]));
     table('subjects', [['name','Grade · subject'],['lessons','Lessons',1],['bar','',0,function(r){ return '<div class="bar" style="width:' + Math.round(240 * r.lessons / max) + 'px"></div>'; }]], s.topSubjects);
     $('appCount').textContent = a.applications.length + ' application(s)';
+    loadLearning();
     table('apps', [['submitted','Date',0,function(r){ return esc(String(r.submitted).slice(0, 10)); }],['name','Name'],['email','Email'],['mobile','Mobile'],['location','Location'],['currentWork','Current work'],['onlineExperience','Online exp.'],['availability','Availability'],['equipment','Equipment'],['internet','Internet']], a.applications);
   }
+  async function post(path, body){
+    var r = await fetch('/api/admin/' + path, {method: 'POST', headers: {'X-Admin-Key': KEY, 'Content-Type': 'application/json'}, body: JSON.stringify(body || {})});
+    var j = await r.json().catch(function(){ return {}; });
+    if (!r.ok) throw new Error(j.error || 'Server error (' + r.status + ')');
+    return j;
+  }
+  function pc(v){ return v == null ? '—' : v + '%'; }
+  function draftCell(r){
+    var tags = (r.up ? '<span class="tag">👍</span>' : '') + (r.down ? '<span class="tag bad">👎 ' + esc(r.reason) + '</span>' : '') + (r.download ? '<span class="tag">downloaded</span>' : '') + (r.edited ? '<span class="tag">teacher edited</span>' : '') + (r.approved ? '<span class="tag">⭐ pinned</span>' : '') + (r.blocked ? '<span class="tag bad">blocked</span>' : '') + (r.usedExamples ? '<span class="tag warn">written with ' + r.usedExamples + ' example(s)</span>' : '');
+    return '<b>Grade ' + esc(r.grade) + ' ' + esc(r.subject) + '</b> · ' + esc(r.comp) + '<br>' + tags + (r.comment ? '<div class="muted">Teacher: “' + esc(r.comment) + '”</div>' : '') + '<details><summary>Show steps</summary><div class="steps">' + esc(r.text) + '</div></details>';
+  }
+  async function loadLearning(){
+    var L;
+    try { L = await (await api('learning')).json(); } catch (e) { $('learn').style.display = 'none'; return; }
+    $('minScore').textContent = L.minScore;
+    $('learnMode').innerHTML = L.mode === 'off' ? '<b style="color:#b3261e">Learning is switched off on the server (AI_LEARNING=off).</b>' : L.mode === 'review' ? '<b>Review mode:</b> only examples you ⭐ pin are used.' : '<b>Automatic mode:</b> good examples are used without waiting for you.';
+    $('learnKpis').innerHTML = kpi('AI drafts saved', L.total) + kpi('Rated by teachers', L.rated, L.total ? pc(Math.round(L.rated / L.total * 100)) + ' of drafts' : '') +
+      kpi('👍 rate', L.rated ? pc(Math.round(L.up / L.rated * 100)) : '—', L.up + ' 👍 · ' + L.down + ' 👎') + kpi('Teacher-approved examples', L.examples, 'The AI learns from these') + kpi('Edited by teachers', L.edited) + kpi('Removed (Undo AI / rewritten)', L.undone);
+    table('learnCompare', [['name','Drafts written…'],['drafts','Drafts',1],['rated','Rated',1],['upRate','👍 rate',1,function(r){ return pc(r.upRate); }],['kept','Downloaded and kept',1,function(r){ return pc(r.kept); }]],
+      [Object.assign({name: 'with teacher-approved examples'}, L.withExamples), Object.assign({name: 'without examples'}, L.withoutExamples)]);
+    table('learnMonths', [['month','Month'],['drafts','AI drafts',1],['withExamples','Written with examples',1],['up','👍',1],['down','👎',1]], L.months);
+    table('learnReasons', [['reason','Reason'],['count','Times',1]], L.reasons);
+    table('learnBad', [['ts','Date',0,function(r){ return esc(String(r.ts).slice(0, 10)); }],['comp','Draft',0,draftCell]], L.needsWork);
+    table('learnBest', [['score','Score',1],['comp','Example',0,draftCell],['id','',0,function(r){
+      return '<button class="small ghost" data-mark="' + esc(r.id) + '" data-k="blocked" data-v="' + (r.blocked ? '0' : '1') + '">' + (r.blocked ? 'Unblock' : 'Block') + '</button> <button class="small ghost" data-mark="' + esc(r.id) + '" data-k="approved" data-v="' + (r.approved ? '0' : '1') + '">' + (r.approved ? 'Unpin' : '⭐ Pin') + '</button>'; }]], L.best);
+    if (document.activeElement !== $('rulesBox')) $('rulesBox').value = L.rules.join('\n');
+  }
+  $('learn').addEventListener('click', async function(e){
+    var b = e.target.closest ? e.target.closest('[data-mark]') : null; if (!b) return;
+    var body = {id: b.getAttribute('data-mark')}; body[b.getAttribute('data-k')] = b.getAttribute('data-v') === '1';
+    try { await post('learning/mark', body); await loadLearning(); } catch (err) { alert(err.message); }
+  });
+  function rulesNow(){ return $('rulesBox').value.split('\n').map(function(x){ return x.replace(/^\s*[-•]\s*/, '').trim(); }).filter(Boolean); }
+  $('rulesSave').onclick = async function(){
+    try { var j = await post('learning/rules', {rules: rulesNow()}); $('rulesBox').value = j.rules.join('\n'); $('rulesMsg').textContent = 'Saved. ' + j.rules.length + ' rule(s) are now used in every AI draft.'; }
+    catch (e) { $('rulesMsg').textContent = e.message; }
+  };
+  $('rulesSuggest').onclick = async function(){
+    $('rulesMsg').textContent = 'Reading teacher feedback… (about 10–30 seconds)'; $('suggest').innerHTML = '';
+    try {
+      var j = await post('learning/suggest');
+      $('rulesMsg').textContent = '';
+      if (!j.rules.length) { $('suggest').innerHTML = '<p class="muted">' + esc(j.note || 'No new rules to suggest.') + '</p>'; return; }
+      $('suggest').innerHTML = '<p><b>Suggested rules</b> <span class="muted">(from ' + esc(j.basedOn) + ' drafts) ' + esc(j.note || '') + '</span></p>' +
+        j.rules.map(function(r, i){ return '<label><input type="checkbox" checked style="min-width:0" data-sug="' + i + '"> ' + esc(r) + '</label>'; }).join('') + '<p><button class="small" id="sugAdd">Add ticked rules to the box</button> <span class="muted">Then press Save rules.</span></p>';
+      $('sugAdd').onclick = function(){
+        var cur = rulesNow();
+        Array.prototype.forEach.call($('suggest').querySelectorAll('[data-sug]'), function(c){ var r = j.rules[+c.getAttribute('data-sug')]; if (c.checked && cur.indexOf(r) < 0) cur.push(r); });
+        $('rulesBox').value = cur.slice(0, 12).join('\n'); $('suggest').innerHTML = ''; $('rulesMsg').textContent = 'Added. Press Save rules to start using them.';
+      };
+    } catch (e) { $('rulesMsg').textContent = e.message; }
+  };
   async function open(){
     $('loginErr').textContent = '';
     try { await load(); $('login').style.display = 'none'; $('app').style.display = 'block'; $('refresh').style.display = $('logout').style.display = 'inline-block'; }

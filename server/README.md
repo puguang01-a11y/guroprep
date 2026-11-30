@@ -1,12 +1,20 @@
 # GuroPrep server helper
 
-One small service (`guroprep-ai`) that does three things:
+One small service (`guroprep-ai`) that does four things:
 
 1. **AI drafts** of the *L — Learning experience* steps in Classroom tools ("✨ Write with AI").
 2. **Usage statistics** without cookies (`track.js` on each page → `/api/stats/event`). Visitors are counted with a hash that changes every week; raw IPs are not stored.
 3. **Move Up Academy teacher applications** from `careers.html` → `/api/apply`.
 
-See everything at **https://guroprep.com/admin.html** (needs `ADMIN_KEY`). Data files: `/var/lib/guroprep/stats.json` and `/var/lib/guroprep/applications.jsonl`.
+4. **AI learning loop.** The OpenAI model does not learn by itself, so GuroPrep does the learning:
+   every AI draft is saved, teachers rate it (👍 / 👎 + reason), and downloads and the teacher's final edited steps are recorded.
+   Each draft gets a score (👍 +2 · downloaded +1 · edited and kept +3 · 👎 −3 · removed −2). Drafts with score 3 or more become
+   *teacher-approved examples* and are put into the prompt when another teacher asks for a similar lesson (same subject, grade ±1,
+   similar competency). In admin.html you can see the 👍 rate with and without examples, block a bad example, pin a good one,
+   and let the AI suggest new writing rules from the 👎 drafts (you approve them before they are used).
+   Saved without names or IPs; the teacher's typed "idea" is never saved.
+
+See everything at **https://guroprep.com/admin.html** (needs `ADMIN_KEY`). Data files: `/var/lib/guroprep/stats.json`, `applications.jsonl`, `ai-drafts.jsonl` (AI drafts and feedback) and `ai-rules.json` (extra writing rules).
 
 - `ai-server.js` — small Node.js service (no packages needed). Listens on `127.0.0.1:3001`; Nginx forwards `/api/` to it.
 - `setup-ai.sh` — one-time setup on the server (installs Node.js, creates the `guroprep-ai` service, connects Nginx).
@@ -19,6 +27,7 @@ See everything at **https://guroprep.com/admin.html** (needs `ADMIN_KEY`). Data 
 | `OPENAI_MODEL` | `gpt-4.1-mini` | Model used for drafts |
 | `DAILY_LIMIT_PER_IP` | `15` | Drafts per visitor per day (Philippine time) |
 | `DAILY_LIMIT_TOTAL` | `500` | Drafts for the whole site per day |
+| `AI_LEARNING` | `auto` | `auto`: good drafts become examples automatically · `review`: only drafts you pin in admin.html · `off`: save and use nothing |
 | `ADMIN_KEY` | (random, made by setup) | Password for admin.html |
 
 After changing settings: `sudo systemctl restart guroprep-ai`
@@ -30,5 +39,6 @@ After changing settings: `sudo systemctl restart guroprep-ai`
 - After `git pull`: `sudo systemctl restart guroprep-ai`
 - Show admin key: `sudo grep ADMIN_KEY /etc/guroprep/ai.env`
 - Back up applications: `sudo cp /var/lib/private/guroprep/applications.jsonl ~/`
+- Back up what the AI has learned: `sudo cp /var/lib/private/guroprep/ai-drafts.jsonl /var/lib/private/guroprep/ai-rules.json ~/`
 
-Teachers' text is sent to OpenAI to make the draft; the server does not store it (logs keep only grade, subject and a counter).
+Teachers' text is sent to OpenAI to make the draft. The server saves the AI draft, the rating and the final steps the teacher keeps (see point 4 and the Privacy section of about.html); it does not save the teacher's typed idea, names or IP addresses.
