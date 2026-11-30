@@ -99,6 +99,9 @@ table.key td,table.key th{border-bottom:1px solid var(--line);padding:6px 8px;te
 .dl .btn span{display:block;font-weight:400;font-size:13px;opacity:.85}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#1b2433;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;z-index:9}
 .toast.show{opacity:1}
+@keyframes toastpop{0%{transform:translateX(-50%) scale(.9)}60%{transform:translateX(-50%) scale(1.06)}100%{transform:translateX(-50%) scale(1)}}.toast.pop{animation:toastpop .28s ease-out}
+.dl .btn.done,.dl .btn.done.ghost{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}.dl .btn.busy{opacity:.7;cursor:progress}
+.dlmsg{display:none;font-weight:700}.btn.busy .dlmsg,.btn.done .dlmsg{display:block}.btn.busy>span:not(.dlmsg),.btn.done>span:not(.dlmsg){display:none}
 .whatsnew summary{cursor:pointer;font-weight:600}
 .whatsnew ul{margin:6px 0 0;padding-left:20px;font-size:14px}
 .stat{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;margin:8px 0}
@@ -5355,7 +5358,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const LS='guroprep.v3';
 const LEVELS={F:'Foundation',C:'Core',E:'Extension',X:'Exit ticket'};
 function store(){try{return window.localStorage}catch(e){return null}}
-function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('show'),3600)}
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.remove('pop');void el.offsetWidth;el.classList.add('show','pop');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('show'),3600)}
 
 let S={grade:'4',subject:'Mathematics',subjectOther:'',term:termNow(new Date()),compId:'',customComp:'',
   duration:45,nq:10,approach:'explicit',lang:'ceb',place:'',week:'',curOverride:'',
@@ -5817,7 +5820,12 @@ document.addEventListener('DOMContentLoaded',()=>{
   $('#prepareYes').onclick=()=>{$('#prepareConfirm').classList.remove('show');P.started=null;prepare()};
   $('#prepareNo').onclick=()=>$('#prepareConfirm').classList.remove('show');
   $$('.tab').forEach(t=>t.onclick=()=>{$$('.tab').forEach(x=>x.classList.toggle('on',x===t));['plan','ws','key'].forEach(n=>$('#tab-'+n).classList.toggle('hidden',n!==t.dataset.tab));if(t.dataset.tab==='key')renderKey()});
-  $$('#dlButtons .btn').forEach(b=>b.onclick=()=>onDownload(b.dataset.dl));
+  /* Every download button shows its own "Preparing… / Downloaded" message, so a second click never looks like nothing happened. */
+  $$('#dlButtons .btn').forEach(b=>{const m=document.createElement('span');m.className='dlmsg';m.setAttribute('role','status');b.appendChild(m);
+    b.onclick=async()=>{if(b.classList.contains('busy'))return;clearTimeout(b._t);b.classList.remove('done');b.classList.add('busy');m.textContent='⏳ Preparing your file…';
+      const before=P.downloads;await new Promise(r=>setTimeout(r,60));
+      try{await onDownload(b.dataset.dl)}catch(e){toast('The file could not be made. Please try again.')}
+      b.classList.remove('busy');if(P.downloads>before){b.classList.add('done');m.textContent='✅ Downloaded. Look in your Downloads folder.';b._t=setTimeout(()=>b.classList.remove('done'),4000)}}});
   $('#copyText').onclick=()=>{aiKept();copy(allText(),'Copied. Paste into Word or Google Docs.')};
   $('#fbDownload').onclick=()=>{const r=fbRow();const csv=Object.keys(r).map(csvq).join(',')+'\n'+Object.values(r).map(csvq).join(',')+'\n';saveFile(`guroprep-feedback-${r.date}.csv`,csv)};
   $('#fbItems').onclick=()=>{const all=Object.values(fbLoad());if(!all.length){toast('No question feedback yet. Use 👍 👎 ⚠ or ✏️ on the Worksheets tab.');return}const cols=Object.keys(all[0]);const csv=cols.map(csvq).join(',')+'\n'+all.map(r=>cols.map(c=>csvq(r[c])).join(',')).join('\n')+'\n';saveFile(`guroprep-question-feedback-${new Date().toISOString().slice(0,10)}.csv`,csv)};
