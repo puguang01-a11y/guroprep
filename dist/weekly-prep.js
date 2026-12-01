@@ -56,7 +56,7 @@
     const saved = get('weeklySaved');
     saved.replaceChildren(option('', 'New week'));
     Object.entries(entries).reverse().forEach(([id, entry]) => {
-      saved.add(option(id, `${entry.date} · Grade ${entry.settings.grade} ${entry.settings.subject} · Term ${entry.settings.term}${entry.section ? ' · '+entry.section : ''}`));
+      saved.add(option(id, `${entry.date} · Grade ${entry.settings.grade} ${subjLabel(entry.settings.subject,entry.settings.grade)} · Term ${entry.settings.term}${entry.section ? ' · '+entry.section : ''}`));
     });
     saved.value = active || '';
   }
@@ -238,7 +238,7 @@
   function exportText(kind) {
     const e = entries[active];
     return ['GuroPrep · Weekly '+(kind==='teacher'?'teaching pack':'student worksheets'),
-      `Week of ${e.date} · Grade ${e.settings.grade} ${e.settings.subject} · Term ${e.settings.term}${e.section ? ' · '+e.section : ''}`,
+      `Week of ${e.date} · Grade ${e.settings.grade} ${subjLabel(e.settings.subject,e.settings.grade)} · Term ${e.settings.term}${e.section ? ' · '+e.section : ''}`,
       ...pack.map(item => days[item.day]+'\n'+item[kind])].join('\n\n');
   }
   function button(label, callback) {

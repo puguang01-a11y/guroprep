@@ -10,6 +10,8 @@ Upload the contents of `dist/` to the website's document root, keeping all filen
 - `classroom-tools.html` includes weekly planning, differentiated practice, class rescheduling, editable Word documents, editable teacher/worksheet PPTX presentations and downloadable offline packs. Keep the full `dist/` directory structure, including `vendor/`. Single-lesson jsPDF export loads jsPDF from cdnjs.
 - `office-export.js` is the browser-only DOCX/PPTX generator. Deploy it together with `vendor/jszip.min.js`; these exports do not require a backend or AI API. The exported Word paragraphs and PowerPoint text boxes are editable. Images, complex tables and custom school PPT themes are not included in this initial version.
 - `prototype/`, `src/` and `tools/` retain the original v3 prototype, curriculum source and generation scripts. The current pilot deployment files are in `dist/`.
+- `math-g11.js` adds Grade 11 General Mathematics (Strengthened SHS, all 71 Budget of Work competencies, Terms 1–3) to Classroom tools. It is generated: edit `src/math-shs/*.js`, then run `node tools/build-g11-math.js` from the repository root. Competency text comes from `dist/grade11-curriculum.js`.
+- `g11-core.js` adds Grade 11 Effective Communication (44 competencies: item banks plus performance tasks with rubrics) and General Science (45 competencies: item banks, activity cards and computed items). It is generated: edit `src/shs-g11/*.js`, then run `node tools/build-g11-core.js`.
 
 Current teacher pilot: https://guroprep-teacher-pilot.puguang.chatgpt.site/
 

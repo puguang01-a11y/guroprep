@@ -13,7 +13,7 @@ function weeklyPages(entry,kind,options) {
       (boundary<0?'Answer section missing. Review the edited teacher plan.':lines.slice(boundary+1).join('\n').trim());
     const date=new Date(entry.date+'T12:00:00Z');
     date.setUTCDate(date.getUTCDate()-(date.getUTCDay()+6)%7+item.day);
-    return [options.school,weeklyKinds[kind],options.teacher,'Grade '+entry.settings.grade+' · '+(entry.settings.subjectOther && entry.settings.subject==='Other'?entry.settings.subjectOther:entry.settings.subject)+' · Term '+entry.settings.term,
+    return [options.school,weeklyKinds[kind],options.teacher,'Grade '+entry.settings.grade+' · '+(entry.settings.subjectOther && entry.settings.subject==='Other'?entry.settings.subjectOther:subjLabel(entry.settings.subject,entry.settings.grade))+' · Term '+entry.settings.term,
       entry.section,date.toISOString().slice(0,10),kind==='student'?'':entry.source,content].filter(Boolean).join('\n');
   });
 }
