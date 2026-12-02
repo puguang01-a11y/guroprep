@@ -31,6 +31,13 @@ Current teacher pilot: https://guroprep-teacher-pilot.puguang.chatgpt.site/
 cd dist && python3 -m http.server 8765 &   # from the repository root
 cd .. && python3 tools/seo_extract.py http://localhost:8765/classroom-tools.html /tmp/seo.json
 python3 tools/seo_build.py /tmp/seo.json
+python3 tools/og_cards.py /tmp/seo.json   # share-preview pictures in dist/og/
 ```
 
 Each page's button opens `classroom-tools.html?grade=&subject=&comp=` with that lesson selected. After deploying, submit `https://guroprep.com/sitemap.xml` in Google Search Console.
+
+## Sharing
+
+- Every download (PDF, Word, PowerPoint, RTF, print, weekly pack) carries a small footer: "Made with GuroPrep · Free lesson plans and worksheets for teachers · guroprep.com".
+- `share.js` adds "Share with a co-teacher" buttons (system share sheet, Messenger, Viber, Facebook, copy link) wherever a page has `<div data-share></div>`. Shares and quick starts are counted in admin.html.
+- `dist/og/*.jpg` are the Facebook/Messenger preview pictures (one per grade and subject).

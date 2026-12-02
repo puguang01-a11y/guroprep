@@ -4,8 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GuroPrep — Prepare your next lesson</title>
+<meta name="description" content="Choose grade and competency: ILAW lesson plan, leveled worksheets and answer key. Free for Filipino teachers, aligned with DepEd. Download Word, PDF or PowerPoint.">
+<meta property="og:title" content="GuroPrep · Free lesson plans in 1 minute">
+<meta property="og:description" content="Choose grade and competency: ILAW lesson plan, leveled worksheets and answer key. Free for Filipino teachers, aligned with DepEd. Download Word, PDF or PowerPoint.">
+<meta property="og:url" content="https://guroprep.com/classroom-tools.html">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://guroprep.com/og/guroprep.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="./favicon.svg" type="image/svg+xml">
 <script async src="./track.js"></script>
+<script defer src="./share.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script defer src="./vendor/jszip.min.js"></script>
 <style>
@@ -283,6 +293,7 @@ footer{font-size:12px;color:var(--muted);margin-top:24px}
     <div class="dl">
       <button class="btn ghost small" id="copyText">Copy all as text</button>
     </div>
+    <div data-share data-share-url="https://guroprep.com/" data-share-title="📤 Did GuroPrep save you time? Share it with your co-teachers" data-share-text="I prepare my lesson plans, worksheets and answer keys free with GuroPrep. DepEd-aligned, no sign-up:"></div>
   </section>
 
   <!-- PILOT -->
@@ -5691,6 +5702,9 @@ const SUPC='⁰¹²³⁴⁵⁶⁷⁸⁹⁻ⁿ',SUPP='0123456789-n',SUBC='₀₁�
 const safe=t=>String(t).replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻ⁿ]+/g,m=>{const v=[...m].map(c=>SUPP[SUPC.indexOf(c)]).join('');return'^'+(v.length>1?'('+v+')':v)}).replace(/[₀₁₂₃₄₅₆₇₈₉ₙ]/g,c=>SUBP[SUBC.indexOf(c)]).replace(/∛/g,'cbrt').replace(/∜/g,'4th root').replace(/√/g,'sqrt').replace(/π/g,'pi').replace(/≤/g,'<=').replace(/≥/g,'>=').replace(/≠/g,'not =').replace(/∞/g,'infinity').replace(/∪/g,'U').replace(/∩/g,'n').replace(/△/g,'triangle ').replace(/∠/g,'angle ').replace(/≅/g,'cong.').replace(/′/g,"'").replace(/ℓ/g,'l').replace(/∅/g,'{ }').replace(/≈/g,'~').replace(/→/g,'->').replace(/₱/g,'PHP ').replace(/−/g,'-').replace(/[–—]/g,'-').replace(/[“”]/g,'"').replace(/[‘’]/g,"'").replace(/☐/g,'[  ]').replace(/✅|📝|⚠/g,'').replace(/[^\x00-\xFF]/g,'');
 const PAPERS={short:{w:612,h:792,label:'short'},long:{w:612,h:936,label:'long'},a4:{w:595.28,h:841.89,label:'A4'}};
 
+const GP_TAG='Made with GuroPrep · Free lesson plans and worksheets for teachers · guroprep.com';
+/* small grey footer on every PDF page: teachers share and print these, so the address travels with them */
+function pdfStamp(doc){const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);const w=doc.internal.pageSize.getWidth(),h=doc.internal.pageSize.getHeight();doc.setFont('helvetica','normal');doc.setFontSize(7.5);doc.setTextColor(100,124,114);const t=GP_TAG.replace(/\u00b7/g,'-');doc.text(t,(w-doc.getTextWidth(t))/2,h-14);doc.setTextColor(0,0,0)}return doc}
 function pdfLib(){if(!window.jspdf){toast('PDF tool did not load. Check your internet connection and reload.');return null}return window.jspdf.jsPDF}
 
 /* draw one worksheet copy; returns height used. o: {fs, cols, dry, paged, pageH, M} */
@@ -5739,14 +5753,14 @@ function pdfWorksheets(){
   }
   if(first){toast('No worksheet items to print yet');return null}
   if(fallback)toast('Some worksheets were too long for 2 copies per page, so they print 1 per page.');
-  return doc.output('blob');
+  return pdfStamp(doc).output('blob');
 }
 function pdfFlow(blocks){
   const J=pdfLib();if(!J)return null;const pp=PAPERS[S.paper];const doc=new J({unit:'pt',format:[pp.w,pp.h]});
   const M=48,W=pp.w-2*M;let y=M;doc.setLineHeightFactor(1.3);
   const put=(text,size,style,indent,before)=>{doc.setFont('helvetica',style);doc.setFontSize(size);const lines=doc.splitTextToSize(safe(text),W-indent);const h=lines.length*size*1.3;y+=before;if(y+h>pp.h-M){doc.addPage();y=M}doc.text(lines,M+indent,y+size);y+=h};
   blocks.forEach(b=>{if(b.t==='title')put(b.x,15,'bold',0,0);else if(b.t==='h')put(b.x,12.5,'bold',0,10);else if(b.t==='li')put('•  '+b.x,11,'normal',10,3);else put(b.x,11,'normal',0,3)});
-  return doc.output('blob');
+  return pdfStamp(doc).output('blob');
 }
 function keyBlocks(){const L=S.lesson;const out=[{t:'title',x:'Answer key: '+shortTitle(L.title)},{t:'p',x:`Grade ${L.grade} · ${subjLabel(L.subject,L.grade)} · Term ${L.term}`}];const R=rubricOf(L);if(R){out.push({t:'h',x:'Rubric: '+R.title},{t:'p',x:RUBNOTE});R.rows.forEach(x=>out.push({t:'li',x:x+'   4 / 3 / 2 / 1'}))}
   keyData().forEach(k=>{out.push({t:'h',x:LEVELS[k.lvl]});k.rows.forEach(r=>out.push({t:'p',x:`${r.n}.  ${r.a}      (${r.q})`}))});return out}
@@ -5763,11 +5777,13 @@ async function buildDocx(){
     w.items.forEach((it,i)=>{String(`${i+1}. ${it.q}`).split('\n').forEach((t,j)=>body.push(para(t,{before:j?0:120})));if(it.nl)body.push(para(`     ${fmt(it.nl.lo)} ———————— ${fmt((it.nl.lo+it.nl.hi)/2)} ———————— ${fmt(it.nl.hi)}`));if(it.work)body.push(para(' '));if(!it.noLine)body.push(para('     Answer: ______________________'))})});
   body.push(PB);keyBlocks().forEach(b=>body.push(b.t==='title'?para(b.x,{b:1,sz:28}):b.t==='h'?para(b.x,{b:1,sz:24,before:160}):para(b.x)));
   const pg={short:[12240,15840],long:[12240,18720],a4:[11906,16838]}[S.paper];
-  const doc=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${body.join('')}<w:sectPr><w:pgSz w:w="${pg[0]}" w:h="${pg[1]}"/><w:pgMar w:top="1080" w:right="1080" w:bottom="1080" w:left="1080" w:header="720" w:footer="720" w:gutter="0"/></w:sectPr></w:body></w:document>`;
+  const doc=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><w:body>${body.join('')}<w:sectPr><w:footerReference w:type="default" r:id="rIdFt1"/><w:pgSz w:w="${pg[0]}" w:h="${pg[1]}"/><w:pgMar w:top="1080" w:right="1080" w:bottom="1080" w:left="1080" w:header="720" w:footer="720" w:gutter="0"/></w:sectPr></w:body></w:document>`;
   const z=new JSZip();
-  z.file('[Content_Types].xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>');
+  z.file('[Content_Types].xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/></Types>');
   z.file('_rels/.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');
   z.file('word/document.xml',doc);
+  z.file('word/_rels/document.xml.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdFt1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer" Target="footer1.xml"/></Relationships>');
+  z.file('word/footer1.xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:ftr xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial"/><w:color w:val="647C72"/><w:sz w:val="15"/></w:rPr><w:t xml:space="preserve">'+x(GP_TAG)+'</w:t></w:r></w:p></w:ftr>');
   return z.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
 }
 
@@ -5792,7 +5808,7 @@ async function onDownload(kind){window.gpTrack&&gpTrack('download',{detail:kind}
 }
 function allText(){const out=[];planBlocks().forEach(b=>out.push(b.t==='li'?'• '+b.x:b.t==='h'?'\n'+b.x.toUpperCase():b.x));
   ['F','C','E'].forEach(l=>{const w=wsData(l);if(!w.items.length)return;out.push('\n'+w.title.toUpperCase(),w.instr);if(w.passage)out.push(w.passage.title,w.passage.text);w.items.forEach((it,i)=>out.push(`${i+1}. ${it.q}`))});
-  out.push('\nANSWER KEY');keyData().forEach(k=>{out.push(LEVELS[k.lvl]);k.rows.forEach(r=>out.push(`${r.n}. ${r.a}`))});return out.join('\n')}
+  out.push('\nANSWER KEY');keyData().forEach(k=>{out.push(LEVELS[k.lvl]);k.rows.forEach(r=>out.push(`${r.n}. ${r.a}`))});out.push('\n'+GP_TAG);return out.join('\n')}
 async function copy(t,ok){try{await navigator.clipboard.writeText(t);toast(ok)}catch(e){toast('Copy was blocked by this view')}}
 
 /* ---------- Pilot ---------- */

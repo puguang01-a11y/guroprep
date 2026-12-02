@@ -109,7 +109,7 @@ button.small{padding:5px 10px;font-size:.85rem;border-radius:8px}
       kpi('Applications (30 days)', month.ap, 'Goal: 20+ per month') +
       kpi('Applications (all time)', s.applicationsTotal);
     table('weekly', [['week','Week'],['activeTeachers','Active teachers',1],['visitors','Visitors',1],['lessons','Lessons prepared',1],['applications','Applications',1]], s.weekly);
-    table('daily', [['day','Day'],['visitors','Visitors',1],['views','Page views',1],['activeTeachers','Active teachers',1],['lessons','Lessons',1],['aiDrafts','AI drafts',1],['downloads','Downloads',1],['weeklyPacks','Weekly packs',1],['applyClicks','"Teach online" clicks',1],['applications','Applications',1]], s.days);
+    table('daily', [['day','Day'],['visitors','Visitors',1],['views','Page views',1],['quickStarts','Quick starts',1],['shares','Shares',1],['activeTeachers','Active teachers',1],['lessons','Lessons',1],['aiDrafts','AI drafts',1],['downloads','Downloads',1],['weeklyPacks','Weekly packs',1],['applyClicks','"Teach online" clicks',1],['applications','Applications',1]], s.days);
     var max = Math.max.apply(null, s.topSubjects.map(function(x){ return x.lessons; }).concat([1]));
     table('subjects', [['name','Grade · subject'],['lessons','Lessons',1],['bar','',0,function(r){ return '<div class="bar" style="width:' + Math.round(240 * r.lessons / max) + 'px"></div>'; }]], s.topSubjects);
     $('appCount').textContent = a.applications.length + ' application(s)';
