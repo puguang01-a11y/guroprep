@@ -131,7 +131,7 @@ function dayRec(d) {
   return stats.days[d] || (stats.days[d] = {views: {}, events: {}, subjects: {}, visitors: [], active: []});
 }
 const evByIp = new Map(); let evDay = '';
-const PAGES = new Set(['home', 'classroom-tools', 'about', 'careers', 'teacher-originals', 'admin']);
+const PAGES = new Set(['home', 'lesson', 'classroom-tools', 'about', 'careers', 'teacher-originals', 'admin']);
 const EVENTS = new Set(['quick_start', 'lesson_prepared', 'download', 'ai_draft', 'weekly_pack', 'workspace_prepare', 'apply_click', 'apply_submit']);
 function recordEvent(ip, ua, b) {
   const d = today(); if (d !== evDay) { evDay = d; evByIp.clear(); }

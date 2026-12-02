@@ -22,3 +22,15 @@ Current teacher pilot: https://guroprep-teacher-pilot.puguang.chatgpt.site/
 3. In `classroom-tools.html#weeklyPrep`, prepare a week and download editable teacher-plan and student-worksheet PPTX. Confirm they have separate contents; do not show answer keys to students.
 4. Verify PDF, RTF, existing weekly DOCX, ZIP, local saves and import/export still work.
 5. Always deploy the complete `dist/` directory. GitHub changes do not automatically update the ChatGPT Sites pilot.
+
+## Lesson pages for Google (SEO)
+
+`dist/lessons/` holds one static page per competency (sample ILAW plan, exit ticket, 5 worksheet questions with answers), hub pages per grade and subject, plus `dist/sitemap.xml` and `dist/robots.txt`. They are generated; rebuild after curriculum changes:
+
+```
+cd dist && python3 -m http.server 8765 &   # from the repository root
+cd .. && python3 tools/seo_extract.py http://localhost:8765/classroom-tools.html /tmp/seo.json
+python3 tools/seo_build.py /tmp/seo.json
+```
+
+Each page's button opens `classroom-tools.html?grade=&subject=&comp=` with that lesson selected. After deploying, submit `https://guroprep.com/sitemap.xml` in Google Search Console.
