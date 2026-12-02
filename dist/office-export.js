@@ -46,19 +46,22 @@
       '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'+
       '<Default Extension="xml" ContentType="application/xml"/>'+
       '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>'+
-      '<Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>');
+      '<Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>'+
+      '<Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/></Types>');
     doc.file('_rels/.rels',relationships([['rId1','officeDocument','word/document.xml']]));
-    doc.file('word/_rels/document.xml.rels',relationships([['rId1','styles','styles.xml']]));
+    doc.file('word/_rels/document.xml.rels',relationships([['rId1','styles','styles.xml'],['rId2','footer','footer1.xml']]));
+    doc.file('word/footer1.xml','<w:ftr xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r><w:rPr><w:color w:val="647C72"/><w:sz w:val="15"/></w:rPr><w:t xml:space="preserve">'+safe(GP_TAG)+'</w:t></w:r></w:p></w:ftr>');
     doc.file('word/styles.xml',
       '<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'+
       '<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial"/><w:sz w:val="22"/></w:rPr></w:style>'+
       '<w:style w:type="paragraph" w:styleId="Heading2"><w:name w:val="Heading 2"/><w:basedOn w:val="Normal"/><w:rPr><w:b/><w:color w:val="153D32"/><w:sz w:val="26"/></w:rPr></w:style></w:styles>');
     doc.file('word/document.xml',
-      '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'+
-      body+'<w:sectPr><w:pgSz w:w="'+format[0]+'" w:h="'+format[1]+'"/>'+
+      '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><w:body>'+
+      body+'<w:sectPr><w:footerReference w:type="default" r:id="rId2"/><w:pgSz w:w="'+format[0]+'" w:h="'+format[1]+'"/>'+
       '<w:pgMar w:top="960" w:bottom="960" w:left="960" w:right="960"/></w:sectPr></w:body></w:document>');
     return doc.generateAsync({type:'blob',compression:'DEFLATE',mimeType:WORD});
   }
+  const GP_TAG='Made with GuroPrep · Free lesson plans and worksheets for teachers · guroprep.com';
   function groupShape() {
     return '<p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr>'+
       '<p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/>'+
@@ -175,7 +178,7 @@
         '<p:sld '+NS+'><p:cSld><p:spTree>'+groupShape()+
         shape(2,'Lesson title',620000,350000,10950000,850000,[slide.title],3200,'153D32')+
         shape(3,'Editable lesson content',650000,1450000,10850000,4300000,body,1900,'253D36')+
-        shape(4,'GuroPrep footer',650000,6200000,10600000,240000,['GuroPrep  |  '+(i+1)+' / '+count],950,'647C72')+
+        shape(4,'GuroPrep footer',650000,6200000,10600000,240000,[GP_TAG+'  |  '+(i+1)+' / '+count],950,'647C72')+
         '</p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sld>');
       pkg.file('ppt/slides/_rels/slide'+(i+1)+'.xml.rels',
         relationships([['rId1','slideLayout','../slideLayouts/slideLayout1.xml']]));

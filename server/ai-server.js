@@ -132,7 +132,7 @@ function dayRec(d) {
 }
 const evByIp = new Map(); let evDay = '';
 const PAGES = new Set(['home', 'lesson', 'classroom-tools', 'about', 'careers', 'teacher-originals', 'admin']);
-const EVENTS = new Set(['quick_start', 'lesson_prepared', 'download', 'ai_draft', 'weekly_pack', 'workspace_prepare', 'apply_click', 'apply_submit']);
+const EVENTS = new Set(['quick_start', 'share', 'lesson_prepared', 'download', 'ai_draft', 'weekly_pack', 'workspace_prepare', 'apply_click', 'apply_submit']);
 function recordEvent(ip, ua, b) {
   const d = today(); if (d !== evDay) { evDay = d; evByIp.clear(); }
   const n = (evByIp.get(ip) || 0) + 1; evByIp.set(ip, n); if (n > 400) return;
@@ -162,7 +162,7 @@ function summary() {
     const downloads = Object.entries(e).filter(([k]) => k.startsWith('download:')).reduce((a, [, v]) => a + v, 0);
     return {day: d, views: sum(r.views), visitors: r.visitors.length, activeTeachers: r.active.length,
       lessons: (e.lesson_prepared || 0) + (e.workspace_prepare || 0), aiDrafts: e.ai_draft || 0, downloads,
-      weeklyPacks: e.weekly_pack || 0, applyClicks: e.apply_click || 0, applications: e.apply_submit || 0};
+      weeklyPacks: e.weekly_pack || 0, quickStarts: e.quick_start || 0, shares: e.share || 0, applyClicks: e.apply_click || 0, applications: e.apply_submit || 0};
   });
   const weeks = {};
   for (const d of days) {

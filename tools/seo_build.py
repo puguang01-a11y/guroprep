@@ -71,7 +71,7 @@ h2{font-size:1.2rem;margin:1.6em 0 .4em;color:#153d32}a{color:#175f48}.crumbs{fo
 .nav{display:flex;justify-content:space-between;gap:10px;margin-top:24px;font-size:.92rem}footer{text-align:center;color:#456154;font-size:.85rem;padding:20px}'''
 
 
-def page(title, desc, canon, body, crumbs, jsonld=None):
+def page(title, desc, canon, body, crumbs, jsonld=None, og='guroprep'):
     cr = ' › '.join(f'<a href="{u}">{esc(t)}</a>' if u else esc(t) for t, u in crumbs)
     ld = f'<script type="application/ld+json">{json.dumps(jsonld, ensure_ascii=False)}</script>' if jsonld else ''
     return f'''<!doctype html>
@@ -86,8 +86,13 @@ def page(title, desc, canon, body, crumbs, jsonld=None):
 <meta property="og:description" content="{esc(desc)}">
 <meta property="og:url" content="{SITE}{canon}">
 <meta property="og:type" content="article">
+<meta property="og:image" content="{SITE}/og/{og}.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <script async src="/track.js"></script>
+<script defer src="/share.js"></script>
 {ld}
 <style>{CSS}</style>
 </head>
@@ -143,6 +148,7 @@ def lesson_page(x, prev, nxt, siblings):
 <section class="card"><h2>W · Way forward</h2>{secs["W"]}</section>
 {worksheet}
 {cta}
+<div data-share data-share-text="Free Grade {x['g']} {esc(x['label'])} lesson plan with worksheet and answer key. No sign-up:"></div>
 <p class="note">Curriculum: {esc(x["cur"])}. This is a sample. In GuroPrep you can change the numbers, the length, the teaching approach and the language support (English + Filipino or Cebuano), then download.</p>
 {sib}
 <p><a href="{hub}">All Grade {x["g"]} {esc(x["label"])} lesson plans →</a></p>
@@ -153,7 +159,7 @@ def lesson_page(x, prev, nxt, siblings):
           'educationalAlignment': {'@type': 'AlignmentObject', 'alignmentType': 'teaches', 'educationalFramework': 'DepEd ' + x['cur'], 'targetName': x['title']},
           'provider': {'@type': 'Organization', 'name': 'GuroPrep', 'url': SITE}}
     crumbs = [('Lesson plans', '/lessons/'), (f'Grade {x["g"]}', f'/lessons/grade-{x["g"]}/'), (x['label'], hub), (f'Term {x["t"]} {wl}', None)]
-    return page(title, desc, x['url'], body, crumbs, ld)
+    return page(title, desc, x['url'], body, crumbs, ld, og=f'grade-{x["g"]}-{x["subj"].lower()}')
 
 
 def main(src):
@@ -181,7 +187,8 @@ def main(src):
         label = xs[0]['label']
         body = [f'<h1>Grade {g} {esc(label)} Lesson Plans (DLL)</h1>',
                 f'<p class="meta">{len(xs)} free ILAW lesson plans with worksheets and answer keys, following DepEd\'s Three-Term Budget of Work. Tap a lesson to see it, then edit and download it as Word or PDF.</p>',
-                f'<a class="cta" href="/classroom-tools.html?grade={g}&amp;subject={subj}#step1">Prepare a Grade {g} {esc(label)} lesson now<small>No sign-up · Word, PDF and PowerPoint</small></a>']
+                f'<a class="cta" href="/classroom-tools.html?grade={g}&amp;subject={subj}#step1">Prepare a Grade {g} {esc(label)} lesson now<small>No sign-up · Word, PDF and PowerPoint</small></a>',
+                f'<div data-share data-share-text="Free Grade {g} {esc(label)} lesson plans for every week, DepEd-aligned. No sign-up:"></div>']
         for t in (1, 2, 3):
             weeks = [(k, v) for k, v in by_week.items() if k[0] == t]
             if not weeks: continue
@@ -191,7 +198,7 @@ def main(src):
         with open(os.path.join(DIST, base.strip('/'), 'index.html'), 'w', encoding='utf-8') as f:
             f.write(page(f'Grade {g} {subj_name(xs[0])} Lesson Plans (DLL), Terms 1–3, Free | GuroPrep',
                          f'Free Grade {g} {label} lesson plans for every week of Terms 1–3, aligned with DepEd. ILAW format with worksheets and answer keys. Download as Word or PDF.',
-                         base, '\n'.join(body), [('Lesson plans', '/lessons/'), (f'Grade {g}', f'/lessons/grade-{g}/'), (label, None)]))
+                         base, '\n'.join(body), [('Lesson plans', '/lessons/'), (f'Grade {g}', f'/lessons/grade-{g}/'), (label, None)], og=f'grade-{g}-{subj.lower()}'))
         urls.append(base)
     grades = sorted({g for g, _ in groups})
     for g in grades:
@@ -204,7 +211,7 @@ def main(src):
                          f'/lessons/grade-{g}/', body, [('Lesson plans', '/lessons/'), (f'Grade {g}', None)]))
         urls.append(f'/lessons/grade-{g}/')
     body = ['<h1>Free DepEd Lesson Plans (DLL) for Grades 1–11</h1>',
-            f'<p class="meta">{len(data)} ILAW lesson plans with worksheets and answer keys for Mathematics, English and Science. Free for teachers, no sign-up.</p>']
+            f'<p class="meta">{len(data)} ILAW lesson plans with worksheets and answer keys for Mathematics, English and Science. Free for teachers, no sign-up.</p>', '<div data-share></div>']
     for g in grades:
         body.append(f'<h2><a href="/lessons/grade-{g}/">Grade {g}</a></h2><div class="grid">' + ''.join(
             f'<a href="/lessons/grade-{g}/{subj_slug(s)}/">{esc(groups[(g, s)][0]["label"])}</a>' for s in ORDER if (g, s) in groups) + '</div>')

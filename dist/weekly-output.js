@@ -3,6 +3,7 @@ const weeklyPaper = {
   long:{label:'Long · 8.5 × 13 in',size:'8.5in 13in',w:12240,h:18720},
   a4:{label:'A4',size:'210mm 297mm',w:11906,h:16838}
 };
+const weeklyTag = 'Made with GuroPrep · Free lesson plans and worksheets for teachers · guroprep.com';
 const weeklyKinds = {teacher:'Teacher plan',student:'Student worksheets',answers:'Answer key'};
 function weeklyPages(entry,kind,options) {
   return entry.pack.map(item=>{
@@ -14,7 +15,7 @@ function weeklyPages(entry,kind,options) {
     const date=new Date(entry.date+'T12:00:00Z');
     date.setUTCDate(date.getUTCDate()-(date.getUTCDay()+6)%7+item.day);
     return [options.school,weeklyKinds[kind],options.teacher,'Grade '+entry.settings.grade+' · '+(entry.settings.subjectOther && entry.settings.subject==='Other'?entry.settings.subjectOther:subjLabel(entry.settings.subject,entry.settings.grade))+' · Term '+entry.settings.term,
-      entry.section,date.toISOString().slice(0,10),kind==='student'?'':entry.source,content].filter(Boolean).join('\n');
+      entry.section,date.toISOString().slice(0,10),kind==='student'?'':entry.source,content,'',weeklyTag].filter(Boolean).join('\n');
   });
 }
 function weeklyPrintable(pages,title,paper) {
