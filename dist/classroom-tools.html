@@ -5818,10 +5818,11 @@ function anyEdits(){const L=S.lesson;return L&&(Object.values(L.edited).some(Boo
 /* Quick start from the home page: classroom-tools.html?grade=5&subject=Mathematics opens that grade and subject in the current term. */
 function applyQuickStart(){try{const q=new URLSearchParams(location.search);const g=q.get('grade'),sub=q.get('subject');if(!g||!/^(1[0-2]|[1-9])$/.test(g))return false;
   S.grade=g;const subs=subjectsFor(g);S.subject=sub&&(subs.includes(sub)||sub==='Other')?sub:(subs[0]||'Other');S.term=termNow(new Date());S.compId=isMath(S)?defaultComp():'custom';
-  history.replaceState(null,'',location.pathname+location.hash);save();return true}catch(e){return false}}
+  const c=q.get('comp')&&compById(q.get('comp'));if(c&&String(c.g)===S.grade&&c.subj===S.subject){S.term=c.t;S.compId=c.id}
+  history.replaceState(null,'',location.pathname+location.hash);save();return c&&S.compId===c.id?'comp':true}catch(e){return false}}
 document.addEventListener('DOMContentLoaded',()=>{
   load();CTX.place=S.place;const quick=applyQuickStart();renderStep1();
-  if(quick)setTimeout(()=>{const t=$('#termChips');(t&&t.previousElementSibling||$('#step1')).scrollIntoView({block:'start'})},50);
+  if(quick)setTimeout(()=>{const on=quick==='comp'&&$('#compList .comp.on');if(on){const cl=$('#compList');cl.scrollTop+=on.getBoundingClientRect().top-cl.getBoundingClientRect().top-8;const lbl=$('#compSearch');(lbl||cl).scrollIntoView({block:'start'});return}const t=$('#termChips');(t&&t.previousElementSibling||$('#step1')).scrollIntoView({block:'start'})},50);
   openWeekly();window.addEventListener('hashchange',openWeekly);
   $('#jumpDl').onclick=()=>$('#step3').scrollIntoView({behavior:'smooth'});
   window.addEventListener('scroll',jumpUI,{passive:true});window.addEventListener('resize',jumpUI);
