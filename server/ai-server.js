@@ -132,7 +132,7 @@ function dayRec(d) {
 }
 const evByIp = new Map(); let evDay = '';
 const PAGES = new Set(['home', 'classroom-tools', 'about', 'careers', 'teacher-originals', 'admin']);
-const EVENTS = new Set(['lesson_prepared', 'download', 'ai_draft', 'weekly_pack', 'workspace_prepare', 'apply_click', 'apply_submit']);
+const EVENTS = new Set(['quick_start', 'lesson_prepared', 'download', 'ai_draft', 'weekly_pack', 'workspace_prepare', 'apply_click', 'apply_submit']);
 function recordEvent(ip, ua, b) {
   const d = today(); if (d !== evDay) { evDay = d; evByIp.clear(); }
   const n = (evByIp.get(ip) || 0) + 1; evByIp.set(ip, n); if (n > 400) return;
