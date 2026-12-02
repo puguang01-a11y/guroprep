@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GuroPrep — Prepare your next lesson</title>
 <link rel="icon" href="./favicon.svg" type="image/svg+xml">
-<script defer src="./track.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script src="./vendor/jszip.min.js"></script>
+<script async src="./track.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script defer src="./vendor/jszip.min.js"></script>
 <style>
 :root{
   --ink:#1b2433; --muted:#5b6678; --line:#dfe3ea; --bg:#f6f7f9; --card:#fff;
@@ -5815,8 +5815,13 @@ function refreshAll(){if(!S.lesson)return;S.lesson.place=S.place;CTX.place=S.pla
 function prepare(){S.lesson=newLesson();S.lesson.place=S.place;P={activeMs:P.started?P.activeMs:0,frozen:false,edits:{},items:0,redos:0,downloads:0,started:Date.now()};lastTick=Date.now();curLvl='C';showLesson();save();window.gpTrack&&gpTrack('lesson_prepared',{grade:S.lesson.grade,subject:S.lesson.subject});$('#step2').scrollIntoView({behavior:'smooth'});toast('Lesson ready. Review and edit, then download.')}
 function anyEdits(){const L=S.lesson;return L&&(Object.values(L.edited).some(Boolean)||P.items>0)}
 
+/* Quick start from the home page: classroom-tools.html?grade=5&subject=Mathematics opens that grade and subject in the current term. */
+function applyQuickStart(){try{const q=new URLSearchParams(location.search);const g=q.get('grade'),sub=q.get('subject');if(!g||!/^(1[0-2]|[1-9])$/.test(g))return false;
+  S.grade=g;const subs=subjectsFor(g);S.subject=sub&&(subs.includes(sub)||sub==='Other')?sub:(subs[0]||'Other');S.term=termNow(new Date());S.compId=isMath(S)?defaultComp():'custom';
+  history.replaceState(null,'',location.pathname+location.hash);save();return true}catch(e){return false}}
 document.addEventListener('DOMContentLoaded',()=>{
-  load();CTX.place=S.place;renderStep1();
+  load();CTX.place=S.place;const quick=applyQuickStart();renderStep1();
+  if(quick)setTimeout(()=>{const t=$('#termChips');(t&&t.previousElementSibling||$('#step1')).scrollIntoView({block:'start'})},50);
   openWeekly();window.addEventListener('hashchange',openWeekly);
   $('#jumpDl').onclick=()=>$('#step3').scrollIntoView({behavior:'smooth'});
   window.addEventListener('scroll',jumpUI,{passive:true});window.addEventListener('resize',jumpUI);

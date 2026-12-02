@@ -6,7 +6,7 @@
 <title>GuroPrep · Lesson workspace</title>
 <meta name="description" content="Free lesson plans, worksheets and answer keys for Philippine public school teachers. Aligned with DepEd curriculum guides.">
 <link rel="icon" href="./favicon.svg" type="image/svg+xml">
-<script defer src="./track.js"></script>
+<script async src="./track.js"></script>
 <meta property="og:title" content="GuroPrep · Free lesson prep for Filipino teachers">
 <meta property="og:description" content="Prepare lesson plans, worksheets and answer keys in minutes. Free for teachers, aligned with DepEd curriculum guides.">
 <meta property="og:url" content="https://guroprep.com/">
@@ -29,18 +29,57 @@ fieldset{border:1px solid #d7dfd3;border-radius:8px;margin:0 0 14px;padding:10px
 .startcard b{font-size:1.08rem}.startcard span{color:#456154;font-size:.92rem;flex:1}.startcard em{font-style:normal;font-weight:700;color:#175f48}.startcard.main{background:#20604c;border-color:#20604c;color:#fff}.startcard.main span{color:#d6e8dd}.startcard.main em{color:#fff}
 .startcard:hover,.startcard:focus-visible{box-shadow:0 3px 12px rgba(21,61,50,.18)}@media(max-width:740px){.start{grid-template-columns:1fr}}
 @media print{header,main,#extra,.site-foot,.start{display:none}#print{display:block;color:black;font:12pt/1.6 Arial,sans-serif}}
+.quick{background:#fff;border:2px solid #20604c;border-radius:18px;padding:22px 20px;margin:0 0 22px}
+.quick h1{font-size:clamp(1.7rem,5.5vw,2.7rem)}.qsub{color:#456154;margin:8px 0 16px}
+.qlbl{font-weight:700;margin:14px 0 8px;display:flex;align-items:center;gap:8px}.qn{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#20604c;color:#fff;font-size:.85rem}
+.qchips{display:flex;flex-wrap:wrap;gap:8px}.qchip{border:1px solid #aebfb4;background:#fff;color:#153d32;border-radius:999px;padding:10px 16px;font-weight:650;font-size:1rem;text-decoration:none;cursor:pointer;min-height:44px}
+.qchip.on{background:#20604c;border-color:#20604c;color:#fff}.qchip.subj{background:#e9f3ed;border-color:#20604c}.qchip.subj:hover,.qchip.subj:focus-visible{background:#20604c;color:#fff}
+.qnote{color:#456154;font-size:.9rem;margin:10px 0 0}.more-ways{font-weight:700;color:#456154;margin:0 0 10px}
+@media(max-width:740px){header{padding:16px 20px}main{padding:18px 14px}.quick{padding:18px 14px}}
 </style>
 <link rel="stylesheet" href="./english-files.css"><script defer src="./english-files.js"></script></head>
 <body>
 <header><strong>GuroPrep</strong><span>by GuroWorks</span> <a href="./classroom-tools.html" style="color:inherit">Classroom tools</a> · <a href="./classroom-tools.html#weeklyPrep" style="color:inherit">Weekly prep pack</a> · <a style="color:inherit" href="./teacher-originals.html">Teacher originals</a> · <a style="color:inherit" href="./about.html">About</a> · <a style="color:inherit" href="./careers.html">Teach online</a></header>
 <main>
-<h1>Prepare your next lesson.</h1>
-<p class="intro">Organize your teaching notes and prepare printable classroom materials.</p>
-<section class="start" aria-label="Start here">
+<section class="quick" id="quick" aria-labelledby="quickTitle">
+<h1 id="quickTitle">Get a free lesson plan in 1 minute.</h1>
+<p class="qsub">No sign-up. ILAW lesson plan, worksheets and answer key, aligned with DepEd.</p>
+<div class="qlbl"><span class="qn">1</span>Choose your grade</div>
+<div class="qchips" id="qGrades"></div>
+<div class="qlbl" id="qSubjLbl" hidden><span class="qn">2</span>Choose your subject</div>
+<div class="qchips" id="qSubjects" hidden></div>
+<p class="qnote" id="qNote" hidden></p>
+</section>
+<p class="more-ways">More ways to prepare</p>
+<section class="start" aria-label="More ways to prepare">
 <a class="startcard main" href="./classroom-tools.html"><b>✨ Get a ready-made lesson</b><span>Choose grade and competency → ILAW lesson plan, leveled worksheets and answer key. Mathematics (Grades 1–11), English (2–11), Science (3–11). AI can write the steps for you.</span><em>Start in 3 steps →</em></a>
 <a class="startcard" href="./classroom-tools.html#weeklyPrep"><b>📅 Plan my whole week</b><span>One pack for a class: daily plans, worksheets and slides.</span><em>Open Weekly prep pack →</em></a>
 <a class="startcard" href="#settings"><b>✏️ Write my own lesson</b><span>Other subjects, Kindergarten, Senior High, or your own materials. Use the workspace below.</span><em>Go to the workspace ↓</em></a>
 </section>
+<script>
+/* Quick start: grade -> subject -> straight to that grade's competency list in Classroom tools. No sign-up. */
+(function(){
+  var READY={Mathematics:[1,11],English:[2,11],Science:[3,11]};
+  var LABEL11={Mathematics:'General Mathematics',English:'Effective Communication',Science:'General Science'};
+  var gBox=document.getElementById('qGrades'),sBox=document.getElementById('qSubjects'),sLbl=document.getElementById('qSubjLbl'),note=document.getElementById('qNote');
+  function pick(g){
+    [].forEach.call(gBox.children,function(b){b.classList.toggle('on',b.dataset.g===String(g))});
+    sBox.innerHTML='';
+    Object.keys(READY).forEach(function(subj){var r=READY[subj];if(g<r[0]||g>r[1])return;
+      var a=document.createElement('a');a.className='qchip subj';
+      a.href='./classroom-tools.html?grade='+g+'&subject='+encodeURIComponent(subj)+'#step1';
+      a.textContent=(g===11&&LABEL11[subj]||subj)+' →';
+      a.addEventListener('click',function(){window.gpTrack&&gpTrack('quick_start',{grade:String(g),subject:subj})});
+      sBox.appendChild(a)});
+    var o=document.createElement('a');o.className='qchip';o.href='./classroom-tools.html?grade='+g+'&subject=Other#step1';o.textContent='Other subject';sBox.appendChild(o);
+    sLbl.hidden=false;sBox.hidden=false;note.hidden=false;
+    note.textContent='Next: tap your competency and press "Prepare lesson". You can download a Word file or PDF.';
+    if(window.innerWidth<740)sLbl.scrollIntoView({behavior:'smooth',block:'start'});
+  }
+  for(var g=1;g<=11;g++)(function(g){var b=document.createElement('button');b.type='button';b.className='qchip';b.dataset.g=g;b.textContent='Grade '+g;b.onclick=function(){pick(g)};gBox.appendChild(b)})(g);
+})();
+</script>
+<p class="intro" style="margin-top:28px">Your lesson workspace: organize your teaching notes and prepare printable classroom materials.</p>
 <article style="margin-bottom:20px">
 <label>Saved lessons<select id="lessons"><option value="">Choose a lesson</option></select></label>
 <div class="actions"><button type="button" id="saveLesson">Save lesson as new</button><button type="button" id="updateLesson">Update selected lesson</button><button type="button" id="openLesson">Open selected lesson</button><button type="button" id="newLesson">Start a new lesson</button></div>
