@@ -5365,6 +5365,7 @@ const JHS_COMPS=[{"id":"m7-1-0","g":7,"t":1,"w":"1","strand":"Measurement and Ge
 </script>
 <script src="./math-g11.js"></script>
 <script src="./g11-core.js"></script>
+<script src="./filipino-g2.js"></script>
 <script src="./math-practical.js"></script>
 <script src="./jhs-literature.js"></script>
 <script>
@@ -5384,12 +5385,16 @@ let P={activeMs:0,frozen:false,edits:{},items:0,redos:0,downloads:0,started:null
 function load(){const st=store();if(!st)return;try{const raw=st.getItem(LS);if(!raw)return;const d=JSON.parse(raw);if(d.S)Object.assign(S,d.S);if(d.P)Object.assign(P,d.P)}catch(e){}}
 let saveT;function save(){clearTimeout(saveT);saveT=setTimeout(()=>{const st=store();if(!st)return;try{st.setItem(LS,JSON.stringify({S,P}))}catch(e){}},300)}
 
-const ALL=COMPS.concat(JHS_COMPS,typeof G11_COMPS!=='undefined'?G11_COMPS:[]).map(c=>Object.assign({subj:'Mathematics'},c)).concat(ENG_COMPS,JENG_COMPS,SCI_COMPS,JSCI_COMPS,typeof G11_ENG_COMPS!=='undefined'?G11_ENG_COMPS:[],typeof G11_SCI_COMPS!=='undefined'?G11_SCI_COMPS:[]);
+const ALL=COMPS.concat(JHS_COMPS,typeof G11_COMPS!=='undefined'?G11_COMPS:[]).map(c=>Object.assign({subj:'Mathematics'},c)).concat(ENG_COMPS,JENG_COMPS,SCI_COMPS,JSCI_COMPS,typeof G11_ENG_COMPS!=='undefined'?G11_ENG_COMPS:[],typeof G11_SCI_COMPS!=='undefined'?G11_SCI_COMPS:[],typeof FIL_COMPS!=='undefined'?FIL_COMPS:[]);
 const compById=id=>ALL.find(c=>c.id===id);
 const listFor=s=>ALL.filter(c=>c.subj===s.subject&&c.g===+s.grade&&c.t===+s.term);
 const isMath=s=>listFor(s).length>0;
 const isTaskComp=c=>c&&c.sk==='e_task';
-const BOWLINK=s=>s.subject==='Mathematics'?BOW_MATH[s.grade]:s.subject==='English'?BOW_ENG[s.grade]:s.subject==='Science'?BOW_SCI[s.grade]:null;
+const BOWLINK=s=>s.subject==='Mathematics'?BOW_MATH[s.grade]:s.subject==='English'?BOW_ENG[s.grade]:s.subject==='Science'?BOW_SCI[s.grade]:s.subject==='Filipino'&&typeof BOW_FIL!=='undefined'?BOW_FIL[s.grade]:null;
+/* Filipino subject: lesson-plan and worksheet wording in Filipino */
+const isFil=L=>!!(L&&L.comp&&L.comp.subj==='Filipino');
+const instrOf=c=>{const sk=SK[c.sk];return sk.instrFor&&sk.instrFor(c.cfg)||sk.instr};
+const FILPHASE={'Review and motivation':'Balik-aral at pagganyak','I do: modelling':'Ako muna: pagmomodelo','We do: guided practice':'Tayo naman: gabay na pagsasanay','You do: worksheet by level':'Ikaw naman: worksheet ayon sa antas','Wrap-up and exit ticket':'Paglalahat at exit ticket','Activity':'Gawain (Activity)','Analysis':'Pagsusuri (Analysis)','Abstraction':'Paghahalaw (Abstraction)','Application: worksheet by level and exit ticket':'Paglalapat (Application): worksheet ayon sa antas at exit ticket','Engage':'Pagganyak (Engage)','Explore':'Paggalugad (Explore)','Explain':'Pagpapaliwanag (Explain)','Elaborate: worksheet by level':'Pagpapalawak (Elaborate): worksheet ayon sa antas','Evaluate: exit ticket':'Pagtataya (Evaluate): exit ticket'};
 const qOf=(comp,it)=>it.ov&&it.ov.q!=null?it.ov.q:itemText(comp,it);
 const aOf=(comp,it)=>it.ov&&it.ov.a!=null?{a:it.ov.a,warn:''}:itemAns(comp,it);
 const lcFirst=t=>t.charAt(0).toLowerCase()+t.slice(1);
@@ -5449,7 +5454,8 @@ function subjName(){return S.subject==='Other'?(S.subjectOther||'your subject'):
 /* ---------- Lesson generation ---------- */
 const isReadyLesson=L=>!!(L&&L.comp&&L.comp.sk&&SK[L.comp.sk]);
 function famOf(L){if(L&&L.comp&&L.comp.fam&&FAMINFO[L.comp.fam])return FAMINFO[L.comp.fam];if(isReadyLesson(L)&&L.comp.subj==='Science'){const B=FAMINFO.science,a=(SCIB[L.comp.cfg.key]||{}).act||'';return Object.assign({},B,{guided:B.guided.map(x=>x.replace('ACTIVITY',a))})}if(isReadyLesson(L))return FAMINFO[SK[L.comp.sk].fam];if(L.comp)return FAMINFO[{[MG]:'geometry',[NA]:'numbers',[DP]:'data'}[L.comp.strand]]||null;return null}
-const fill=t=>String(t).replace(/\{place\}/g,place()).replace(/\{Place\}/g,Place());
+const filPlace=()=>place()==='our barangay'?'ating barangay':place();
+const fill=t=>String(t).replace(/\{place\}/g,S.lesson&&isFil(S.lesson)||S.subject==='Filipino'?filPlace():place()).replace(/\{Place\}/g,Place());
 function newLesson(){
   CTX.place=S.place;const seed=(Date.now()%1e9)|0;
   const comp=S.compId==='custom'?null:compById(S.compId);
@@ -5459,7 +5465,7 @@ function newLesson(){
   ['head','I','L','A','W'].forEach(s=>L.secs[s]=genSec(L,s));
   return L;
 }
-function exampleLine(L){const pid=passageOf(L);if(pid)return` Text: "${PASS.find(x=>x.id===pid).title}" (printed on the worksheet).`;if(!isReadyLesson(L)||!L.example)return'';const r=itemAns(L.comp,L.example);return` Example: ${itemText(L.comp,L.example)} → ${r.a}`}
+function exampleLine(L){const fl=isFil(L);const pid=passageOf(L);if(pid)return fl?` Teksto: "${PASS.find(x=>x.id===pid).title}" (nakalimbag sa worksheet).`:` Text: "${PASS.find(x=>x.id===pid).title}" (printed on the worksheet).`;if(!isReadyLesson(L)||!L.example||isTaskComp(L.comp)&&fl)return'';const r=itemAns(L.comp,L.example);return` ${fl?'Halimbawa':'Example'}: ${itemText(L.comp,L.example)} → ${r.a}`}
 function passageOf(L){if(!isReadyLesson(L))return null;for(const lv of ['C','F','E'])for(const it of (L.items[lv]||[]))if(it.p&&it.p.pid)return it.p.pid;return null}
 function boxOf(L){const pid=passageOf(L);if(pid){const P=PASS.find(x=>x.id===pid);return{title:P.title,text:P.text}}if(isReadyLesson(L)&&L.comp.subj==='Science'){const B=SCIB[L.comp.cfg.key];if(B&&B.act)return{title:'Activity (do this first, then answer the questions)',text:B.act}}return null}
 function rubricOf(L){if(!isTaskComp(L.comp))return null;return SK.e_task.rubric(L.comp.cfg)}
@@ -5480,32 +5486,39 @@ function objectivesOf(L){
   const cogF=(famKey==='je_lit'&&T&&/individual or communal values/.test(L.title))?`analyze "${T.title}" as an expression of individual or communal values, focusing on ${segs[segs.length-1].replace(/^\d+\s*|^[a-z]\s(?=[a-z])/,'')}`:cog;
   const sci=L.comp.subj==='Science'?PA.science:null;
   const pa=isTaskComp(L.comp)?PA.e_task:PA[famKey]||sci||(/^e_/.test(famKey)||L.comp.subj==='English'?eng:math);
+  if(isFil(L)){const sg=L.title.replace(/\.$/,'').split(' — ');const t=/^Nauunawaan/.test(sg[0])&&sg.length>1?sg[sg.length-1]+(/naratibo/.test(sg[0])?' sa tekstong naratibo':' sa tekstong impormatibo'):sg.join(': ').replace(/:\s*:/g,':');const fp={fil_tunog:['mabigkas, mabasa at maisulat nang wasto ang mga tunog, pantig at salita','maipakita ang sigla at tiwala sa sarili sa pagbasa at pagbigkas'],fil_salita:['magamit ang mga salita sa sariling pangungusap, pasalita man o pasulat','mapahalagahan ang wastong paggamit ng wikang Filipino sa araw-araw'],fil_gramatika:['makasulat at makabigkas ng payak na pangungusap na may wastong malaking letra, bantas at intonasyon','maipakita ang paggalang at kaayusan sa pakikipag-usap at pagsulat'],fil_basa:['masagutan ang mga tanong at mapunan ang graphic organizer tungkol sa tekstong binasa','maiugnay ang aral o impormasyon ng teksto sa sariling buhay sa '+filPlace()],fil_sulat:['maisagawa ang gawain gamit ang rubrik bilang gabay','maipakita ang tiwala sa sarili at paggalang sa gawa ng kaklase']}[famKey]||['masagutan nang wasto ang worksheet','maipakita ang sipag at tiwala sa sarili'];return [['Pangkabatiran (Cognitive)',t],['Saykomotor (Psychomotor)',fp[0]],['Pandamdamin (Affective)',fp[1]]]}
   return [['Cognitive',cogF],['Psychomotor',pa[0]],['Affective',pa[1]]];
 }
 function genSec(L,s){
-  const F=famOf(L);const T=F||STRAND_TPL;const v=(L.variant[s]||0);const pick2=a=>Array.isArray(a)?a[v%a.length]:a;
+  const F=famOf(L);const T=F||STRAND_TPL;const fl=isFil(L);const v=(L.variant[s]||0);const pick2=a=>Array.isArray(a)?a[v%a.length]:a;
   if(s==='head')return `<p><b>Grade ${esc(L.grade)} · ${esc(subjLabel(L.subject,L.grade))} · Term ${esc(L.term)}${L.week?' · '+esc(L.week):''} · ${esc(L.duration)} minutes</b></p><p>Curriculum: ${esc(L.cur)}</p><p>Teacher: ____________________ &nbsp; Section: __________ &nbsp; Date: __________</p>`;
   if(s==='I'){
     const obj=L.comp?objectivesOf(L):[['Cognitive','[What learners will know or be able to do]'],['Psychomotor','[What learners will make, perform or show]'],['Affective','[The value or attitude learners will show]']];
-    return `<p><b>Learning competency:</b> ${esc(L.title)}</p><p>By the end of the lesson, learners will be able to:</p><ul>${obj.map(([k,o])=>`<li><b>${esc(k)}:</b> ${esc(o)}</li>`).join('')}</ul>`;
+    return `<p><b>${fl?'Kasanayang pampagkatuto (Learning competency)':'Learning competency'}:</b> ${esc(L.title)}</p><p>${fl?'Sa pagtatapos ng aralin, ang mga mag-aaral ay inaasahang:':'By the end of the lesson, learners will be able to:'}</p><ul>${obj.map(([k,o])=>`<li><b>${esc(k)}:</b> ${esc(o)}</li>`).join('')}</ul>`;
   }
   if(s==='L'){
     const ph=phaseSplit(L.approach,+L.duration);
     const ex=exampleLine(L);
-    const body=F?{
+    const body=F&&fl?{
+      explicit:[fill(pick2(F.motivation)),fill(F.model)+ex,fill(pick2(F.guided)),isTaskComp(L.comp)?'Gagawin ng bawat mag-aaral o pangkat ang task card para sa kanilang antas. Markahan gamit ang rubrik.':'Ibigay sa bawat pangkat ang worksheet para sa kanilang antas (Foundation, Core o Extension). Unahing tulungan ang pangkat na Foundation.',`Tumawag ng 2–3 mag-aaral upang sabihin ang mahalagang idea sa sariling salita: "${F.rule}" Pagkatapos, ibigay ang exit ticket.`],
+      '4a':[fill(pick2(F.guided)),`Itanong: "${F.key}" Ipapaliwanag sa mga mag-aaral ang kanilang ginawa.`,F.rule+' '+fill(F.model)+ex,'Sasagutan ng mga mag-aaral ang worksheet para sa kanilang antas, pagkatapos ay ang exit ticket.'],
+      '5e':[fill(pick2(F.motivation)),fill(pick2(F.guided)),fill(F.model)+ex+' Mahalagang idea: '+F.rule,'Sasagutan ng mga mag-aaral ang worksheet para sa kanilang antas.','Exit ticket (3 aytem).']}[L.approach]:F?{
       explicit:[fill(pick2(F.motivation)),fill(F.model)+ex,fill(pick2(F.guided)),isTaskComp(L.comp)?'Each learner or group does the task card for its level. Score with the rubric.':isReadyLesson(L)?'Give each group the worksheet for its level (Foundation, Core or Extension). Help the Foundation group first.':'[Independent practice]',`Ask 2–3 learners to say the key idea in their own words: "${F.rule}" Then give the exit ticket.`],
       '4a':[fill(pick2(F.guided)),`Ask: "${F.key}" Let learners explain what they did.`,F.rule+' '+fill(F.model)+ex,'Learners answer the worksheet for their level, then the exit ticket.'],
       '5e':[fill(pick2(F.motivation)),fill(pick2(F.guided)),fill(F.model)+ex+' Key idea: '+F.rule,'Learners answer the worksheet for their level.','Exit ticket (3 items).']}[L.approach]
       :ph.map(([n])=>`[Write what you and the learners will do: ${n.toLowerCase()}]`);
     const lang=PHRASES[L.lang]||[];
     const LX=typeof LESSONX!=='undefined'&&L.comp&&LESSONX[L.comp.id]||null;
-    const keyQ=`<p><b>Key question:</b> ${esc(T.key)}</p>`+(LX?(LX.act?`<p><b>Class activity:</b> ${esc(LX.act)}</p>`:'')+`<p><b>Discussion question:</b> ${esc(LX.dq)}</p><p><b>Watch for (common mistake):</b> ${esc(LX.tip)}</p>`:'');
+    const keyQ=`<p><b>${fl?'Susing tanong':'Key question'}:</b> ${esc(T.key)}</p>`+(LX?(LX.act?`<p><b>${fl?'Gawain sa klase':'Class activity'}:</b> ${esc(LX.act)}</p>`:'')+`<p><b>${fl?'Tanong sa talakayan':'Discussion question'}:</b> ${esc(LX.dq)}</p><p><b>${fl?'Bantayan (karaniwang pagkakamali)':'Watch for (common mistake)'}:</b> ${esc(LX.tip)}</p>`:'');
     const langHtml=lang.length?`<p><b>Classroom language:</b> ${lang.map(([e,t])=>`${esc(e)} / <i>${esc(t)}</i>`).join(' · ')}</p>`:'';
     const tplNote=L.comp&&!isReadyLesson(L)?'<p class="note">This competency needs drawings, measuring or hands-on work, so GuroPrep gives a template. Add your own activity and items.</p>':'';
     const LT=litText(L);if(LT){const tt=`"${LT.title}"`;for(const k in body)if(typeof body[k]==='string')body[k]=body[k].replace('Read a short excerpt and think aloud',`Read aloud the first part of ${tt} and think aloud`).replace('analyze one excerpt using a chart: element → textual evidence → meaning → value shown',`reread ${tt} and complete the Character–Value Organizer (character → action or decision → value → individual or communal → evidence)`).replace('Pairs answer two questions on the worksheet',`Pairs answer two questions about ${tt} on the worksheet`)}
     const mats=LT?`${'"'+LT.title+'"'} (an original ${LT.type==='drama'?'one-act scene':LT.type} printed on the worksheet), Character–Value Organizer (on the worksheet), chart paper, worksheet`:fill(T.materials);
-    return `${tplNote}<p><b>Materials:</b> ${esc(mats)}</p><ul>${ph.map(([n,m],i)=>`<li><b>${esc(n)} (${m} min):</b> ${esc(body[i]||'')}</li>`).join('')}</ul>${keyQ}${langHtml}<p class="note">Local context: examples use "${esc(place())}". Change any example to fit your class.</p>`;
+    return `${tplNote}<p><b>${fl?'Mga kagamitan':'Materials'}:</b> ${esc(mats)}</p><ul>${ph.map(([n,m],i)=>`<li><b>${esc(fl&&FILPHASE[n]||n)} (${m} min):</b> ${esc(body[i]||'')}</li>`).join('')}</ul>${keyQ}${fl?'':langHtml}<p class="note">${fl?`Lokal na konteksto: ginamit sa mga halimbawa ang "${esc(filPlace())}". Palitan ang anumang halimbawa upang umangkop sa inyong klase.`:`Local context: examples use "${esc(place())}". Change any example to fit your class.`}</p>`;
   }
+  if(s==='A'&&rubricOf(L)&&fl){const R=rubricOf(L);return `<p>Markahan ang gawain gamit ang rubrik na ito (${esc(R.title)}). Bigyan ang bawat pamantayan ng 4 (napakahusay), 3 (mahusay), 2 (katamtaman) o 1 (nangangailangan ng tulong).</p><ul>${R.rows.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p><b>Tagumpay:</b> hindi bababa sa 7 sa bawat 10 mag-aaral ang nakakuha ng 3 o 4 sa karamihan ng pamantayan.</p>`}
+  if(s==='A'&&fl)return `<ul><li>Pagkatapos ng pagmomodelo, ipakikita ng mga mag-aaral ang sagot sa 2 mabilisang tanong gamit ang slate o daliri.</li><li>Habang may pangkatang gawain, umikot, makinig at iwasto agad ang mga mali.</li><li>Exit ticket (3 aytem, huling 5 minuto):</li></ul><div class="live" contenteditable="false" data-live="X"></div><p><b>Tagumpay:</b> hindi bababa sa 7 sa bawat 10 mag-aaral ang nakakuha ng 2 sa 3 tamang sagot.</p>`;
+  if(s==='W'&&fl)return `<p>Pagkatapos ng aralin, lagyan ng tsek ang isa:</p><ul><li>☐ Natutuhan ng karamihan. Tumuloy sa susunod na kasanayan.</li><li>☐ May ilang nangangailangan ng tulong. Muling pagtuturo sa maliit na pangkat: ${esc(fill(T.reteach))}</li><li>☐ Marami ang nangangailangan ng tulong. Ituro muli sa buong klase bukas gamit ang bagong halimbawa.</li></ul>${typeof LESSONX!=='undefined'&&L.comp&&LESSONX[L.comp.id]?`<p><b>Takdang-aralin:</b> ${esc(LESSONX[L.comp.id].hw)}</p>`:''}<p><b>Pagpapayaman (Enrichment):</b> ${esc(fill(T.enrich))}</p><p><b>Mga tala:</b> ________________________________</p><p class="note">Binuo gamit ang GuroPrep. Sinuri at iniangkop ng guro ang mga layunin at gawain.</p>`;
   if(s==='A'&&rubricOf(L)){const R=rubricOf(L);return `<p>Score the task with this rubric (${esc(R.title)}). ${esc(RUBNOTE)}</p><ul>${R.rows.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p><b>Success:</b> at least 7 in 10 learners score 3 or 4 on most criteria.</p>`}
   if(s==='A')return `<ul><li>After modelling, learners show answers to 2 quick items on slates or fingers.</li><li>During group work, walk around, listen, and correct mistakes right away.</li><li>Exit ticket (3 items, last 5 minutes):</li></ul><div class="live" contenteditable="false" data-live="X"></div><p><b>Success:</b> at least 7 in 10 learners get 2 of 3 correct.</p>`;
   if(s==='W')return `<p>After the lesson, tick one:</p><ul><li>☐ Most learners got it. Move to the next competency.</li><li>☐ Some need help. Small-group reteach: ${esc(fill(T.reteach))}</li><li>☐ Many need help. Reteach the whole class tomorrow with a new example.</li></ul>${typeof LESSONX!=='undefined'&&L.comp&&LESSONX[L.comp.id]?`<p><b>Homework (assignment):</b> ${esc(LESSONX[L.comp.id].hw)}</p>`:''}<p><b>Enrichment:</b> ${esc(fill(T.enrich))}</p><p><b>Notes:</b> ________________________________</p><p class="note">Drafted with GuroPrep. Objectives and activities reviewed and adapted by the teacher.</p>`;
@@ -5602,7 +5615,7 @@ function renderWS(){
   if(isReadyLesson(L)){
     const sk=SK[L.comp.sk];
     const numeric=!sk.pool&&(L.comp.subj==='Mathematics');
-    a.insertAdjacentHTML('beforeend',`<div class="hint"><b>${esc(LEVELS[curLvl])}</b>: ${esc(curLvl==='X'?'3 items used in the lesson plan (A — Assessing learning).':sk.instr)} ${numeric?'Change a number and the answer updates. ':''}↻ gives a new item. Use 👍 👎 ⚠ to rate an item, or ✏️ to fix it.</div>`);
+    a.insertAdjacentHTML('beforeend',`<div class="hint"><b>${esc(LEVELS[curLvl])}</b>: ${esc(curLvl==='X'?'3 items used in the lesson plan (A — Assessing learning).':instrOf(L.comp))} ${numeric?'Change a number and the answer updates. ':''}↻ gives a new item. Use 👍 👎 ⚠ to rate an item, or ✏️ to fix it.</div>`);
     const P=boxOf(L);if(P){a.insertAdjacentHTML('beforeend',`<div class="passage"><b>${esc(P.title)}</b><p>${esc(P.text)}</p></div>`)}
     L.items[curLvl].forEach((it,i)=>a.appendChild(itemRow(L.comp,it,i,curLvl)));
     const nb=document.createElement('button');nb.className='btn ghost small';nb.textContent='↻ New set for '+LEVELS[curLvl];
@@ -5697,7 +5710,7 @@ function renderLiveIn(root){root.querySelectorAll('[data-live]').forEach(el=>el.
 function planBlocks(){const L=S.lesson;const out=[{t:'title',x:'Lesson plan: '+L.title}];
   ['head','I','L','A','W'].forEach(s=>{if(s!=='head')out.push({t:'h',x:SECNAMES[s]});out.push(...blocksFromHtml(L.secs[s]))});return out}
 function wsData(l){const L=S.lesson;
-  if(isReadyLesson(L)){const sk=SK[L.comp.sk];const F=famOf(L);return{title:`${shortTitle(L.title)} · ${LEVELS[l]}`,instr:sk.instr,key:F?F.key:'',pvchart:L.comp.sk==='pv'&&l==='F'?L.comp.cfg.digits:0,
+  if(isReadyLesson(L)){const sk=SK[L.comp.sk];const F=famOf(L);return{title:`${shortTitle(L.title)} · ${LEVELS[l]}`,instr:instrOf(L.comp),key:F?F.key:'',pvchart:L.comp.sk==='pv'&&l==='F'?L.comp.cfg.digits:0,
     items:L.items[l].map(it=>{const m=itemMeta(L.comp,it);return{q:qOf(L.comp,it),nl:it.ov?null:m.nl,noLine:m.noLine,work:m.work}}),passage:boxOf(L)}}
   return{title:`${shortTitle(L.title)} · ${LEVELS[l]}`,instr:'Answer each item.',key:'',items:parseManual(L.manual[l]).map(x=>({q:x.q,nl:null,noLine:false,work:false}))}}
 const SUPC='⁰¹²³⁴⁵⁶⁷⁸⁹⁻ⁿ',SUPP='0123456789-n',SUBC='₀₁₂₃₄₅₆₇₈₉ₙ',SUBP='0123456789n';
@@ -5714,10 +5727,10 @@ function drawCopy(doc,b,x,y0,w,o){
   const fs=o.fs,lh=fs*1.3;let y=y0;doc.setLineHeightFactor(1.3);
   const txt=(lines,xx,yy,size,style)=>{doc.setFont('helvetica',style||'normal');doc.setFontSize(size);if(!o.dry)doc.text(lines,xx,yy)};
   const split=(t,ww,size,style)=>{doc.setFont('helvetica',style||'normal');doc.setFontSize(size);return doc.splitTextToSize(safe(t),ww)};
-  txt('Name: ________________________   Grade & Section: ____________   Date: __________',x,y+fs,fs-1);y+=lh+6;
+  txt(isFil(S.lesson)?'Pangalan: ______________________   Baitang at Pangkat: __________   Petsa: ________':'Name: ________________________   Grade & Section: ____________   Date: __________',x,y+fs,fs-1);y+=lh+6;
   let tl=split(b.title,w,fs+3,'bold');txt(tl,x,y+fs+3,fs+3,'bold');y+=tl.length*(fs+3)*1.3+2;
   let il=split(b.instr,w,fs,'italic');txt(il,x,y+fs,fs,'italic');y+=il.length*lh;
-  if(b.key){let kl=split('Key question: '+b.key,w,fs-1);txt(kl,x,y+fs,fs-1);y+=kl.length*(fs-1)*1.3}
+  if(b.key){let kl=split((isFil(S.lesson)?'Susing tanong: ':'Key question: ')+b.key,w,fs-1);txt(kl,x,y+fs,fs-1);y+=kl.length*(fs-1)*1.3}
   if(b.passage){y+=4;let pt=split(b.passage.title,w,fs+1,'bold');txt(pt,x,y+fs+1,fs+1,'bold');y+=pt.length*(fs+1)*1.3;let pl=split(b.passage.text,w,fs);if(o.paged&&y+pl.length*lh>o.pageH-o.M){/* passage taller than page: draw line by line */for(const ln of pl){if(y+lh>o.pageH-o.M){doc.addPage();y=o.M}txt(ln,x,y+fs,fs);y+=lh}}else{txt(pl,x,y+fs,fs);y+=pl.length*lh}y+=6}
   y+=4;
   if(b.pvchart){const labs=['HTh','TTh','Th','H','T','O'].slice(6-b.pvchart);const bw=Math.min(48,w/6);if(!o.dry){doc.setLineWidth(.6);labs.forEach((l,i)=>{doc.rect(x+i*bw,y,bw,fs*2.4);doc.setFontSize(fs-2);doc.text(l,x+i*bw+4,y+fs-1)})}y+=fs*2.4+8}
@@ -5775,7 +5788,7 @@ async function buildDocx(){
   if(!window.JSZip){toast('Word tool did not load. Check your internet connection and reload.');return null}
   const body=[];
   planBlocks().forEach(b=>body.push(b.t==='title'?para(b.x,{b:1,sz:30}):b.t==='h'?para(b.x,{b:1,sz:26,before:200}):b.t==='li'?para('•  '+b.x,{ind:1}):para(b.x)));
-  ['F','C','E'].filter(l=>S.include[l]).forEach(l=>{const w=wsData(l);if(!w.items.length)return;body.push(PB,para('Name: ____________________   Grade & Section: __________   Date: ________'),para(w.title,{b:1,sz:28,before:120}),para(w.instr,{i:1}));if(w.key)body.push(para('Key question: '+w.key));if(w.passage){body.push(para(w.passage.title,{b:1,sz:24,before:160}));String(w.passage.text).split('\n').forEach(t=>body.push(para(t)))}
+  ['F','C','E'].filter(l=>S.include[l]).forEach(l=>{const w=wsData(l);if(!w.items.length)return;body.push(PB,para(isFil(S.lesson)?'Pangalan: ____________________   Baitang at Pangkat: __________   Petsa: ________':'Name: ____________________   Grade & Section: __________   Date: ________'),para(w.title,{b:1,sz:28,before:120}),para(w.instr,{i:1}));if(w.key)body.push(para((isFil(S.lesson)?'Susing tanong: ':'Key question: ')+w.key));if(w.passage){body.push(para(w.passage.title,{b:1,sz:24,before:160}));String(w.passage.text).split('\n').forEach(t=>body.push(para(t)))}
     w.items.forEach((it,i)=>{String(`${i+1}. ${it.q}`).split('\n').forEach((t,j)=>body.push(para(t,{before:j?0:120})));if(it.nl)body.push(para(`     ${fmt(it.nl.lo)} ———————— ${fmt((it.nl.lo+it.nl.hi)/2)} ———————— ${fmt(it.nl.hi)}`));if(it.work)body.push(para(' '));if(!it.noLine)body.push(para('     Answer: ______________________'))})});
   body.push(PB);keyBlocks().forEach(b=>body.push(b.t==='title'?para(b.x,{b:1,sz:28}):b.t==='h'?para(b.x,{b:1,sz:24,before:160}):para(b.x)));
   const pg={short:[12240,15840],long:[12240,18720],a4:[11906,16838]}[S.paper];

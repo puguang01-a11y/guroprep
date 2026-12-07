@@ -12,6 +12,7 @@ Upload the contents of `dist/` to the website's document root, keeping all filen
 - `prototype/`, `src/` and `tools/` retain the original v3 prototype, curriculum source and generation scripts. The current pilot deployment files are in `dist/`.
 - `math-g11.js` adds Grade 11 General Mathematics (Strengthened SHS, all 71 Budget of Work competencies, Terms 1–3) to Classroom tools. It is generated: edit `src/math-shs/*.js`, then run `node tools/build-g11-math.js` from the repository root. Competency text comes from `dist/grade11-curriculum.js`.
 - `g11-core.js` adds Grade 11 Effective Communication (44 competencies: item banks plus performance tasks with rubrics) and General Science (45 competencies: item banks, activity cards and computed items). It is generated: edit `src/shs-g11/*.js`, then run `node tools/build-g11-core.js`.
+- `filipino-g2.js` adds Grade 2 Filipino (MATATAG, all 130 Budget of Work competencies, Terms 1–3): 39 item banks, 12 original reading texts with questions, and writing/speaking tasks with rubrics, all written in Filipino. Lesson plans and worksheet labels for this subject are also in Filipino. It is generated: edit `src/filipino/*.js`, then run `node tools/build-filipino.js`. Grade 1 has no Filipino subject in MATATAG (it has Language and Reading and Literacy).
 
 Current teacher pilot: https://guroprep-teacher-pilot.puguang.chatgpt.site/
 
