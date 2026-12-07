@@ -5365,7 +5365,7 @@ const JHS_COMPS=[{"id":"m7-1-0","g":7,"t":1,"w":"1","strand":"Measurement and Ge
 </script>
 <script src="./math-g11.js"></script>
 <script src="./g11-core.js"></script>
-<script src="./filipino-g2.js"></script>
+<script src="./filipino.js"></script>
 <script src="./math-practical.js"></script>
 <script src="./jhs-literature.js"></script>
 <script>
@@ -5390,9 +5390,9 @@ const compById=id=>ALL.find(c=>c.id===id);
 const listFor=s=>ALL.filter(c=>c.subj===s.subject&&c.g===+s.grade&&c.t===+s.term);
 const isMath=s=>listFor(s).length>0;
 const isTaskComp=c=>c&&c.sk==='e_task';
-const BOWLINK=s=>s.subject==='Mathematics'?BOW_MATH[s.grade]:s.subject==='English'?BOW_ENG[s.grade]:s.subject==='Science'?BOW_SCI[s.grade]:s.subject==='Filipino'&&typeof BOW_FIL!=='undefined'?BOW_FIL[s.grade]:null;
+const BOWLINK=s=>s.subject==='Mathematics'?BOW_MATH[s.grade]:s.subject==='English'?BOW_ENG[s.grade]:s.subject==='Science'?BOW_SCI[s.grade]:typeof BOW_FIL!=='undefined'&&BOW_FIL[s.subject]?BOW_FIL[s.subject][s.grade]:null;
 /* Filipino subject: lesson-plan and worksheet wording in Filipino */
-const isFil=L=>!!(L&&L.comp&&L.comp.subj==='Filipino');
+const isFil=L=>!!(L&&L.comp&&(L.comp.subj==='Filipino'||L.comp.fil));
 const instrOf=c=>{const sk=SK[c.sk];return sk.instrFor&&sk.instrFor(c.cfg)||sk.instr};
 const FILPHASE={'Review and motivation':'Balik-aral at pagganyak','I do: modelling':'Ako muna: pagmomodelo','We do: guided practice':'Tayo naman: gabay na pagsasanay','You do: worksheet by level':'Ikaw naman: worksheet ayon sa antas','Wrap-up and exit ticket':'Paglalahat at exit ticket','Activity':'Gawain (Activity)','Analysis':'Pagsusuri (Analysis)','Abstraction':'Paghahalaw (Abstraction)','Application: worksheet by level and exit ticket':'Paglalapat (Application): worksheet ayon sa antas at exit ticket','Engage':'Pagganyak (Engage)','Explore':'Paggalugad (Explore)','Explain':'Pagpapaliwanag (Explain)','Elaborate: worksheet by level':'Pagpapalawak (Elaborate): worksheet ayon sa antas','Evaluate: exit ticket':'Pagtataya (Evaluate): exit ticket'};
 const qOf=(comp,it)=>it.ov&&it.ov.q!=null?it.ov.q:itemText(comp,it);
@@ -5455,7 +5455,7 @@ function subjName(){return S.subject==='Other'?(S.subjectOther||'your subject'):
 const isReadyLesson=L=>!!(L&&L.comp&&L.comp.sk&&SK[L.comp.sk]);
 function famOf(L){if(L&&L.comp&&L.comp.fam&&FAMINFO[L.comp.fam])return FAMINFO[L.comp.fam];if(isReadyLesson(L)&&L.comp.subj==='Science'){const B=FAMINFO.science,a=(SCIB[L.comp.cfg.key]||{}).act||'';return Object.assign({},B,{guided:B.guided.map(x=>x.replace('ACTIVITY',a))})}if(isReadyLesson(L))return FAMINFO[SK[L.comp.sk].fam];if(L.comp)return FAMINFO[{[MG]:'geometry',[NA]:'numbers',[DP]:'data'}[L.comp.strand]]||null;return null}
 const filPlace=()=>place()==='our barangay'?'ating barangay':place();
-const fill=t=>String(t).replace(/\{place\}/g,S.lesson&&isFil(S.lesson)||S.subject==='Filipino'?filPlace():place()).replace(/\{Place\}/g,Place());
+const fill=t=>String(t).replace(/\{place\}/g,S.lesson&&isFil(S.lesson)||S.subject==='Filipino'||+S.grade===1&&(S.subject==='Language'||S.subject==='Reading and Literacy')?filPlace():place()).replace(/\{Place\}/g,Place());
 function newLesson(){
   CTX.place=S.place;const seed=(Date.now()%1e9)|0;
   const comp=S.compId==='custom'?null:compById(S.compId);
@@ -5486,7 +5486,7 @@ function objectivesOf(L){
   const cogF=(famKey==='je_lit'&&T&&/individual or communal values/.test(L.title))?`analyze "${T.title}" as an expression of individual or communal values, focusing on ${segs[segs.length-1].replace(/^\d+\s*|^[a-z]\s(?=[a-z])/,'')}`:cog;
   const sci=L.comp.subj==='Science'?PA.science:null;
   const pa=isTaskComp(L.comp)?PA.e_task:PA[famKey]||sci||(/^e_/.test(famKey)||L.comp.subj==='English'?eng:math);
-  if(isFil(L)){const sg=L.title.replace(/\.$/,'').split(' — ');const t=/^Nauunawaan/.test(sg[0])&&sg.length>1?sg[sg.length-1]+(/naratibo/.test(sg[0])?' sa tekstong naratibo':' sa tekstong impormatibo'):sg.join(': ').replace(/:\s*:/g,':');const fp={fil_tunog:['mabigkas, mabasa at maisulat nang wasto ang mga tunog, pantig at salita','maipakita ang sigla at tiwala sa sarili sa pagbasa at pagbigkas'],fil_salita:['magamit ang mga salita sa sariling pangungusap, pasalita man o pasulat','mapahalagahan ang wastong paggamit ng wikang Filipino sa araw-araw'],fil_gramatika:['makasulat at makabigkas ng payak na pangungusap na may wastong malaking letra, bantas at intonasyon','maipakita ang paggalang at kaayusan sa pakikipag-usap at pagsulat'],fil_basa:['masagutan ang mga tanong at mapunan ang graphic organizer tungkol sa tekstong binasa','maiugnay ang aral o impormasyon ng teksto sa sariling buhay sa '+filPlace()],fil_sulat:['maisagawa ang gawain gamit ang rubrik bilang gabay','maipakita ang tiwala sa sarili at paggalang sa gawa ng kaklase']}[famKey]||['masagutan nang wasto ang worksheet','maipakita ang sipag at tiwala sa sarili'];return [['Pangkabatiran (Cognitive)',t],['Saykomotor (Psychomotor)',fp[0]],['Pandamdamin (Affective)',fp[1]]]}
+  if(isFil(L)){const sg=L.title.replace(/\.$/,'').split(' — ');const t=L.comp.fil?sg.map(x=>x.replace(/[.,:]\s*$/,'')).join(': ').replace(/^./,m=>m.toLowerCase()):/^Nauunawaan/.test(sg[0])&&sg.length>1?sg[sg.length-1]+(/naratibo/.test(sg[0])?' sa tekstong naratibo':' sa tekstong impormatibo'):sg.join(': ').replace(/:\s*:/g,':');const fp={fil_tunog:['mabigkas, mabasa at maisulat nang wasto ang mga tunog, pantig at salita','maipakita ang sigla at tiwala sa sarili sa pagbasa at pagbigkas'],fil_salita:['magamit ang mga salita sa sariling pangungusap, pasalita man o pasulat','mapahalagahan ang wastong paggamit ng wikang Filipino sa araw-araw'],fil_gramatika:['makasulat at makabigkas ng payak na pangungusap na may wastong malaking letra, bantas at intonasyon','maipakita ang paggalang at kaayusan sa pakikipag-usap at pagsulat'],fil_basa:['masagutan ang mga tanong at mapunan ang graphic organizer tungkol sa tekstong binasa','maiugnay ang aral o impormasyon ng teksto sa sariling buhay sa '+filPlace()],fil_sulat:['maisagawa ang gawain gamit ang rubrik bilang gabay','maipakita ang tiwala sa sarili at paggalang sa gawa ng kaklase'],g1_usap:['maiarte at masabi ang angkop na pananalita sa kapareha o pangkat','maipakita ang paggalang at pakikinig sa kausap'],g1_salita:['magamit ang mga salita sa sariling pangungusap habang nagsasalita','maipakita ang sigla sa pagbabahagi tungkol sa sarili, pamilya at paligid'],g1_wika:['mabigkas ang mga pahayag nang may angkop na tono, kilos at ekspresyon ng mukha','mapahalagahan ang sariling wika at igalang ang wika ng iba'],g1_aklat:['maituro at magamit nang wasto ang mga bahagi ng aklat, simbolo at karatula','maipakita ang pag-iingat sa aklat at pagsunod sa mga karatula'],g1_kinig:['masagot nang pasalita o maiguhit ang tungkol sa tekstong napakinggan','maipakita ang kawilihan sa pakikinig at paggalang sa nagsasalita'],g1_basa:['mabasa ang teksto kasama ang guro at maituro ang bahaging sumasagot sa tanong','maiugnay ang kuwento o impormasyon sa sariling karanasan sa '+filPlace()],g1_gawa:['maisagawa ang gawain (pagsasalita, pagguhit, pagbigkas o pagsulat) gamit ang rubrik bilang gabay','maipakita ang tiwala sa sarili at paggalang sa gawa ng kaklase']}[famKey]||['masagutan nang wasto ang worksheet','maipakita ang sipag at tiwala sa sarili'];return [['Pangkabatiran (Cognitive)',t],['Saykomotor (Psychomotor)',fp[0]],['Pandamdamin (Affective)',fp[1]]]}
   return [['Cognitive',cogF],['Psychomotor',pa[0]],['Affective',pa[1]]];
 }
 function genSec(L,s){

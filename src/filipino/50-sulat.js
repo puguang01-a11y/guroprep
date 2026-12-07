@@ -18,11 +18,12 @@ Object.assign(TK,{
  fil_huwaran:['Pag-iisa-isa: Sumulat ng tatlong pangungusap tungkol sa mga gamit na dala mo sa paaralan. Gamitin ang una, ikalawa at ikatlo.','Pagsusunod-sunod: Isulat ang mga hakbang sa paghuhugas ng kamay. Gamitin ang una, sumunod, pagkatapos at panghuli.','Paglalarawan: Sumulat ng tatlong pangungusap na naglalarawan sa inyong paaralan (kulay, laki, itsura).','Pagsusunod-sunod: Isulat ang ginagawa mo mula paggising hanggang pagpasok sa paaralan gamit ang mga hudyat na salita.','Pag-iisa-isa: Isulat ang tatlong paraan upang mapangalagaan ang kapaligiran. Gamitin ang una, ikalawa at ikatlo.','Pagsusunod-sunod: Isulat ang mga hakbang sa pagtatanim ng buto gamit ang una, sumunod at panghuli.'],
  fil_buod:['Pagkatapos basahin ang kuwento, sumulat ng buod na may tatlong pangungusap: simula, gitna at wakas.','Punan at isulat bilang talata: "Sa simula, … Pagkatapos, … Sa wakas, …"','Isulat ang buod ng tekstong binasa ng guro. Isama kung sino, ano ang nangyari, at paano ito natapos.','Sumulat ng buod ng balita o ulat na napakinggan sa tatlong pangungusap: sino, ano, kailan at saan.','Ikuwento muli sa sariling salita ang kuwentong binasa sa tatlo hanggang apat na pangungusap.']});
 /* Filipino wording for task items and rubric titles */
+const RUBT={filsulat:'Pagsulat',filsalita:'Pagsasalita',filkabit:'Pagsulat nang kabit-kabit'};
 {const p0=SK.e_task.pool,g0=SK.e_task.g,r0=SK.e_task.rubric;const isF=c=>c&&/^fil_/.test(c.kind||'');const A='Mamarkahan ng guro gamit ang rubrik.';
  SK.e_task.pool=(L,c)=>isF(c)?(TK[c.kind]||[]).map(q=>({q,a:A})):p0(L,c);
  SK.e_task.g=(r,L,c)=>isF(c)?{q:pick(r,TK[c.kind]),a:A}:g0(r,L,c);
  SK.e_task.instrFor=c=>isF(c)?'Gawin ang gawain. Gagamitin ng guro ang rubrik sa pagmamarka.':null;
- SK.e_task.rubric=c=>isF(c)?{title:{filsulat:'Pagsulat',filsalita:'Pagsasalita',filkabit:'Pagsulat nang kabit-kabit'}[TKRUB[c.kind]],rows:RUB[TKRUB[c.kind]]}:r0(c)}
+ SK.e_task.rubric=c=>isF(c)?{title:RUBT[TKRUB[c.kind]],rows:RUB[TKRUB[c.kind]]}:r0(c)}
 Object.assign(FAMINFO,{
  fil_tunog:{key:'Anong mga tunog ang naririnig mo sa salita?',materials:'Tsart ng Alpabetong Filipino, mga larawan at plaskard ng salita, worksheet',
   motivation:['Awitin o bigkasin ang Alpabetong Filipino. Itanong: "Anong tunog ang nasa simula ng pangalan mo?"','Magpakita ng tatlong larawan (hal. aso, baso, bola). Ipabigkas ang bawat isa at itanong kung alin ang magkatunog sa hulihan.','Maglaro ng "Palakpak-Pantig": bigkasin ang pangalan ng mga mag-aaral at ipalakpak ang bawat pantig.'],
@@ -121,4 +122,3 @@ const XK={
  fil_talata_paksa:['Magpaplano ang magkapareha gamit ang tatlong tanong (Ano ang nangyari? Ano ang ginawa mo? Ano ang natutuhan mo?) bago sumulat ng talata.','Ano ang natutuhan mo mula sa karanasang ito?','May pangungusap sa talata na hindi tungkol sa paksa.','Sumulat ng talatang may tatlong pangungusap tungkol sa pag-aalaga mo sa kapaligiran.'],
  fil_huwaran:['Pipili ang mga pangkat ng paksa at bubuo ng tatlong pangungusap gamit ang mga hudyat na una, ikalawa, ikatlo o una, sumunod, panghuli.','Aling mga salita ang ginamit mo upang maging maayos ang iyong mga idea?','Nakalilimutan ang mga hudyat na salita kaya hindi malinaw ang ayos.','Isulat ang mga hakbang sa paghahanda mo sa pagpasok gamit ang una, sumunod at panghuli.'],
  fil_buod:['Ikukuwento muli ng mga pangkat ang teksto gamit ang limang daliri (sino, saan, simula, gitna, wakas), saka isusulat ang buod.','Ano ang pinakamahalagang nangyari sa simula, gitna at wakas?','Masyadong mahaba ang buod o nawawala ang wakas.','Sumulat ng buod na may tatlong pangungusap ng isang kuwentong napakinggan mo.']};
-regFil();
