@@ -2,7 +2,7 @@
 
 One small service (`guroprep-ai`) that does four things:
 
-1. **AI drafts** of the *L — Learning experience* steps in Classroom tools ("✨ Write with AI").
+1. **AI drafts** of the *L — Learning experience* steps in Classroom tools ("✨ Write with AI"). Lessons in Filipino-language subjects (Filipino, Araling Panlipunan, GMRC, Values Education, Makabansa, EPP, Mabisang Komunikasyon, PKLP, Grade 1 Language and Reading and Literacy) send `lang: "fil"`, and the draft is written in Filipino. Teacher-approved examples are only used for drafts in the same language (drafts saved before this change count as English).
 2. **Usage statistics** without cookies (`track.js` on each page → `/api/stats/event`). Visitors are counted with a hash that changes every week; raw IPs are not stored.
 3. **Move Up Academy teacher applications** from `careers.html` → `/api/apply`.
 

@@ -5564,7 +5564,10 @@ function renderPlan(){
 /* ---------- AI draft of the learning experience (server: /api/ai) ---------- */
 async function aiStatus(){try{const r=await fetch('/api/ai/status',{cache:'no-store'});if(!r.ok)throw 0;return await r.json()}catch(e){return {enabled:false,remaining:0}}}
 function htmlText(h){const d=document.createElement('div');d.innerHTML=String(h).replace(/<br\s*\/?>|<\/(p|li|div)>/gi,'$&\n');return (d.textContent||'').replace(/\n\s*\n+/g,'\n').trim()}
-function aiHtml(ph,j){return `<p><b>Materials:</b> ${esc(j.materials||'')}</p><ul>${ph.map(([n,m],i)=>`<li><b>${esc(n)} (${m} min):</b> ${esc(j.steps[i]||'')}</li>`).join('')}</ul>${j.key_question?`<p><b>Key question:</b> ${esc(j.key_question)}</p>`:''}<p class="note">AI draft. Check every step and adapt it to your class before teaching.</p>`}
+/* Lessons in Filipino-language subjects ask the AI to write in Filipino (server: lang 'fil'). */
+const FIL_SUBJ=/^(Filipino|Araling Panlipunan|GMRC|Values Education|Makabansa|Mabisang Komunikasyon|Pag-aaral ng Kasaysayan at Lipunang Pilipino|EPP|Language|Reading and Literacy)$/;
+function aiLang(L){return isFil(L)||FIL_SUBJ.test(L.subject||'')?'fil':'en'}
+function aiHtml(ph,j,lang){const fl=lang==='fil';return `<p><b>${fl?'Mga kagamitan':'Materials'}:</b> ${esc(j.materials||'')}</p><ul>${ph.map(([n,m],i)=>`<li><b>${esc(fl&&FILPHASE[n]||n)} (${m} min):</b> ${esc(j.steps[i]||'')}</li>`).join('')}</ul>${j.key_question?`<p><b>${fl?'Susing tanong':'Key question'}:</b> ${esc(j.key_question)}</p>`:''}<p class="note">${fl?'Borador ng AI. Suriin ang bawat hakbang at iangkop sa inyong klase bago magturo.':'AI draft. Check every step and adapt it to your class before teaching.'}</p>`}
 const AI_IDEAS=['More pair and group work','Add a short game','Use simpler English','No printed materials needed','Add a real-life example from our barangay','More practice items on the board'];
 const AI_WHY={too_general:'Too general',too_hard:'Too hard for my class',too_easy:'Too easy',too_long:'Too long for the time',no_materials:'Needs materials I don\'t have',wrong:'Wrong or off the competency',other:'Other'};
 /* Learning loop: ratings, downloads and the teacher's final steps go to /api/ai/feedback (no names). Approved drafts become examples for future drafts. */
@@ -5600,13 +5603,13 @@ function wireAI(d,L){
     const ex=isReadyLesson(L)&&L.items&&L.items.C&&L.items.C[0];
     const LXh=typeof LESSONX!=='undefined'&&L.comp&&LESSONX[L.comp.id]||null;
     const body={grade:L.grade,subject:subjLabel(L.subject,L.grade),hint:LXh?((LXh.act?'Class activity idea: '+LXh.act+'\n':'')+'Common mistake to address: '+LXh.tip).slice(0,700):'',term:L.term,competency:L.title,objectives:htmlText(L.secs.I).slice(0,600),approach:L.approach,
-      phases:ph.map(([n,m])=>({name:n,min:m})),local:place(),text:LT?LT.title:'',sample:ex?String(qOf(L.comp,ex)).slice(0,400):'',idea:idea.value.trim()};
+      phases:ph.map(([n,m])=>({name:n,min:m})),local:place(),text:LT?LT.title:'',sample:ex?String(qOf(L.comp,ex)).slice(0,400):'',idea:idea.value.trim(),lang:aiLang(L)};
     try{
       const r=await fetch('/api/ai/lesson-steps',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
       const j=await r.json().catch(()=>({}));
       if(!r.ok||!Array.isArray(j.steps))throw new Error(j.error||'The AI draft could not be made right now. Please try again.');
       if(L.aiDraft&&L.ai&&L.ai.rate!=='up')aiFb(L,'undo');/* asked again = the last draft was not good enough */
-      if(!L.prevL)L.prevL=L.secs.L;L.secs.L=aiHtml(ph,j);L.edited.L=true;L.aiDraft=true;P.ai=(P.ai||0)+1;
+      if(!L.prevL)L.prevL=L.secs.L;L.secs.L=aiHtml(ph,j,body.lang);L.edited.L=true;L.aiDraft=true;P.ai=(P.ai||0)+1;
       if(j.id)L.ai={id:j.id,tok:j.tok,orig:htmlText(L.secs.L).slice(0,4000),rate:null};else delete L.ai;
       save();renderPlan();toast(j.learned?'AI draft ready, written with ideas from lessons other teachers liked. Please check it.':'AI draft ready. Please check it.');window.gpTrack&&gpTrack('ai_draft');
       const sec=$('#planSecs').children[2];if(sec)sec.scrollIntoView({behavior:'smooth',block:'start'});
