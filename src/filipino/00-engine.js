@@ -14,12 +14,14 @@ function regFil(){
   /* one text per competency (cfg.text), questions for the competency's focus (cfg.tag) come first */
   const mkBasa=(name,instr,fam)=>{SK[name]={instr,fam,f:[],noLine:false,ordered:true,
     pool:(L,c)=>{const T=TX[c.text];if(!T)return[];const pid='fil_'+c.text;const lv={F:['F'],C:['F','C'],E:['C','E']}[L];const out=[];
-      if(c.tag==='sunod'&&T.events){const ev=T.events;out.push(r=>{const order=ev.map((e,i)=>i);for(let i=order.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[order[i],order[j]]=[order[j],order[i]]}
-        return{pid,q:`Lagyan ng bilang 1–${ev.length} ang mga pangyayari ayon sa pagkakasunod-sunod: `+order.map((i,k)=>`(${'abcdefgh'[k]}) ${ev[i]}`).join('  '),a:ev.map((e,i)=>`(${'abcdefgh'[order.indexOf(i)]})`).join(', ')}})}
+      if((c.tag==='sunod'||c.tag===T.seqTag)&&T.events){const ev=T.events;out.push(r=>{const order=ev.map((e,i)=>i);for(let i=order.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[order[i],order[j]]=[order[j],order[i]]}
+        return{pid,q:`Lagyan ng bilang 1–${ev.length} ang mga pangyayari ayon sa pagkakasunod-sunod: `+order.map((i,k)=>`(${'abcdefghij'[k]}) ${ev[i]}`).join('  '),a:ev.map((e,i)=>`(${'abcdefghij'[order.indexOf(i)]})`).join(', ')}})}
       const mk=q=>Object.assign({pid},q.ok!==undefined?{q:q.q,ok:q.ok,no:q.no}:{q:q.q,a:q.a});
       const focus=T.qs.filter(q=>q.t===c.tag);const fl=focus.filter(q=>lv.includes(q.L));
       (fl.length>=2?fl:focus).forEach(q=>out.push(mk(q)));
       T.qs.filter(q=>q.t!==c.tag&&lv.includes(q.L)).forEach(q=>out.push(mk(q)));
+      /* short Foundation sets (upper-grade texts) borrow Core questions on the focus skill */
+      if(L==='F'&&out.length<7)T.qs.filter(q=>q.t===c.tag&&q.L==='C'&&!fl.includes(q)&&fl.length>=2).forEach(q=>out.push(mk(q)));
       return out},
     g:(r,L,c)=>{const P=SK[name].pool(L,c);const e=P[Math.floor(r()*P.length)];const it=toItem(r,e);it.pid='fil_'+c.text;return it},
     t:p=>p.q,a:p=>W(p.a)}};
