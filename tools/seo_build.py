@@ -21,8 +21,8 @@ OUT = os.path.join(DIST, 'lessons')
 TODAY = date.today().isoformat()
 esc = lambda s: html.escape(str(s), quote=True)
 
-SHORT = {'Mathematics': 'Math', 'English': 'English', 'Science': 'Science', 'Filipino': 'Filipino', 'Language': 'Language', 'Reading and Literacy': 'Reading and Literacy', 'Araling Panlipunan': 'Araling Panlipunan', 'GMRC': 'GMRC', 'Values Education': 'Values Education', 'Makabansa': 'Makabansa', 'Mabisang Komunikasyon': 'Mabisang Komunikasyon', 'Pag-aaral ng Kasaysayan at Lipunang Pilipino': 'PKLP', 'Life and Career Skills': 'Life and Career Skills', 'MAPEH': 'MAPEH', 'EPP': 'EPP'}
-ORDER = ['Mathematics', 'Language', 'Reading and Literacy', 'English', 'Science', 'Filipino', 'Araling Panlipunan', 'GMRC', 'Values Education', 'Makabansa', 'Mabisang Komunikasyon', 'Pag-aaral ng Kasaysayan at Lipunang Pilipino', 'Life and Career Skills', 'MAPEH', 'EPP']
+SHORT = {'Mathematics': 'Math', 'English': 'English', 'Science': 'Science', 'Filipino': 'Filipino', 'Language': 'Language', 'Reading and Literacy': 'Reading and Literacy', 'Araling Panlipunan': 'Araling Panlipunan', 'GMRC': 'GMRC', 'Values Education': 'Values Education', 'Makabansa': 'Makabansa', 'Mabisang Komunikasyon': 'Mabisang Komunikasyon', 'Pag-aaral ng Kasaysayan at Lipunang Pilipino': 'PKLP', 'Life and Career Skills': 'Life and Career Skills', 'MAPEH': 'MAPEH', 'EPP': 'EPP', 'TLE': 'TLE'}
+ORDER = ['Mathematics', 'Language', 'Reading and Literacy', 'English', 'Science', 'Filipino', 'Araling Panlipunan', 'GMRC', 'Values Education', 'Makabansa', 'Mabisang Komunikasyon', 'Pag-aaral ng Kasaysayan at Lipunang Pilipino', 'Life and Career Skills', 'MAPEH', 'EPP', 'TLE']
 
 
 def subj_slug(s): return s.lower().replace(' ', '-')
@@ -218,7 +218,7 @@ def main(src):
             f'<a href="/lessons/grade-{g}/{subj_slug(s)}/">{esc(groups[(g, s)][0]["label"])}</a>' for s in ORDER if (g, s) in groups) + '</div>')
     with open(os.path.join(OUT, 'index.html'), 'w', encoding='utf-8') as f:
         f.write(page('Free DepEd Lesson Plans (DLL) for Grades 1–11 · Math, English, Science, Filipino | GuroPrep',
-                     'Free ILAW lesson plans aligned with DepEd for Grades 1–11 Mathematics, English and Science, Grades 2–10 Filipino, Grades 4–10 Araling Panlipunan, Grades 1–6 GMRC, Grades 7–10 Values Education, Grades 1–3 Makabansa, Grades 4–10 MAPEH, Grades 4–5 EPP, Grade 11 Mabisang Komunikasyon, Life and Career Skills and Pag-aaral ng Kasaysayan at Lipunang Pilipino, and Grade 1 Language and Reading and Literacy, with worksheets and answer keys. Download as Word or PDF. No sign-up.',
+                     'Free ILAW lesson plans aligned with DepEd for Grades 1–11 Mathematics, English and Science, Grades 2–10 Filipino, Grades 4–10 Araling Panlipunan, Grades 1–6 GMRC, Grades 7–10 Values Education, Grades 1–3 Makabansa, Grades 4–10 MAPEH, Grades 4–5 EPP, Grades 6–8 TLE, Grade 11 Mabisang Komunikasyon, Life and Career Skills and Pag-aaral ng Kasaysayan at Lipunang Pilipino, and Grade 1 Language and Reading and Literacy, with worksheets and answer keys. Download as Word or PDF. No sign-up.',
                      '/lessons/', '\n'.join(body), [('Lesson plans', None)]))
     with open(os.path.join(DIST, 'sitemap.xml'), 'w', encoding='utf-8') as f:
         f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n')
