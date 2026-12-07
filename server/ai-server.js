@@ -48,7 +48,8 @@ function buildPrompt(b, examples, extraRules) {
     'You are an experienced Filipino public school teacher and DepEd lesson-plan writer.',
     'You write the "Learning experience" (procedures) part of a lesson plan that a busy teacher can use tomorrow.',
     'Rules:',
-    '- Follow the DepEd curriculum (MATATAG / K to 12) and the given learning competency exactly.',
+    '- Follow the DepEd curriculum (MATATAG / K to 12; for Grade 11, the Strengthened Senior High School curriculum) and the given learning competency exactly.',
+    '- For Grades 11–12, write for senior high school learners (ages 16–18): real-life, work and community applications, and deeper questions.',
     '- Write one step for each phase, in the same order, and fit the minutes given.',
     '- Each step: what the teacher says or does, what learners do, and at least one sample question with the expected answer. 60–140 words per step.',
     '- Assume a large class (40+ learners), no internet and few devices: use the chalkboard, manila paper, cut-outs, pairs and small groups.',
@@ -68,6 +69,7 @@ function buildPrompt(b, examples, extraRules) {
     b.local ? `Local context: ${b.local}` : '',
     b.text ? `Reading text on the worksheet: ${b.text}` : '',
     b.sample ? `Sample worksheet item: ${b.sample}` : '',
+    b.hint ? `GuroPrep's suggestions for this competency (use or adapt them where they fit the phases):\n${b.hint}` : '',
     b.idea ? `The teacher's own idea or request (follow it if it fits the competency): ${b.idea}` : '',
     ...examples.map((e, i) => `\n--- Teacher-approved example ${i + 1} (Grade ${e.grade} ${e.subject}; competency: ${e.comp}) ---\n${exampleText(e)}\n--- end of example ${i + 1} ---`)
   ].filter(Boolean).join('\n');
@@ -496,7 +498,7 @@ const server = http.createServer(async (req, res) => {
     const clean = {
       grade: str(b.grade, 20), subject: str(b.subject, 60), term: str(b.term, 20), competency: str(b.competency, 600),
       objectives: lines(b.objectives, 600), approach: str(b.approach, 40) || 'explicit', phases, local: str(b.local, 80),
-      text: str(b.text, 120), sample: str(b.sample, 400), idea: str(b.idea, 500)
+      text: str(b.text, 120), sample: str(b.sample, 400), hint: lines(b.hint, 700), idea: str(b.idea, 500)
     };
     if (!clean.grade || !clean.subject || !clean.competency || !phases.length) return send(res, 400, {error: 'Choose a competency first.'});
     roll(); used++; byIp.set(ip, (byIp.get(ip) || 0) + 1); counted = true;
