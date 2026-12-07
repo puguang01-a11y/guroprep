@@ -5365,6 +5365,7 @@ const JHS_COMPS=[{"id":"m7-1-0","g":7,"t":1,"w":"1","strand":"Measurement and Ge
 </script>
 <script src="./math-g11.js"></script>
 <script src="./g11-core.js"></script>
+<script src="./mapeh.js"></script>
 <script src="./filipino.js"></script>
 <script src="./math-practical.js"></script>
 <script src="./jhs-literature.js"></script>
@@ -5385,12 +5386,12 @@ let P={activeMs:0,frozen:false,edits:{},items:0,redos:0,downloads:0,started:null
 function load(){const st=store();if(!st)return;try{const raw=st.getItem(LS);if(!raw)return;const d=JSON.parse(raw);if(d.S)Object.assign(S,d.S);if(d.P)Object.assign(P,d.P)}catch(e){}}
 let saveT;function save(){clearTimeout(saveT);saveT=setTimeout(()=>{const st=store();if(!st)return;try{st.setItem(LS,JSON.stringify({S,P}))}catch(e){}},300)}
 
-const ALL=COMPS.concat(JHS_COMPS,typeof G11_COMPS!=='undefined'?G11_COMPS:[]).map(c=>Object.assign({subj:'Mathematics'},c)).concat(ENG_COMPS,JENG_COMPS,SCI_COMPS,JSCI_COMPS,typeof G11_ENG_COMPS!=='undefined'?G11_ENG_COMPS:[],typeof G11_SCI_COMPS!=='undefined'?G11_SCI_COMPS:[],typeof FIL_COMPS!=='undefined'?FIL_COMPS:[]);
+const ALL=COMPS.concat(JHS_COMPS,typeof G11_COMPS!=='undefined'?G11_COMPS:[]).map(c=>Object.assign({subj:'Mathematics'},c)).concat(ENG_COMPS,JENG_COMPS,SCI_COMPS,JSCI_COMPS,typeof G11_ENG_COMPS!=='undefined'?G11_ENG_COMPS:[],typeof G11_SCI_COMPS!=='undefined'?G11_SCI_COMPS:[],typeof MAPEH_COMPS!=='undefined'?MAPEH_COMPS:[],typeof FIL_COMPS!=='undefined'?FIL_COMPS:[]);
 const compById=id=>ALL.find(c=>c.id===id);
 const listFor=s=>ALL.filter(c=>c.subj===s.subject&&c.g===+s.grade&&c.t===+s.term);
 const isMath=s=>listFor(s).length>0;
 const isTaskComp=c=>c&&c.sk==='e_task';
-const BOWLINK=s=>s.subject==='Mathematics'?BOW_MATH[s.grade]:s.subject==='English'?BOW_ENG[s.grade]:s.subject==='Science'?BOW_SCI[s.grade]:s.subject==='Life and Career Skills'&&typeof BOW_LCS!=='undefined'?BOW_LCS[s.grade]:typeof BOW_FIL!=='undefined'&&BOW_FIL[s.subject]?BOW_FIL[s.subject][s.grade]:null;
+const BOWLINK=s=>s.subject==='Mathematics'?BOW_MATH[s.grade]:s.subject==='English'?BOW_ENG[s.grade]:s.subject==='Science'?BOW_SCI[s.grade]:s.subject==='MAPEH'&&typeof BOW_MAPEH!=='undefined'?BOW_MAPEH[s.grade]:s.subject==='Life and Career Skills'&&typeof BOW_LCS!=='undefined'?BOW_LCS[s.grade]:typeof BOW_FIL!=='undefined'&&BOW_FIL[s.subject]?BOW_FIL[s.subject][s.grade]:null;
 /* Filipino subject: lesson-plan and worksheet wording in Filipino */
 const isFil=L=>!!(L&&L.comp&&(L.comp.subj==='Filipino'||L.comp.fil));
 const instrOf=c=>{const sk=SK[c.sk];return sk.instrFor&&sk.instrFor(c.cfg)||sk.instr};
@@ -5474,6 +5475,9 @@ function objectivesOf(L){
   const famKey=L.comp.fam||(SK[L.comp.sk]||{}).fam||'';const T=litText(L);const pl=place();
   const cog=lcFirst(L.title.replace(/\.$/,'').replace(/^[^—]*—\s*/,'').replace(/\s*—\s*/g,': ').replace(/:\s*:/g,':'));
   const PA={
+    mp_arts:['describe, create or perform a short creative work using local elements and practices',`appreciate and respect the arts and culture of ${pl} and other communities`],
+    mp_health:['demonstrate a healthy practice or decision through a task, role-play or checklist','value healthy habits for themselves, their family and their community'],
+    mp_pe:['perform the movement skill or activity safely with correct form','show fair play, cooperation and enjoyment of regular physical activity'],
     lcs_self:['analyze a situation and choose a response that supports well-being, using a reflection or decision chart','show self-respect, empathy and respect for others in relationships'],
     lcs_active:['perform a safe physical or recreational activity with warm-up and cool-down','value regular physical activity and fair, inclusive play'],
     lcs_career:['evaluate a career or workplace example using a checklist of factors, rights and expected behaviors','show responsibility and professionalism in planning for work'],
