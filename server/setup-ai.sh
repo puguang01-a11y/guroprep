@@ -12,7 +12,7 @@ echo "Node: $(node --version)"
 
 mkdir -p /etc/guroprep
 if [ ! -f /etc/guroprep/ai.env ]; then
-  printf 'OPENAI_API_KEY=\nOPENAI_MODEL=gpt-4.1-mini\nDAILY_LIMIT_PER_IP=15\nDAILY_LIMIT_TOTAL=500\n' > /etc/guroprep/ai.env
+  printf 'OPENAI_API_KEY=\nOPENAI_MODEL=gpt-4.1-mini\nDAILY_LIMIT_PER_TEACHER=20\nDAILY_LIMIT_TOTAL=500\n' > /etc/guroprep/ai.env
 fi
 if ! grep -q '^ADMIN_KEY=' /etc/guroprep/ai.env; then
   echo "ADMIN_KEY=$(openssl rand -hex 16)" >> /etc/guroprep/ai.env

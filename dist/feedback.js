@@ -26,7 +26,7 @@
   var back, lastFocus, btn;
   function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
   function close() { if (back) { back.remove(); back = null; if (lastFocus) lastFocus.focus(); } }
-  function open() {
+  function open(prefill) {
     if (back) return;
     lastFocus = document.activeElement;
     back = el('div', 'gpfb-back');
@@ -42,6 +42,7 @@
       '<div class="gpfb-row"><button type="button" data-x>Cancel</button><button type="submit" class="send">Send feedback</button></div>';
     back.appendChild(panel); document.body.appendChild(back);
     var text = panel.querySelector('#gpfbText'), msg = panel.querySelector('.gpfb-msg'), send = panel.querySelector('.send');
+    if (typeof prefill === 'string' && prefill) text.value = prefill.slice(0, 2000);
     text.focus();
     text.addEventListener('input', function () { msg.textContent = ''; });
     panel.addEventListener('change', function (e) { if (e.target.name === 'gpfbType') { var ls = panel.querySelectorAll('.gpfb-types label'); for (var i = 0; i < ls.length; i++) ls[i].classList.toggle('on', ls[i].contains(e.target)); } });

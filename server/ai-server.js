@@ -21,17 +21,22 @@ const KEY = process.env.OPENAI_API_KEY || '';
 const MODEL = process.env.OPENAI_MODEL || 'gpt-4.1-mini';
 const API_URL = process.env.OPENAI_URL || 'https://api.openai.com/v1/chat/completions';
 const PORT = +(process.env.PORT || 3001);
-const PER_IP = +(process.env.DAILY_LIMIT_PER_IP || 15);
+// Daily AI drafts per teacher. A teacher is a browser (anonymous random id the page sends in X-GP-Client) on one
+// connection, so teachers who share school Wi-Fi each get their own drafts. PER_NET caps one connection in total.
+const PER_IP = +(process.env.DAILY_LIMIT_PER_TEACHER || process.env.DAILY_LIMIT_PER_IP || 20);
+const PER_NET = +(process.env.DAILY_LIMIT_PER_NETWORK || PER_IP * 5);
 const TOTAL = +(process.env.DAILY_LIMIT_TOTAL || 500);
 const TZ_OFFSET_MIN = 8 * 60; // Philippine time (UTC+8) for the daily reset
 const ADMIN_KEY = process.env.ADMIN_KEY || '';
 const STATE = process.env.STATE_DIRECTORY || process.env.GUROPREP_STATE || '/var/lib/guroprep';
 const LEARNING = ['auto', 'review', 'off'].includes(process.env.AI_LEARNING) ? process.env.AI_LEARNING : 'auto';
 
-let day = '', used = 0, byIp = new Map();
+let day = '', used = 0, byIp = new Map(), byNet = new Map();
 function today() { return new Date(Date.now() + TZ_OFFSET_MIN * 60000).toISOString().slice(0, 10); }
-function roll() { const d = today(); if (d !== day) { day = d; used = 0; byIp = new Map(); } }
-function left(ip) { roll(); return Math.max(0, Math.min(PER_IP - (byIp.get(ip) || 0), TOTAL - used)); }
+function roll() { const d = today(); if (d !== day) { day = d; used = 0; byIp = new Map(); byNet = new Map(); } }
+const teacherKey = (ip, req) => { const c = String(req.headers['x-gp-client'] || ''); return /^[a-z0-9]{8,40}$/i.test(c) ? ip + '|' + c : ip; };
+function left(ip, key) { roll(); key = key || ip; return Math.max(0, Math.min(PER_IP - (byIp.get(key) || 0), PER_NET - (byNet.get(ip) || 0), TOTAL - used)); }
+function count(ip, key, d) { byIp.set(key, Math.max(0, (byIp.get(key) || 0) + d)); byNet.set(ip, Math.max(0, (byNet.get(ip) || 0) + d)); }
 
 function send(res, code, obj) {
   const body = JSON.stringify(obj);
@@ -407,9 +412,10 @@ function readBody(req, limit) {
 const server = http.createServer(async (req, res) => {
   const ip = String(req.headers['x-real-ip'] || req.socket.remoteAddress || '');
   const url = (req.url || '').split('?')[0];
+  const tkey = teacherKey(ip, req);
   let counted = false;
   try {
-    if (req.method === 'GET' && url === '/api/ai/status') return send(res, 200, {enabled: !!KEY, remaining: KEY ? left(ip) : 0, learning: LEARNING !== 'off'});
+    if (req.method === 'GET' && url === '/api/ai/status') return send(res, 200, {enabled: !!KEY, remaining: KEY ? left(ip, tkey) : 0, learning: LEARNING !== 'off'});
     const ua = String(req.headers['user-agent'] || '').slice(0, 200);
     if (req.method === 'POST' && url === '/api/stats/event') {
       try { recordEvent(ip, ua, JSON.parse(await readBody(req, 2000))); } catch (e) {}
@@ -491,7 +497,7 @@ const server = http.createServer(async (req, res) => {
     }
     if (req.method !== 'POST' || url !== '/api/ai/lesson-steps') return send(res, 404, {error: 'Not found'});
     if (!KEY) return send(res, 503, {error: 'AI is not set up on this server yet.'});
-    if (left(ip) <= 0) return send(res, 429, {error: used >= TOTAL ? 'GuroPrep has reached today\'s AI limit. Please try again tomorrow.' : `You have used today's ${PER_IP} AI drafts. Please try again tomorrow.`, remaining: 0});
+    if (left(ip, tkey) <= 0) return send(res, 429, {error: used >= TOTAL ? 'GuroPrep has reached today\'s AI limit. Please try again tomorrow.' : (byIp.get(tkey) || 0) >= PER_IP ? `You have used today's ${PER_IP} AI drafts. Please try again tomorrow.` : 'Teachers on this internet connection have used today\'s AI drafts. Please try again tomorrow.', remaining: 0});
     let b;
     try { b = JSON.parse(await readBody(req, 16000)); } catch (e) { return send(res, e.code === 413 ? 413 : 400, {error: 'Bad request'}); }
     const phases = Array.isArray(b.phases) ? b.phases.slice(0, 8).map(p => ({name: str(p && p.name, 60), min: Math.max(1, Math.min(120, +(p && p.min) || 5))})).filter(p => p.name) : [];
@@ -501,14 +507,14 @@ const server = http.createServer(async (req, res) => {
       text: str(b.text, 120), sample: str(b.sample, 400), hint: lines(b.hint, 700), idea: str(b.idea, 500)
     };
     if (!clean.grade || !clean.subject || !clean.competency || !phases.length) return send(res, 400, {error: 'Choose a competency first.'});
-    roll(); used++; byIp.set(ip, (byIp.get(ip) || 0) + 1); counted = true;
+    roll(); used++; count(ip, tkey, 1); counted = true;
     const examples = findExamples(clean);
     const out = await draft(clean, examples, rules);
     const saved = saveDraft(clean, out, examples);
     console.log(`${new Date().toISOString()} ok ${clean.grade}/${clean.subject} used=${used} examples=${examples.length}`);
-    send(res, 200, Object.assign(out, saved, {remaining: left(ip), learned: examples.length}));
+    send(res, 200, Object.assign(out, saved, {remaining: left(ip, tkey), learned: examples.length}));
   } catch (e) {
-    if (counted) { used = Math.max(0, used - 1); byIp.set(ip, Math.max(0, (byIp.get(ip) || 1) - 1)); } // failed drafts don't count
+    if (counted) { used = Math.max(0, used - 1); count(ip, tkey, -1); } // failed drafts don't count
     console.error(`${new Date().toISOString()} error ${e.message} ${e.detail || ''}`);
     send(res, 502, {error: 'The AI draft could not be made right now. Please try again in a minute.'});
   }

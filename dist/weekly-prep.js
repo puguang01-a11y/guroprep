@@ -67,7 +67,7 @@
       row.append(node('legend', day));
       const scheduled = node('input');
       scheduled.type = 'checkbox';
-      scheduled.checked = rows[index]?.scheduled ?? false;
+      scheduled.checked = rows[index]?.scheduled ?? true; /* new weeks start with Monday to Friday; untick days the class does not meet */
       const slot = node('label','Class meets');
       slot.className = 'weekly-meets';
       slot.prepend(scheduled);
@@ -188,8 +188,10 @@
   function generate(event) {
     event.preventDefault();
     if (window.gpTrack) gpTrack('weekly_pack');
-    const rows = readRows();
-    const scheduled = rows.filter(row => row.scheduled);
+    let rows = readRows();
+    let scheduled = rows.filter(row => row.scheduled);
+    /* Nothing chosen yet: fill the week with suggested lessons first, so one tap gives a pack. */
+    if (scheduled.length && scheduled.every(row => !row.id)) { suggest(); rows = readRows(); scheduled = rows.filter(row => row.scheduled); }
     if (!scheduled.length || scheduled.some(row => !row.id || (row.id === 'custom' && !row.custom))) {
       status('Choose a competency for every class meeting and fill in any custom competency.');
       return;
