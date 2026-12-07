@@ -53,7 +53,9 @@ function buildPrompt(b, examples, extraRules) {
     '- Write one step for each phase, in the same order, and fit the minutes given.',
     '- Each step: what the teacher says or does, what learners do, and at least one sample question with the expected answer. 60–140 words per step.',
     '- Assume a large class (40+ learners), no internet and few devices: use the chalkboard, manila paper, cut-outs, pairs and small groups.',
-    '- Use simple, clear English. Use Filipino places, names, foods and situations; prefer the given local context.',
+    b.lang === 'fil'
+      ? '- Write everything in simple, clear Filipino (Tagalog-based, as used in DepEd Filipino-language subjects): what the teacher says, what learners do, sample questions and answers, materials and the key question. Keep common technical terms in English only where Filipino teachers normally use them. Use Filipino places, names, foods and situations; prefer the given local context.'
+      : '- Use simple, clear English. Use Filipino places, names, foods and situations; prefer the given local context.',
     '- If a reading text title is given, use that text (it is printed on the worksheet). Do not invent a different text.',
     '- Keep it consistent with the worksheet: the guided and independent practice should prepare learners for it.',
     '- Do not use real learners\' names. Do not mention AI.',
@@ -270,6 +272,7 @@ function findExamples(b) {
   const picks = [];
   for (const d of drafts.values()) {
     if (!usable(d) || String(d.subject).toLowerCase() !== subj) continue;
+    if ((d.lang || 'en') !== (b.lang || 'en')) continue; // drafts saved before Filipino drafts existed count as English
     const dg = Math.abs(gradeNum(d.grade) - g); if (dg > 1) continue;
     const sim = d.comp === b.competency ? 1 : overlap(want, wordsOf(d.comp));
     if (sim < 0.2) continue;
@@ -283,11 +286,11 @@ function findExamples(b) {
 function saveDraft(b, out, examples) {
   if (LEARNING === 'off') return {};
   const id = crypto.randomBytes(9).toString('hex');
-  logLearn({t: 'draft', id, d: {ts: new Date().toISOString(), grade: b.grade, subject: b.subject, term: b.term, comp: b.competency, approach: b.approach,
+  logLearn({t: 'draft', id, d: {ts: new Date().toISOString(), grade: b.grade, subject: b.subject, term: b.term, comp: b.competency, approach: b.approach, lang: b.lang || 'en',
     phases: b.phases.map(p => `${p.name} (${p.min} min)`), out: {materials: out.materials, steps: out.steps, key_question: out.key_question}, ex: examples.map(e => e.id), model: MODEL}});
   return {id, tok: draftToken(id)};
 }
-const cleanFinal = t => lines(t, 5000).replace(/https?:\/\/\S+|www\.\S+/gi, '').split('\n').filter(l => !/^\s*AI draft\. Check every step/i.test(l)).join('\n').trim();
+const cleanFinal = t => lines(t, 5000).replace(/https?:\/\/\S+|www\.\S+/gi, '').split('\n').filter(l => !/^\s*(AI draft\. Check every step|Borador ng AI\. Suriin)/i.test(l)).join('\n').trim();
 const fbByIp = new Map(); let fbDay = '';
 function recordFeedback(ip, b) {
   if (LEARNING === 'off') return false;
@@ -498,7 +501,8 @@ const server = http.createServer(async (req, res) => {
     const clean = {
       grade: str(b.grade, 20), subject: str(b.subject, 60), term: str(b.term, 20), competency: str(b.competency, 600),
       objectives: lines(b.objectives, 600), approach: str(b.approach, 40) || 'explicit', phases, local: str(b.local, 80),
-      text: str(b.text, 120), sample: str(b.sample, 400), hint: lines(b.hint, 700), idea: str(b.idea, 500)
+      text: str(b.text, 120), sample: str(b.sample, 400), hint: lines(b.hint, 700), idea: str(b.idea, 500),
+      lang: b.lang === 'fil' ? 'fil' : 'en'
     };
     if (!clean.grade || !clean.subject || !clean.competency || !phases.length) return send(res, 400, {error: 'Choose a competency first.'});
     roll(); used++; byIp.set(ip, (byIp.get(ip) || 0) + 1); counted = true;
