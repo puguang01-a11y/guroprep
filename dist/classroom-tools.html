@@ -145,8 +145,9 @@ footer{font-size:12px;color:var(--muted);margin-top:24px}
   </header>
 
   <details class="card whatsnew">
-    <summary>Pilot version 12: what's new</summary>
+    <summary>What's new on GuroPrep</summary>
     <ul>
+      <li><b>New subjects.</b> Filipino (Grades 2–10), Araling Panlipunan (4–10), GMRC (1–6), Values Education (7–10), Makabansa (1–3), MAPEH (4–10), EPP (4–5), TLE (6–8), and Grade 11 Mabisang Komunikasyon, Life and Career Skills and PKLP, all with ready worksheets and answer keys.</li>
       <li><b>New: the AI learns from teachers.</b> After you use <i>✨ Write with AI</i>, tap 👍 or 👎 under the draft. Drafts that teachers like, edit and download are used as examples, so the next drafts are better for everyone. Nothing is saved with your name.</li>
       <li><b>New: quick ideas for the AI.</b> Tap a ready idea (more group work, a short game, simpler English…) instead of typing. Use <i>Write again with AI</i> if the first draft is not right.</li>
       <li><b>New: search the competencies.</b> Type a word (for example "fraction" or "noun") to find your lesson faster.</li>
@@ -294,12 +295,12 @@ footer{font-size:12px;color:var(--muted);margin-top:24px}
     <div class="dl">
       <button class="btn ghost small" id="copyText">Copy all as text</button>
     </div>
-    <div data-share data-share-url="https://guroprep.com/" data-share-title="📤 Did GuroPrep save you time? Share it with your co-teachers" data-share-text="I prepare my lesson plans, worksheets and answer keys free with GuroPrep. DepEd-aligned, no sign-up:"></div>
+    <div data-share id="lessonShare" data-share-url="https://guroprep.com/" data-share-title="📤 Did GuroPrep save you time? Share it with your co-teachers" data-share-text="I prepare my lesson plans, worksheets and answer keys free with GuroPrep. DepEd-aligned, no sign-up:"></div>
   </section>
 
   <!-- PILOT -->
   <details class="card hidden" id="pilot">
-    <summary><b>Pilot feedback</b> <span class="note">(about 1 minute, after you teach)</span></summary>
+    <summary><b>How did this lesson go?</b> <span class="note">(about 1 minute, after you teach)</span></summary>
     <div class="stat">
       <div>Active prep time measured<br><b id="pMin">0</b> min</div>
       <div>Parts of plan edited<br><b id="pEdits">0</b></div>
@@ -317,13 +318,14 @@ footer{font-size:12px;color:var(--muted);margin-top:24px}
       <select id="fbReuse"><option value="">—</option><option>Yes</option><option>Maybe</option><option>No</option></select></label>
     <p class="note">Please don't write learners' names or grades here.</p>
     <div class="dl">
-      <button class="btn" id="fbDownload">Download feedback (.csv)</button>
+      <button class="btn" id="fbSend">Send to GuroPrep (anonymous)</button>
+      <button class="btn ghost small" id="fbDownload">Download feedback (.csv)</button>
       <button class="btn ghost small" id="fbCopy">Copy feedback as text</button>
       <button class="btn ghost small" id="fbItems">Download question feedback (.csv) · <span id="pFb">0</span> items</button>
     </div>
   </details>
 
-  <footer>GuroPrep drafts. You decide. Objectives and learning experiences must be reviewed and adapted by the teacher (DepEd Order No. 016, s. 2026). Check competency wording and codes against your school's Curriculum Guide. Pilot prototype. Settings and the current draft stay on this device only. GuroPrep is an independent project and not an official DepEd product. <a href="./about.html">About</a> · <a href="./about.html#privacy">Privacy</a> · <a href="./index.html">Lesson workspace</a> · <a href="./careers.html">Teach English online with Move Up Academy</a></footer>
+  <footer>GuroPrep drafts. You decide. Objectives and learning experiences must be reviewed and adapted by the teacher (DepEd Order No. 016, s. 2026). Check competency wording and codes against your school's Curriculum Guide. Settings and the current draft stay on this device only. GuroPrep is an independent project and not an official DepEd product. <a href="./about.html">About</a> · <a href="./about.html#privacy">Privacy</a> · <a href="./index.html">Lesson workspace</a> · <a href="./careers.html">Teach English online with Move Up Academy</a></footer>
 </div>
 <button type="button" class="btn jump hidden" id="jumpDl">⬇ Print or download</button>
 <div class="toast" id="toast"></div>
@@ -5525,7 +5527,7 @@ function genSec(L,s){
       explicit:[fill(pick2(F.motivation)),fill(F.model)+ex,fill(pick2(F.guided)),isTaskComp(L.comp)?'Each learner or group does the task card for its level. Score with the rubric.':isReadyLesson(L)?'Give each group the worksheet for its level (Foundation, Core or Extension). Help the Foundation group first.':'[Independent practice]',`Ask 2–3 learners to say the key idea in their own words: "${F.rule}" Then give the exit ticket.`],
       '4a':[fill(pick2(F.guided)),`Ask: "${F.key}" Let learners explain what they did.`,F.rule+' '+fill(F.model)+ex,'Learners answer the worksheet for their level, then the exit ticket.'],
       '5e':[fill(pick2(F.motivation)),fill(pick2(F.guided)),fill(F.model)+ex+' Key idea: '+F.rule,'Learners answer the worksheet for their level.','Exit ticket (3 items).']}[L.approach]
-      :ph.map(([n])=>`[Write what you and the learners will do: ${n.toLowerCase()}]`);
+      :ph.map(([n])=>`[Write what you and the learners will do: ${n}]`);
     const lang=PHRASES[L.lang]||[];
     const LX=typeof LESSONX!=='undefined'&&L.comp&&LESSONX[L.comp.id]||null;
     const keyQ=`<p><b>${fl?'Susing tanong':'Key question'}:</b> ${esc(T.key)}</p>`+(LX?(LX.act?`<p><b>${fl?'Gawain sa klase':'Class activity'}:</b> ${esc(LX.act)}</p>`:'')+`<p><b>${fl?'Tanong sa talakayan':'Discussion question'}:</b> ${esc(LX.dq)}</p><p><b>${fl?'Bantayan (karaniwang pagkakamali)':'Watch for (common mistake)'}:</b> ${esc(LX.tip)}</p>`:'');
@@ -5568,7 +5570,10 @@ function renderPlan(){
   renderLive();
 }
 /* ---------- AI draft of the learning experience (server: /api/ai) ---------- */
-async function aiStatus(){try{const r=await fetch('/api/ai/status',{cache:'no-store'});if(!r.ok)throw 0;return await r.json()}catch(e){return {enabled:false,remaining:0}}}
+/* Anonymous random id for the daily AI limit, so teachers on the same school Wi-Fi each get their own drafts. Not linked to a name. */
+function aiClient(){const st=store();try{let id=st&&st.getItem('gpAiClient');if(!id){id=Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(16).padStart(2,'0')).join('');st&&st.setItem('gpAiClient',id)}return id}catch(e){return''}}
+const aiHeaders=extra=>Object.assign({'X-GP-Client':aiClient()},extra||{});
+async function aiStatus(){try{const r=await fetch('/api/ai/status',{cache:'no-store',headers:aiHeaders()});if(!r.ok)throw 0;return await r.json()}catch(e){return {enabled:false,remaining:0}}}
 function htmlText(h){const d=document.createElement('div');d.innerHTML=String(h).replace(/<br\s*\/?>|<\/(p|li|div)>/gi,'$&\n');return (d.textContent||'').replace(/\n\s*\n+/g,'\n').trim()}
 function aiHtml(ph,j){return `<p><b>Materials:</b> ${esc(j.materials||'')}</p><ul>${ph.map(([n,m],i)=>`<li><b>${esc(n)} (${m} min):</b> ${esc(j.steps[i]||'')}</li>`).join('')}</ul>${j.key_question?`<p><b>Key question:</b> ${esc(j.key_question)}</p>`:''}<p class="note">AI draft. Check every step and adapt it to your class before teaching.</p>`}
 const AI_IDEAS=['More pair and group work','Add a short game','Use simpler English','No printed materials needed','Add a real-life example from our barangay','More practice items on the board'];
@@ -5608,7 +5613,7 @@ function wireAI(d,L){
     const body={grade:L.grade,subject:subjLabel(L.subject,L.grade),hint:LXh?((LXh.act?'Class activity idea: '+LXh.act+'\n':'')+'Common mistake to address: '+LXh.tip).slice(0,700):'',term:L.term,competency:L.title,objectives:htmlText(L.secs.I).slice(0,600),approach:L.approach,
       phases:ph.map(([n,m])=>({name:n,min:m})),local:place(),text:LT?LT.title:'',sample:ex?String(qOf(L.comp,ex)).slice(0,400):'',idea:idea.value.trim()};
     try{
-      const r=await fetch('/api/ai/lesson-steps',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+      const r=await fetch('/api/ai/lesson-steps',{method:'POST',headers:aiHeaders({'Content-Type':'application/json'}),body:JSON.stringify(body)});
       const j=await r.json().catch(()=>({}));
       if(!r.ok||!Array.isArray(j.steps))throw new Error(j.error||'The AI draft could not be made right now. Please try again.');
       if(L.aiDraft&&L.ai&&L.ai.rate!=='up')aiFb(L,'undo');/* asked again = the last draft was not good enough */
@@ -5698,7 +5703,16 @@ function renderKey(){const a=$('#keyArea');const kd=keyData();
   a.innerHTML=rub+(isTaskComp(S.lesson.comp)?'<p class="note">Task cards by level are listed below.</p>':S.lesson.comp&&S.lesson.comp.subj==='Mathematics'&&isReadyLesson(S.lesson)?'<p class="note">Answers are computed from the numbers in each question.</p>':isReadyLesson(S.lesson)?'<p class="note">Answers come from the GuroPrep item bank. Edited items show your answer.</p>':'<p class="note">Teacher-entered answers. Not checked automatically.</p>')+kd.map(k=>`<h4>${LEVELS[k.lvl]}</h4><table class="key">${k.rows.map(r=>`<tr><td>${r.n}</td><td>${esc(r.q)}</td><td><b>${esc(r.a)}</b>${r.warn?`<div class="warnline">⚠ ${esc(r.warn)}</div>`:''}</td></tr>`).join('')}</table>`).join('')}
 
 /* ---------- Step 3 UI ---------- */
+/* Share box after a lesson: link to this lesson (the tool opens it from ?grade=&subject=&comp=), or to the home page for a custom competency. */
+function lessonShare(){const box=$('#lessonShare'),L=S.lesson;if(!box||!window.gpShareBuild||!L)return;
+  const c=L.comp&&L.comp.id&&compById(L.comp.id);
+  const url=c?`https://guroprep.com/classroom-tools.html?grade=${encodeURIComponent(L.grade)}&subject=${encodeURIComponent(L.subject)}&comp=${encodeURIComponent(c.id)}`:'https://guroprep.com/';
+  if(box.getAttribute('data-share-url')===url)return;
+  box.setAttribute('data-share-url',url);
+  box.setAttribute('data-share-text',c?`Free ready lesson for Grade ${L.grade} ${subjLabel(L.subject,L.grade)}: ${shortTitle(L.title)} (ILAW plan, worksheets and answer key, no sign-up):`:'I prepare my lesson plans, worksheets and answer keys free with GuroPrep. DepEd-aligned, no sign-up:');
+  gpShareBuild(box)}
 function renderStep3(){
+  lessonShare();
   $$('input[name=paper]').forEach(r=>{r.checked=r.value===S.paper;r.onchange=()=>{S.paper=r.value;save();fitCheck()}});
   $$('input[name=twoup]').forEach(r=>{r.checked=(r.value==='2')===S.twoUp;r.onchange=()=>{S.twoUp=r.value==='2';save();fitCheck()}});
   const ir=$('#incRow');ir.innerHTML='';
@@ -5888,10 +5902,12 @@ document.addEventListener('DOMContentLoaded',()=>{
       try{await onDownload(b.dataset.dl)}catch(e){toast('The file could not be made. Please try again.')}
       b.classList.remove('busy');if(P.downloads>before){b.classList.add('done');m.textContent='✅ Downloaded. Look in your Downloads folder.';b._t=setTimeout(()=>b.classList.remove('done'),4000)}}});
   $('#copyText').onclick=()=>{aiKept();copy(allText(),'Copied. Paste into Word or Google Docs.')};
+  $('#fbSend').onclick=()=>{const r=fbRow();const txt=['Lesson feedback',...Object.entries(r).filter(([,v])=>v!==''&&v!=null).map(([k,v])=>`${k.replace(/_/g,' ')}: ${v}`)].join('\n');
+    if(window.gpFeedbackOpen)gpFeedbackOpen(txt);else copy(txt,'Feedback copied. The Feedback button is not available here.')};
   $('#fbDownload').onclick=()=>{const r=fbRow();const csv=Object.keys(r).map(csvq).join(',')+'\n'+Object.values(r).map(csvq).join(',')+'\n';saveFile(`guroprep-feedback-${r.date}.csv`,csv)};
   $('#fbItems').onclick=()=>{const all=Object.values(fbLoad());if(!all.length){toast('No question feedback yet. Use 👍 👎 ⚠ or ✏️ on the Worksheets tab.');return}const cols=Object.keys(all[0]);const csv=cols.map(csvq).join(',')+'\n'+all.map(r=>cols.map(c=>csvq(r[c])).join(',')).join('\n')+'\n';saveFile(`guroprep-question-feedback-${new Date().toISOString().slice(0,10)}.csv`,csv)};
   $('#pFb').textContent=Object.keys(fbLoad()).length;
-  $('#fbCopy').onclick=()=>{const r=fbRow();copy(Object.entries(r).map(([k,v])=>`${k}: ${v}`).join('\n'),'Feedback copied. Paste it in Messenger to the pilot coordinator.')};
+  $('#fbCopy').onclick=()=>{const r=fbRow();copy(Object.entries(r).map(([k,v])=>`${k}: ${v}`).join('\n'),'Feedback copied.')};
   if(S.lesson){$('#continueCard').classList.remove('hidden');$('#continueText').innerHTML=`<b>Continue:</b> Grade ${esc(S.lesson.grade)} ${esc(subjLabel(S.lesson.subject,S.lesson.grade))}. ${esc(shortTitle(S.lesson.title))} (Term ${esc(S.lesson.term)})`;
     $('#continueBtn').onclick=()=>{$('#continueCard').classList.add('hidden');showLesson();$('#step2').scrollIntoView({behavior:'smooth'})}}
 });

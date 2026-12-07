@@ -30,6 +30,6 @@ form.addEventListener('submit',async event=>{
     if(sample)zip.file('preview/sample.'+sample.name.split('.').pop().toLowerCase(),await sample.arrayBuffer());
     const url=URL.createObjectURL(await zip.generateAsync({type:'blob'}));
     const a=document.createElement('a');a.href=url;a.download='GuroPrep-'+(metadata.title.replace(/[^a-z0-9-]/gi,'_').slice(0,75)||'original')+'.zip';a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);
-    status.textContent='Pack downloaded. Share the ZIP with your pilot coordinator for review. No files have been sent.';
+    status.textContent='Pack downloaded. Send the ZIP to the GuroPrep team (for example by Messenger) for review. No files have been sent.';
   } catch(error){status.textContent=error.message;} finally{button.disabled=false;}
 });
