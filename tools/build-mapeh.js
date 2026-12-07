@@ -8,7 +8,7 @@ const files=fs.readdirSync(dir).filter(f=>/\.js$/.test(f)).sort();
 const body=files.map(f=>'/* ---- '+f+' ---- */\n'+fs.readFileSync(path.join(dir,f),'utf8')).join('\n');
 const sb={FAMINFO:{}};vm.createContext(sb);vm.runInContext('const M={};'+body+';this.__M=M;',sb);
 const M=sb.__M;let bad=0;const comps=[],BOW={};
-const comp=l=>/^(Perform physical activities|perform dances|Practice technical|Engage actively|Engage in physical|Lead actively|Execute|Participate|Apply movement|Demonstrate .*(movement|physical activit|dance|game))/i.test(l)?['Physical Education','mp_pe']:/health|hygiene|food|meal|famil|consumer|fitness facts|nutri|disease|safety|first aid|substance|drug|puberty|stress|bully|medicine|hazard|injur|pregnan|wellness|communicable|sexual/i.test(l)?['Health','mp_health']:['Music and Arts','mp_arts'];
+const comp=l=>/^(Perform( safely)? physical activities|perform dances|Practice technical|Engage actively|Engage in physical|Lead actively|Execute|Participate|Apply movement|Demonstrate .*(movement|physical activit|dance|game))/i.test(l)?['Physical Education','mp_pe']:/health|hygiene|food|meal|famil|consumer|fitness facts|nutri|disease|safety|first aid|substance|drug|puberty|stress|bully|medicine|hazard|injur|pregnan|wellness|communicable|sexual|friendship|marriage|parenting|affection|quack/i.test(l)?['Health','mp_health']:['Music and Arts','mp_arts'];
 for(const g of [4,5,6,7,8,9,10]){const has=Object.keys(M).some(k=>k.startsWith(g+'-'));if(!has)continue;
   const U=rd(`grade${g}-curriculum.js`).MAPEH;BOW[g]=U.source;
   U.terms.forEach((T,ti)=>T.forEach((c,i)=>{const k=`${g}-${ti+1}-${i}`;if(!M[k]){console.error('MAPEH: no bank for',k,c.label.slice(0,60));bad++;return}
