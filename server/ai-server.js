@@ -4,6 +4,7 @@
    2) Privacy-friendly usage statistics (/api/stats/event) — no cookies, no raw IPs stored
    3) Move Up Academy teacher applications (/api/apply)
    4) Admin summary and CSV export, protected by ADMIN_KEY (/api/admin/...)
+   5) Anonymous teacher feedback (/api/feedback) — problems, suggestions and feature requests; no names or IPs stored
    - No dependencies (Node 18+). Listens on 127.0.0.1 only; Nginx forwards /api/ to it.
    - The OpenAI key is read from the environment (systemd EnvironmentFile), never from the repo.
    - Daily limits per visitor and for the whole site keep costs predictable.
@@ -365,6 +366,27 @@ function appsCsv() {
   const cols = ['submitted', ...Object.keys(APPLY_FIELDS), 'consent'];
   return '﻿' + [cols.join(','), ...readApps().map(a => cols.map(c => csvCell(a[c])).join(','))].join('\r\n');
 }
+/* ---------- Anonymous teacher feedback ----------
+   Saved: date, type, message, the page it was sent from, and a contact only if the teacher chose to type one.
+   Not saved: IP address, browser details, names. */
+const FB_FILE = path.join(STATE, 'feedback.jsonl');
+const FB_TYPES = ['problem', 'suggestion', 'feature', 'other'];
+const FB_STATUS = ['new', 'planned', 'done'];
+const FB_PER_IP = 5, FB_PER_DAY = 300;
+const tfByIp = new Map(); let tfDay = "", tfToday = 0;
+function readFeedback() {
+  try { return fs.readFileSync(FB_FILE, 'utf8').split('\n').filter(Boolean).map(l => { try { return JSON.parse(l); } catch (e) { return null; } }).filter(Boolean); } catch (e) { return []; }
+}
+function writeFeedback(list) {
+  fs.mkdirSync(STATE, {recursive: true});
+  const tmp = FB_FILE + '.tmp';
+  fs.writeFileSync(tmp, list.map(x => JSON.stringify(x)).join('\n') + (list.length ? '\n' : ''), {mode: 0o600});
+  fs.renameSync(tmp, FB_FILE);
+}
+function feedbackCsv() {
+  const cols = ['submitted', 'type', 'message', 'page', 'contact', 'status', 'note'];
+  return '\ufeff' + [cols.join(','), ...readFeedback().map(a => cols.map(c => csvCell(a[c])).join(','))].join('\r\n');
+}
 function adminOk(req) {
   const k = String(req.headers['x-admin-key'] || '');
   if (!ADMIN_KEY || k.length !== ADMIN_KEY.length) return false;
@@ -412,8 +434,35 @@ const server = http.createServer(async (req, res) => {
       console.log(`${a.submitted} application received`);
       return send(res, 200, {ok: true});
     }
+    if (req.method === 'POST' && url === '/api/feedback') {
+      let b; try { b = JSON.parse(await readBody(req, 8000)); } catch (e) { return send(res, 400, {error: 'Bad request'}); }
+      if (b.website) return send(res, 200, {ok: true}); // spam trap
+      const d = today(); if (d !== tfDay) { tfDay = d; tfByIp.clear(); tfToday = 0; }
+      if ((tfByIp.get(ip) || 0) >= FB_PER_IP || tfToday >= FB_PER_DAY) return send(res, 429, {error: 'Thank you! You have sent several messages today. Please send more tomorrow.'});
+      const f = {id: crypto.randomBytes(6).toString('hex'), submitted: new Date().toISOString(),
+        type: FB_TYPES.includes(b.type) ? b.type : 'other', message: lines(b.message, 2000), page: str(b.page, 160), contact: str(b.contact, 120), status: 'new', note: ''};
+      if (f.message.length < 5) return send(res, 400, {error: 'Please write a few words so we can understand your feedback.'});
+      fs.mkdirSync(STATE, {recursive: true});
+      fs.appendFileSync(FB_FILE, JSON.stringify(f) + '\n', {mode: 0o600});
+      tfByIp.set(ip, (tfByIp.get(ip) || 0) + 1); tfToday++;
+      console.log(`${f.submitted} feedback received (${f.type})`);
+      return send(res, 200, {ok: true});
+    }
     if (url.startsWith('/api/admin/')) {
       if (!adminOk(req)) return send(res, 401, {error: 'Wrong admin key'});
+      if (req.method === 'GET' && url === '/api/admin/feedback') { const all = readFeedback().reverse(); return send(res, 200, {feedback: all, total: all.length, open: all.filter(x => x.status !== 'done').length, fresh: all.filter(x => x.status === 'new').length}); }
+      if (req.method === 'GET' && url === '/api/admin/feedback.csv') {
+        res.writeHead(200, {'Content-Type': 'text/csv; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Disposition': 'attachment; filename="guroprep-teacher-feedback.csv"'});
+        return res.end(feedbackCsv());
+      }
+      if (req.method === 'POST' && url === '/api/admin/feedback/mark') {
+        let b = {}; try { b = JSON.parse(await readBody(req, 4000) || '{}'); } catch (e) { return send(res, 400, {error: 'Bad request'}); }
+        const all = readFeedback(); const it = all.find(x => x.id === str(b.id, 20)); if (!it) return send(res, 404, {error: 'Feedback not found'});
+        if (b.remove === true) { writeFeedback(all.filter(x => x !== it)); return send(res, 200, {ok: true}); }
+        if (FB_STATUS.includes(b.status)) it.status = b.status;
+        if (typeof b.note === 'string') it.note = str(b.note, 300);
+        writeFeedback(all); return send(res, 200, {ok: true, item: it});
+      }
       if (req.method === 'GET' && url === '/api/admin/summary') { saveStats(); return send(res, 200, summary()); }
       if (req.method === 'GET' && url === '/api/admin/applications') return send(res, 200, {applications: readApps().reverse()});
       if (req.method === 'GET' && url === '/api/admin/applications.csv') {

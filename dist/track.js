@@ -18,6 +18,8 @@
     (location.pathname.replace(/^.*\//, '').replace(/\.html$/, '') || 'home');
   if (page === 'index') page = 'home';
   send({type: 'view', page: page});
+  /* Anonymous feedback button on every page (see feedback.js). */
+  if (location.protocol !== 'file:' && !window.gpFeedbackLoaded) { var fb = document.createElement('script'); fb.src = '/feedback.js'; fb.defer = true; document.head.appendChild(fb); }
   document.addEventListener('click', function (e) {
     var a = e.target && e.target.closest ? e.target.closest('a[href*="careers.html"]') : null;
     if (a && page !== 'careers') send({type: 'apply_click'});

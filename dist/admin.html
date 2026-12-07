@@ -49,6 +49,11 @@ button.small{padding:5px 10px;font-size:.85rem;border-radius:8px}
 <div id="app">
   <div class="kpis" id="kpis"></div>
 
+  <section class="card" id="fb"><h2>💬 Teacher feedback <span class="muted" id="fbCount" style="font-weight:400;font-size:.9rem"></span></h2>
+    <p class="muted">Anonymous messages from the Feedback button on every page. Mark each one <b>Planned</b> or <b>Done</b> so you can see what is still open. A contact appears only if the teacher chose to give one.</p>
+    <p><label><input type="checkbox" id="fbOpenOnly" checked style="min-width:0"> Show only open (not done)</label> &nbsp; <button class="ghost" id="fbCsv">Download all as Excel (CSV)</button></p>
+    <div class="wrap"><table id="fbTable"></table></div></section>
+
   <section class="card"><h2>Weekly (Monday–Sunday)</h2><div class="wrap"><table id="weekly"></table></div>
     <p class="muted">Active teachers = different visitors who prepared a lesson, used AI or downloaded something that week. Counted without cookies; one teacher on two devices counts twice.</p></section>
 
@@ -113,9 +118,43 @@ button.small{padding:5px 10px;font-size:.85rem;border-radius:8px}
     var max = Math.max.apply(null, s.topSubjects.map(function(x){ return x.lessons; }).concat([1]));
     table('subjects', [['name','Grade · subject'],['lessons','Lessons',1],['bar','',0,function(r){ return '<div class="bar" style="width:' + Math.round(240 * r.lessons / max) + 'px"></div>'; }]], s.topSubjects);
     $('appCount').textContent = a.applications.length + ' application(s)';
-    loadLearning();
+    loadLearning(); loadFeedback();
     table('apps', [['submitted','Date',0,function(r){ return esc(String(r.submitted).slice(0, 10)); }],['name','Name'],['email','Email'],['mobile','Mobile'],['location','Location'],['currentWork','Current work'],['onlineExperience','Online exp.'],['availability','Availability'],['equipment','Equipment'],['internet','Internet']], a.applications);
   }
+  var FB = [], FBT = {problem: '⚠️ Problem', suggestion: '💡 Suggestion', feature: '➕ New feature', other: '💬 Other'};
+  function drawFeedback(){
+    var rows = $('fbOpenOnly').checked ? FB.filter(function(r){ return r.status !== 'done'; }) : FB;
+    table('fbTable', [
+      ['submitted','Date',0,function(r){ return esc(new Date(r.submitted).toLocaleString('en-PH', {timeZone: 'Asia/Manila', dateStyle: 'medium', timeStyle: 'short'})); }],
+      ['type','Type',0,function(r){ return esc(FBT[r.type] || r.type); }],
+      ['message','Message',0,function(r){ return '<div style="white-space:pre-wrap;min-width:260px;max-width:560px">' + esc(r.message) + '</div>' + (r.note ? '<div class="muted" style="margin-top:4px">📝 ' + esc(r.note) + '</div>' : ''); }],
+      ['page','Sent from',0,function(r){ return '<span class="muted">' + esc(r.page) + '</span>'; }],
+      ['contact','Contact',0,function(r){ return r.contact ? esc(r.contact) : '<span class="muted">anonymous</span>'; }],
+      ['status','Status',0,function(r){ return '<b>' + esc({new: '🆕 New', planned: '🗓 Planned', done: '✅ Done'}[r.status] || r.status) + '</b>'; }],
+      ['id','',0,function(r){ return ['planned','done','new'].filter(function(s){ return s !== r.status; }).map(function(s){ return '<button class="small ghost" data-fb="' + esc(r.id) + '" data-st="' + s + '">' + {new: 'Reopen', planned: 'Planned', done: 'Done'}[s] + '</button>'; }).join(' ') + ' <button class="small ghost" data-fb="' + esc(r.id) + '" data-note="1">Note</button> <button class="small ghost" data-fb="' + esc(r.id) + '" data-del="1">Delete</button>'; }]
+    ], rows);
+  }
+  async function loadFeedback(){
+    try { var j = await (await api('feedback')).json(); FB = j.feedback; $('fbCount').textContent = '· ' + j.fresh + ' new · ' + j.open + ' open · ' + j.total + ' total'; drawFeedback(); }
+    catch (e) { $('fbTable').innerHTML = '<tr><td class="muted">' + esc(e.message) + ' If you have just updated the site, restart the helper: sudo systemctl restart guroprep-ai</td></tr>'; }
+  }
+  $('fbOpenOnly').onchange = drawFeedback;
+  $('fbTable').addEventListener('click', async function(e){
+    var b = e.target.closest('[data-fb]'); if (!b) return;
+    var body = {id: b.getAttribute('data-fb')};
+    if (b.hasAttribute('data-del')) { if (!confirm('Delete this feedback for good?')) return; body.remove = true; }
+    else if (b.hasAttribute('data-note')) { var cur = (FB.filter(function(r){ return r.id === body.id; })[0] || {}).note || ''; var n = prompt('Your note for this feedback (only you see it):', cur); if (n === null) return; body.note = n; }
+    else body.status = b.getAttribute('data-st');
+    try { await post('feedback/mark', body); await loadFeedback(); } catch (err) { alert(err.message); }
+  });
+  $('fbCsv').onclick = async function(){
+    try {
+      var blob = await (await api('feedback.csv')).blob();
+      var url = URL.createObjectURL(blob), link = document.createElement('a');
+      link.href = url; link.download = 'guroprep-teacher-feedback.csv'; document.body.appendChild(link); link.click(); link.remove();
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 20000);
+    } catch (e) { alert(e.message); }
+  };
   async function post(path, body){
     var r = await fetch('/api/admin/' + path, {method: 'POST', headers: {'X-Admin-Key': KEY, 'Content-Type': 'application/json'}, body: JSON.stringify(body || {})});
     var j = await r.json().catch(function(){ return {}; });
