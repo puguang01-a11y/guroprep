@@ -5390,7 +5390,7 @@ const compById=id=>ALL.find(c=>c.id===id);
 const listFor=s=>ALL.filter(c=>c.subj===s.subject&&c.g===+s.grade&&c.t===+s.term);
 const isMath=s=>listFor(s).length>0;
 const isTaskComp=c=>c&&c.sk==='e_task';
-const BOWLINK=s=>s.subject==='Mathematics'?BOW_MATH[s.grade]:s.subject==='English'?BOW_ENG[s.grade]:s.subject==='Science'?BOW_SCI[s.grade]:typeof BOW_FIL!=='undefined'&&BOW_FIL[s.subject]?BOW_FIL[s.subject][s.grade]:null;
+const BOWLINK=s=>s.subject==='Mathematics'?BOW_MATH[s.grade]:s.subject==='English'?BOW_ENG[s.grade]:s.subject==='Science'?BOW_SCI[s.grade]:s.subject==='Life and Career Skills'&&typeof BOW_LCS!=='undefined'?BOW_LCS[s.grade]:typeof BOW_FIL!=='undefined'&&BOW_FIL[s.subject]?BOW_FIL[s.subject][s.grade]:null;
 /* Filipino subject: lesson-plan and worksheet wording in Filipino */
 const isFil=L=>!!(L&&L.comp&&(L.comp.subj==='Filipino'||L.comp.fil));
 const instrOf=c=>{const sk=SK[c.sk];return sk.instrFor&&sk.instrFor(c.cfg)||sk.instr};
@@ -5474,6 +5474,10 @@ function objectivesOf(L){
   const famKey=L.comp.fam||(SK[L.comp.sk]||{}).fam||'';const T=litText(L);const pl=place();
   const cog=lcFirst(L.title.replace(/\.$/,'').replace(/^[^—]*—\s*/,'').replace(/\s*—\s*/g,': ').replace(/:\s*:/g,':'));
   const PA={
+    lcs_self:['analyze a situation and choose a response that supports well-being, using a reflection or decision chart','show self-respect, empathy and respect for others in relationships'],
+    lcs_active:['perform a safe physical or recreational activity with warm-up and cool-down','value regular physical activity and fair, inclusive play'],
+    lcs_career:['evaluate a career or workplace example using a checklist of factors, rights and expected behaviors','show responsibility and professionalism in planning for work'],
+    lcs_ready:['complete a readiness checklist, form or application document for a chosen pathway','take initiative in preparing for life after senior high school and use reliable sources'],
     je_lit:[`complete a Character–Value Organizer and cite evidence from ${T?'"'+T.title+'"':'the text'}`,`appreciate the values shown in the text and relate them to life in ${pl}`],
     je_info:['annotate or sort parts of a short text to show its structure and evidence','value accurate and honest use of information'],
     je_letter:['write or revise a short formal letter or email','show courtesy and honesty when communicating with others'],
