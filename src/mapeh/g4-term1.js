@@ -80,7 +80,7 @@ M['4-1-4']={F:[
  ["Personal health refers to ____.","taking care of your own body and mind","taking care of your neighbor only","buying medicine only","sleeping all day"],
  ["Which is part of personal health?","eating well, sleeping enough, exercising and keeping clean","skipping meals","staying up late every night","eating chips daily, sleeping late and skipping baths on weekends"],
  ["Active living means ____.","being physically active as part of daily life","watching TV all day","sitting for hours","watching sports on TV and playing video games every day"],
- ["How many hours of sleep do children your age usually need?","about 9 to 12 hours","about 4 to 5 hours only","4 hours","15 hours"],
+ ["How many hours of sleep do children your age usually need?","about 9 to 12 hours","about 4 to 5 hours only","1 to 2 hours","about 6 hours, or less on school days"],
  ["Why is personal health important?","it helps you learn, play and grow well","it is not important","it makes you taller than all your classmates quickly","only adults need it"],
  ["Which drink is the healthiest choice?","water","soft drinks","energy drinks","sweet milk tea every meal"],
  ["Mental health includes ____.","how you think and feel","only your muscles","only your height","only your teeth"],
@@ -96,9 +96,9 @@ E:["Keep a one-week health diary of your sleep, meals, water and activity, then 
  "Plan an active weekend for your family.|Answers vary.",
  "Interview the school nurse about the most common health problems of learners and how to prevent them.|Answers vary."]};
 M['4-1-5']={F:[
- ["When should you wash your hands?","before eating, after using the toilet and after playing","only once a week","only when they look dirty","only when your hands look dirty or smell bad after playing"],
+ ["When should you wash your hands?","before eating, after using the toilet and after playing","only once a week","only before going to bed at night","only when your hands look dirty or smell bad after playing"],
  ["How long should you scrub your hands with soap?","at least 20 seconds","1 second","5 minutes","no scrubbing needed"],
- ["How often should you brush your teeth?","at least twice a day, especially before bed","once a week","only when they hurt","only once a week, or whenever your teeth feel dirty"],
+ ["How often should you brush your teeth?","at least twice a day, especially before bed","only after eating sweets or candy","only when they hurt","only once a week, or whenever your teeth feel dirty"],
  ["Why should you trim your fingernails?","to prevent dirt and germs from collecting","to make them grow faster","for decoration only","to make your fingers longer and stronger for writing"],
  ["What should you do when you sneeze or cough?","cover your mouth and nose with tissue or your elbow","sneeze on others","cover with your hand and touch food","nothing"],
  ["Which is proper hygiene as your body grows and changes during puberty?","bathing daily and changing underwear regularly","bathing only once a week and wearing the same clothes for days","sharing personal items","ignoring changes"],
@@ -154,7 +154,7 @@ E:["Draw your family doing a healthy activity together and write two sentences a
  "Interview a parent or guardian about how they keep the family healthy.|Answers vary."]};
 M['4-1-8']={F:[
  ["Which is a child's responsibility in promoting family health?","helping keep the house clean","making the house messy","refusing to help","wasting food"],
- ["How can you help prevent illness at home?","wash hands and keep the kitchen clean","leave food uncovered","throw garbage outside","leave food uncovered and skip washing your hands"],
+ ["How can you help prevent illness at home?","wash hands and keep the kitchen clean","keep all windows closed all day long","throw garbage outside","leave food uncovered and skip washing your hands"],
  ["Which is a good role during family meals?","help prepare, set the table and clean up","just watch TV","complain about the food","waste food"],
  ["How can you help a sick family member?","bring water, keep quiet and tell an adult if they get worse","play loud music and let them eat chips so they feel better quickly","ignore them","give them any medicine you find"],
  ["How can you support your family's mental health?","be kind, listen and say thank you","shout and fight","tease them and ignore them when they talk","ignore everyone"],
@@ -173,7 +173,7 @@ E:["Make a family chore chart and follow your part for two weeks.|Answers vary."
  "Write a short story about a child who helped keep their family healthy.|Answers vary."]};
 M['4-1-9']={F:[
  ["In a target game, players try to ____.","send an object toward a target","invade the other team's area","catch a ball only","run in circles"],
- ["Which is a target game?","tumbang preso or bowling","basketball","patintero or agawan base with two teams","patintero"],
+ ["Which is a target game?","tumbang preso or bowling","basketball","patintero or agawan base with two teams","sungka or chess"],
  ["In an invasion game, teams try to ____.","move into the other team's area to score","hit a target only","sit and wait","hit the ball over a net so the other team cannot return it"],
  ["Which is an invasion game?","basketball or football","bowling","darts","tumbang preso"],
  ["Agility is the ability to ____.","change direction quickly","lift heavy things","stay still","sleep"],
