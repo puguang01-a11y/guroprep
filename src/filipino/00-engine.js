@@ -15,7 +15,7 @@ function regFil(){
   const mkBasa=(name,instr,fam)=>{SK[name]={instr,fam,f:[],noLine:false,ordered:true,
     pool:(L,c)=>{const T=TX[c.text];if(!T)return[];const pid='fil_'+c.text;const lv={F:['F'],C:['F','C'],E:['C','E']}[L];const out=[];
       if(c.tag==='sunod'&&T.events){const ev=T.events;out.push(r=>{const order=ev.map((e,i)=>i);for(let i=order.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[order[i],order[j]]=[order[j],order[i]]}
-        return{pid,q:`Lagyan ng bilang 1–${ev.length} ang mga pangyayari ayon sa pagkakasunod-sunod: `+order.map((i,k)=>`(${'abcdef'[k]}) ${ev[i]}`).join('  '),a:ev.map((e,i)=>`(${'abcdef'[order.indexOf(i)]})`).join(', ')}})}
+        return{pid,q:`Lagyan ng bilang 1–${ev.length} ang mga pangyayari ayon sa pagkakasunod-sunod: `+order.map((i,k)=>`(${'abcdefgh'[k]}) ${ev[i]}`).join('  '),a:ev.map((e,i)=>`(${'abcdefgh'[order.indexOf(i)]})`).join(', ')}})}
       const mk=q=>Object.assign({pid},q.ok!==undefined?{q:q.q,ok:q.ok,no:q.no}:{q:q.q,a:q.a});
       const focus=T.qs.filter(q=>q.t===c.tag);const fl=focus.filter(q=>lv.includes(q.L));
       (fl.length>=2?fl:focus).forEach(q=>out.push(mk(q)));
