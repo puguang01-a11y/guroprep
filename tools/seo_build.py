@@ -13,6 +13,7 @@ Usage (from the repository root, with dist/ served at http://localhost:8765):
 import html, json, os, re, shutil, sys
 from collections import OrderedDict
 from datetime import date
+from urllib.parse import quote
 
 SITE = 'https://guroprep.com'
 DIST = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'dist')
@@ -20,11 +21,11 @@ OUT = os.path.join(DIST, 'lessons')
 TODAY = date.today().isoformat()
 esc = lambda s: html.escape(str(s), quote=True)
 
-SHORT = {'Mathematics': 'Math', 'English': 'English', 'Science': 'Science', 'Filipino': 'Filipino'}
-ORDER = ['Mathematics', 'English', 'Science', 'Filipino']
+SHORT = {'Mathematics': 'Math', 'English': 'English', 'Science': 'Science', 'Filipino': 'Filipino', 'Language': 'Language', 'Reading and Literacy': 'Reading and Literacy'}
+ORDER = ['Mathematics', 'Language', 'Reading and Literacy', 'English', 'Science', 'Filipino']
 
 
-def subj_slug(s): return s.lower()
+def subj_slug(s): return s.lower().replace(' ', '-')
 
 
 def slugify(s, n=70):
@@ -109,7 +110,7 @@ def page(title, desc, canon, body, crumbs, jsonld=None, og='guroprep'):
 
 
 def tool_link(x):
-    return f'/classroom-tools.html?grade={x["g"]}&amp;subject={x["subj"]}&amp;comp={x["id"]}#step1'
+    return f'/classroom-tools.html?grade={x["g"]}&amp;subject={quote(x["subj"])}&amp;comp={x["id"]}#step1'
 
 
 def lesson_page(x, prev, nxt, siblings):
@@ -159,7 +160,7 @@ def lesson_page(x, prev, nxt, siblings):
           'educationalAlignment': {'@type': 'AlignmentObject', 'alignmentType': 'teaches', 'educationalFramework': 'DepEd ' + x['cur'], 'targetName': x['title']},
           'provider': {'@type': 'Organization', 'name': 'GuroPrep', 'url': SITE}}
     crumbs = [('Lesson plans', '/lessons/'), (f'Grade {x["g"]}', f'/lessons/grade-{x["g"]}/'), (x['label'], hub), (f'Term {x["t"]} {wl}', None)]
-    return page(title, desc, x['url'], body, crumbs, ld, og=f'grade-{x["g"]}-{x["subj"].lower()}')
+    return page(title, desc, x['url'], body, crumbs, ld, og=f'grade-{x["g"]}-{subj_slug(x["subj"])}')
 
 
 def main(src):
@@ -187,7 +188,7 @@ def main(src):
         label = xs[0]['label']
         body = [f'<h1>Grade {g} {esc(label)} Lesson Plans (DLL)</h1>',
                 f'<p class="meta">{len(xs)} free ILAW lesson plans with worksheets and answer keys, following DepEd\'s Three-Term Budget of Work. Tap a lesson to see it, then edit and download it as Word or PDF.</p>',
-                f'<a class="cta" rel="nofollow" href="/classroom-tools.html?grade={g}&amp;subject={subj}#step1">Prepare a Grade {g} {esc(label)} lesson now<small>No sign-up · Word, PDF and PowerPoint</small></a>',
+                f'<a class="cta" rel="nofollow" href="/classroom-tools.html?grade={g}&amp;subject={quote(subj)}#step1">Prepare a Grade {g} {esc(label)} lesson now<small>No sign-up · Word, PDF and PowerPoint</small></a>',
                 f'<div data-share data-share-text="Free Grade {g} {esc(label)} lesson plans for every week, DepEd-aligned. No sign-up:"></div>']
         for t in (1, 2, 3):
             weeks = [(k, v) for k, v in by_week.items() if k[0] == t]
@@ -198,7 +199,7 @@ def main(src):
         with open(os.path.join(DIST, base.strip('/'), 'index.html'), 'w', encoding='utf-8') as f:
             f.write(page(f'Grade {g} {subj_name(xs[0])} Lesson Plans (DLL), Terms 1–3, Free | GuroPrep',
                          f'Free Grade {g} {label} lesson plans for every week of Terms 1–3, aligned with DepEd. ILAW format with worksheets and answer keys. Download as Word or PDF.',
-                         base, '\n'.join(body), [('Lesson plans', '/lessons/'), (f'Grade {g}', f'/lessons/grade-{g}/'), (label, None)], og=f'grade-{g}-{subj.lower()}'))
+                         base, '\n'.join(body), [('Lesson plans', '/lessons/'), (f'Grade {g}', f'/lessons/grade-{g}/'), (label, None)], og=f'grade-{g}-{subj_slug(subj)}'))
         urls.append(base)
     grades = sorted({g for g, _ in groups})
     for g in grades:
@@ -211,13 +212,13 @@ def main(src):
                          f'/lessons/grade-{g}/', body, [('Lesson plans', '/lessons/'), (f'Grade {g}', None)]))
         urls.append(f'/lessons/grade-{g}/')
     body = ['<h1>Free DepEd Lesson Plans (DLL) for Grades 1–11</h1>',
-            f'<p class="meta">{len(data)} ILAW lesson plans with worksheets and answer keys for Mathematics, English, Science and Filipino. Free for teachers, no sign-up.</p>', '<div data-share></div>']
+            f'<p class="meta">{len(data)} ILAW lesson plans with worksheets and answer keys for Mathematics, English, Science, Filipino, and Grade 1 Language and Reading and Literacy. Free for teachers, no sign-up.</p>', '<div data-share></div>']
     for g in grades:
         body.append(f'<h2><a href="/lessons/grade-{g}/">Grade {g}</a></h2><div class="grid">' + ''.join(
             f'<a href="/lessons/grade-{g}/{subj_slug(s)}/">{esc(groups[(g, s)][0]["label"])}</a>' for s in ORDER if (g, s) in groups) + '</div>')
     with open(os.path.join(OUT, 'index.html'), 'w', encoding='utf-8') as f:
         f.write(page('Free DepEd Lesson Plans (DLL) for Grades 1–11 · Math, English, Science, Filipino | GuroPrep',
-                     'Free ILAW lesson plans aligned with DepEd for Grades 1–11 Mathematics, English, Science and Grade 2 Filipino, with worksheets and answer keys. Download as Word or PDF. No sign-up.',
+                     'Free ILAW lesson plans aligned with DepEd for Grades 1–11 Mathematics, English and Science, Grade 2 Filipino, and Grade 1 Language and Reading and Literacy, with worksheets and answer keys. Download as Word or PDF. No sign-up.',
                      '/lessons/', '\n'.join(body), [('Lesson plans', None)]))
     with open(os.path.join(DIST, 'sitemap.xml'), 'w', encoding='utf-8') as f:
         f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n')

@@ -37,7 +37,7 @@ def main(src):
     cards = [('guroprep', 'Your next lesson plan in 1 minute', 'For Filipino teachers · Grades 1–11 · Aligned with DepEd', 74)]
     for (g, subj, label), n in sorted(counts.items(), key=lambda k: (k[0][0], k[0][1])):
         name = label if g == 11 else {'Mathematics': 'Math'}.get(subj, subj)
-        cards.append((f'grade-{g}-{subj.lower()}', f'Grade {g} {name}', f'{n} lesson plans (DLL) for Terms 1–3 · DepEd-aligned', 96 if len(name) < 14 else 80))
+        cards.append((f'grade-{g}-{subj.lower().replace(" ", "-")}', f'Grade {g} {name}', f'{n} lesson plans (DLL) for Terms 1–3 · DepEd-aligned', 96 if len(name) < 14 else 80))
     os.makedirs(OUT, exist_ok=True)
     with sync_playwright() as p:
         b = p.chromium.launch(executable_path='/usr/bin/google-chrome')
