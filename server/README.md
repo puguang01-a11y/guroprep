@@ -6,6 +6,8 @@ One small service (`guroprep-ai`) that does four things:
 2. **Usage statistics** without cookies (`track.js` on each page → `/api/stats/event`). Visitors are counted with a hash that changes every week; raw IPs are not stored.
 3. **Move Up Academy teacher applications** from `careers.html` → `/api/apply`.
 
+5. **Anonymous teacher feedback.** `feedback.js` (loaded on every page by `track.js`) adds a Feedback button → `/api/feedback`. Messages are saved in `feedback.jsonl` without names or IPs (5 per visitor per day) and shown at the top of admin.html, where you mark them Planned or Done, add a note, or download a CSV.
+
 4. **AI learning loop.** The OpenAI model does not learn by itself, so GuroPrep does the learning:
    every AI draft is saved, teachers rate it (👍 / 👎 + reason), and downloads and the teacher's final edited steps are recorded.
    Each draft gets a score (👍 +2 · downloaded +1 · edited and kept +3 · 👎 −3 · removed −2). Drafts with score 3 or more become
