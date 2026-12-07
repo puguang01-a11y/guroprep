@@ -218,7 +218,7 @@ def main(src):
             f'<a href="/lessons/grade-{g}/{subj_slug(s)}/">{esc(groups[(g, s)][0]["label"])}</a>' for s in ORDER if (g, s) in groups) + '</div>')
     with open(os.path.join(OUT, 'index.html'), 'w', encoding='utf-8') as f:
         f.write(page('Free DepEd Lesson Plans (DLL) for Grades 1–11 · Math, English, Science, Filipino | GuroPrep',
-                     'Free ILAW lesson plans aligned with DepEd for Grades 1–11 Mathematics, English and Science, Grade 2 Filipino, and Grade 1 Language and Reading and Literacy, with worksheets and answer keys. Download as Word or PDF. No sign-up.',
+                     'Free ILAW lesson plans aligned with DepEd for Grades 1–11 Mathematics, English and Science, Grades 2–3 Filipino, and Grade 1 Language and Reading and Literacy, with worksheets and answer keys. Download as Word or PDF. No sign-up.',
                      '/lessons/', '\n'.join(body), [('Lesson plans', None)]))
     with open(os.path.join(DIST, 'sitemap.xml'), 'w', encoding='utf-8') as f:
         f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n')

@@ -1,4 +1,4 @@
-/* Builds dist/filipino.js from src/filipino/*.js: Grade 2 Filipino (competencies in dist/grade2-curriculum.js)
+/* Builds dist/filipino.js from src/filipino/*.js: Grade 2 and Grade 3 Filipino (competencies in dist/grade2-curriculum.js and dist/grade3-curriculum.js)
    and Grade 1 Language and Reading and Literacy, written in Filipino (competencies in dist/grade1-curriculum.js).  Usage (repository root): node tools/build-filipino.js */
 const fs=require('fs'),path=require('path'),vm=require('vm');
 const root=path.join(__dirname,'..');
@@ -35,6 +35,16 @@ const READ=[[/^Chant rhymes/,K('fil_g1_tula')],[/^Segment/,'g1pantig'],[/^Identi
  [/^Use vocabulary referring/,'g1talasalitaan'],[/words that label/,'g1uringalan'],[/words that describe/,'g1urilarawan'],[/^Read high-frequency/,'g1hfw'],[/^Read content-specific/,'g1nilalaman'],[/^Write words legibly/,K('fil_g1_sulat_salita')],[/environmental print/,'g1karatula'],[/parts of the book/,'g1aklat'],[/eye movement/,'g1mata'],[/^Read sentences with appropriate speed/,K('fil_g1_basa_pangungusap')],
  [/stories.*Note important details/,R('a','elem')],[/stories.*Sequence events/,R('b','sunod')],[/stories.*Infer/,R('a','damdamin')],[/stories.*Predict/,R('b','wakas')],[/stories.*Relate story/,R('a','ugnay')],[/stories.*cause and effect/,R('b','sanhi')],[/stories.*problem and solution in stories/,R('a','sulsol')],
  [/informational.*Note significant/,R('i','detalye')],[/informational.*problem and solution/,R('i','sulsol')],[/^Narrate one’s personal/,l=>K('fil_g1_kar_'+tail(l))],[/^Use own words in retelling/,K('fil_g1_muling_kuwento')],[/^Express ideas about/,l=>K('fil_g1_idea_'+tail(l))],[/^Respond creatively/,K('fil_g1_malikhain')]];
+/* Grade 3 Filipino: rules on the competency text (t = term). Texts: ta/tb = narrative, tc/td = informational. */
+const G3=rdCur('grade3-curriculum.js').Filipino;
+const G3R=[[/sight words/,'g3sight'],[/Natutukoy (ang )?nang wasto ang mga salitang madalas gamitin/,'g3hfw'],[/^Nagagamit ang mga salita na high frequency tungkol sa/,'g3hfwbansa'],[/^Nagagamit ang mga salitang may tiyak na tuong pangnilalaman/,'g3nilalaman'],
+ [/dinaglat/,'g3dinaglat'],[/pamatlig/,'g3pamatlig'],[/salitang naglalarawan · ngalan/,'g3panguri'],[/salitang naglalarawan · sa paraan/,'g3pangabay'],[/salitang kilos/,'g3pandiwa'],[/pang-ukol/,'g3pangatnig2'],[/pangatnig \/ pang-angkop$/,'g3pangatnig'],
+ [/^Nababasa nang wasto ang mga natutuhang salita/,'g3basa'],[/^Naisusulat nang maayos/,'g3baybay'],[/salitang-ugat/,'g3ugat'],[/denotasyon/,'g3deno'],[/magkasingkahulugan/,'g3kasing'],[/simuno/,'g3simuno'],[/tambalang pangungusap$/,'g3tambalan'],[/^Natutukoy ang hugnayang/,'g3hugnayan'],
+ [/^Natutukoy ang mga pananda.*pagpapaliwanag/,'g3pananda3'],[/^Natutukoy ang mga pananda/,'g3pananda'],[/^Nababasa nang may tatas/,K('fil_g3_tatas')],
+ [/naratibo.*elemento/,R('a','elem')],[/naratibo.*damdamin/,R('b','damdamin')],[/naratibo.*katangian/,R('a','katangian')],[/naratibo.*suliranin at solusyon/,R('b','sulsol')],[/naratibo.*pagkakasunod-sunod/,R('a','sunod')],[/naratibo.*sanhi at bunga/,R('b','sanhi')],[/naratibo.*posibleng wakas/,R('a','wakas')],[/naratibo.*Nakabubuod/,R('b','buod')],[/naratibo.*sariling karanasan/,R('a','ugnay')],[/naratibo.*nagsasalaysay/,R('b','salaysay')],[/naratibo.*mensahe/,R('a','mensahe')],
+ [/impormatibo.*mahahalagang detalye/,R('c','detalye')],[/impormatibo.*suliranin at solusyon/,R('d','sulsol')],[/impormatibo.*naglalahad/,R('c','lahad')],[/impormatibo.*mahahalagang impormasyon/,R('c','paksa')],[/impormatibo.*nais ipabatid/,R('d','awtor')],[/impormatibo.*huwaran/,R('c','huwaran')],[/impormatibo.*kongklusyon/,R('d','kongklusyon')],[/impormatibo.*mensahe/,R('d','mensahe')],
+ [/^Nagagamit ang magagalang na pananalita/,K('fil_g3_usap')],[/sa pagbuo ng maikling talata$/,K('fil_g3_talata_salita')],[/naglalarawan ng karanasan.*sarili at bansa/,(l,t)=>K('fil_g3_lar_bansa'+(t>1?t:''))],[/naglalarawan ng karanasan.*tiyak na paksang/,(l,t)=>K('fil_g3_lar_paksa'+(t>1?t:''))],
+ [/reaksiyon sa mga pangyayari/,K('fil_g3_reak_pangyayari')],[/reaksiyon sa mga suliranin/,K('fil_g3_reak_suliranin')],[/reaksiyon sa mga tema/,K('fil_g3_reak_tema')],[/reaksiyon sa paksa/,K('fil_g3_reak_paksa')],[/^Nakabubuod ng tekstong naratibo/,K('fil_g3_buod')],[/^Nakapagpapahayag ng idea batay sa huwaran/,K('fil_g3_huwaran')]];
 const dir=path.join(root,'src/filipino');
 const files=fs.readdirSync(dir).filter(f=>/\.js$/.test(f)).sort();
 const body=files.map(f=>'/* ---- '+f+' ---- */\n'+fs.readFileSync(path.join(dir,f),'utf8')).join('\n');
@@ -63,6 +73,11 @@ const tidy=s=>s.replace(/Pag- aaral/g,'Pag-aaral').replace(/pag- iisa/g,'pag-iis
   [1,2,3].forEach(t=>G1[subj].terms[t-1].forEach((c,i)=>{const rule=RULES.find(r=>r[0].test(c.label));if(!rule){err('Grade 1: no rule for',subj,t,i,c.label);return}
     let mm=typeof rule[1]==='function'?rule[1](c.label):rule[1];if(Array.isArray(mm))mm=[tp+t+mm[0],mm[1]];
     add({id:`${pre}-${t}-${i}`,subj,g:1,t,w:String(c.section).replace(/\s*\([^)]*\)\s*$/,''),title:tidy(c.label).replace(/three \(3\) key events/,'three (3) key events').replace(/up to key three/,'up to three'),fil:1},mm,c.label,sk,'g1_gawa')}))});
+/* Grade 3 Filipino */
+[1,2,3].forEach(t=>G3.terms[t-1].forEach((c,i)=>{const label=tidy(c.label);const rule=G3R.find(r=>r[0].test(label));if(!rule){err('Grade 3: no rule for',t,i,label);return}
+  let mm=typeof rule[1]==='function'?rule[1](label,t):rule[1];if(Array.isArray(mm))mm=['t'+mm[0]+t,mm[1]];
+  if(Array.isArray(mm)&&mm[1]==='sunod'){const n=(TX[mm[0]].events||[]).length,want={1:[5,6],2:[6,6],3:[6,7]}[t];if(n<want[0]||n>want[1])err('Grade 3 Term',t,'needs',want.join('–'),'events but',mm[0],'has',n)}
+  add({id:`f3-${t}-${i}`,subj:'Filipino',g:3,t,w:STRAND(c.section),title:label.replace(/Natutukoy ang nang wasto/,'Natutukoy nang wasto').replace(/\(b\) konotasyon/,'/ (b) konotasyon').replace(/sa bansa —/,'sa bansa) —').replace(/balita,ulat/,'balita, ulat').replace(/paglalarawan \(b\) pagsusunod/,'paglalarawan / (b) pagsusunod')},mm,c.label,'fil_basa','fil_sulat')}));
 /* Grade 2 Filipino */
 [1,2,3].forEach(t=>{const T=FIL.terms[t-1];if(T.length!==MAP[t].length)err('Term',t,'has',T.length,'competencies but the map has',MAP[t].length);
   T.forEach((c,i)=>add({id:`f2-${t}-${i}`,subj:'Filipino',g:2,t,w:STRAND(c.section),title:tidy(c.label)},MAP[t][i],c.label,'fil_basa','fil_sulat'))});
@@ -71,13 +86,13 @@ for(const k in TX)if(!used.text.has(k))err('unused text',k);
 for(const k in sb.TK)if(/^fil_/.test(k)&&!used.kind.has(k))err('unused task kind',k);
 for(const f of new Set(Object.values(B).map(b=>b.fam).concat(['fil_basa','fil_sulat','g1_kinig','g1_basa','g1_gawa'])))if(!sb.FAMINFO[f])err('family missing',f);
 if(bad)process.exit(1);
-const out='/* GENERATED by tools/build-filipino.js from src/filipino/, dist/grade1-curriculum.js and dist/grade2-curriculum.js. Edit the sources, then rebuild. */\n'+
- '/* Grade 2 Filipino, and Grade 1 Language and Reading and Literacy in Filipino (MATATAG Curriculum, DepEd Three-Term Budget of Work). All texts and items are original GuroPrep content. */\n'+
+const out='/* GENERATED by tools/build-filipino.js from src/filipino/, dist/grade1-curriculum.js, dist/grade2-curriculum.js and dist/grade3-curriculum.js. Edit the sources, then rebuild. */\n'+
+ '/* Grade 2 and Grade 3 Filipino, and Grade 1 Language and Reading and Literacy in Filipino (MATATAG Curriculum, DepEd Three-Term Budget of Work). All texts and items are original GuroPrep content. */\n'+
  '{\n'+body+'\n}\n'+
  'const FIL_COMPS='+JSON.stringify(comps)+';\n'+
  'if(typeof LESSONX!==\'undefined\')Object.assign(LESSONX,'+JSON.stringify(extra)+');\n'+
- 'const BOW_FIL='+JSON.stringify({'Filipino':{2:FIL.source},'Language':{1:G1.Language.source},'Reading and Literacy':{1:G1['Reading and Literacy'].source}})+';\n';
+ 'const BOW_FIL='+JSON.stringify({'Filipino':{2:FIL.source,3:G3.source},'Language':{1:G1.Language.source},'Reading and Literacy':{1:G1['Reading and Literacy'].source}})+';\n';
 fs.writeFileSync(path.join(root,'dist/filipino.js'),out);
 const n=(s,k)=>comps.filter(c=>c.subj===s&&k(c)).length;
-for(const s of ['Language','Reading and Literacy','Filipino'])console.log(s+':',n(s,()=>1),'competencies (banks',n(s,c=>/^fil_(?!basa|kinig)/.test(c.sk))+', texts',n(s,c=>/^fil_(basa|kinig)/.test(c.sk))+', tasks',n(s,c=>c.sk==='e_task')+')');
+for(const s of ['Language','Reading and Literacy','Filipino'])for(const g of s==='Filipino'?[2,3]:[1])console.log('Grade '+g+' '+s+':',n(s,c=>c.g===g),'competencies (banks',n(s,c=>c.g===g&&/^fil_(?!basa|kinig)/.test(c.sk))+', texts',n(s,c=>c.g===g&&/^fil_(basa|kinig)/.test(c.sk))+', tasks',n(s,c=>c.g===g&&c.sk==='e_task')+')');
 console.log('dist/filipino.js:',Object.keys(B).length,'banks,',Object.values(B).reduce((s,b)=>s+b.F.length+b.C.length+b.E.length,0),'items,',Object.keys(TX).length,'texts,',Object.values(TX).reduce((s,x)=>s+x.qs.length,0),'questions,',Object.keys(sb.TK).filter(k=>/^fil_/.test(k)).length,'task kinds,',out.length,'bytes');
