@@ -19,8 +19,11 @@
       '<a data-how="facebook" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u=' + enc(url) + '">👍 Facebook</a>' +
       '<button type="button" data-how="copy">🔗 Copy link</button></div><small hidden></small>';
     box.className = 'gp-share'; box.innerHTML = h;
-    var note = box.querySelector('small');
+    box._gp = {url: url, text: text};
+    if (box._gpBound) return;
+    box._gpBound = true;
     box.addEventListener('click', function (e) {
+      var url = box._gp.url, text = box._gp.text, note = box.querySelector('small');
       var el = e.target.closest('[data-how]'); if (!el) return;
       var how = el.getAttribute('data-how'); track(how);
       if (how === 'native') { e.preventDefault(); navigator.share({title: document.title, text: text, url: url}).catch(function () {}); }
@@ -39,4 +42,5 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
   window.gpShareInit = init;
+  window.gpShareBuild = build; /* rebuild one box after changing its data-share-url / data-share-text */
 })();

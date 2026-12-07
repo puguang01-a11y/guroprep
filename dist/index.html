@@ -204,13 +204,13 @@ fieldset{border:1px solid #d7dfd3;border-radius:8px;margin:0 0 14px;padding:10px
 <button type="button" id="viewVariant">Open worksheet and answers</button>
 </article>
 <article style="margin-top:20px">
-<h2>Teacher trial feedback</h2>
+<h2>How did this lesson go?</h2>
 <label>Usual preparation time (minutes)<input id="usualTime" type="number" min="0"></label>
 <label>Time with GuroPrep, including review (minutes)<input id="trialTime" type="number" min="0"></label>
 <label>What did you need to fix?<textarea id="trialNotes" rows="2"></textarea></label>
 <label>Would you reuse it next week?<select id="reuse"><option value="">Choose</option><option>Yes</option><option>Maybe</option><option>No</option></select></label>
-<button type="button" id="trialExport">Download feedback</button>
-<small id="trialStatus" role="status">Share the file with the trial coordinator. Avoid names and student records.</small>
+<button type="button" id="trialSend">Send to GuroPrep (anonymous)</button> <button type="button" id="trialExport">Download feedback</button>
+<small id="trialStatus" role="status">Avoid names and student records.</small>
 </article>
 </section>
 <footer class="site-foot" style="text-align:center;color:#456154;font-size:.9rem;padding:24px 20px 36px">GuroPrep is free for teachers · Aligned with DepEd curriculum guides; <strong>not an official DepEd product</strong> · <a href="./lessons/">All lesson plans</a> · <a href="./about.html">About</a> · <a href="./about.html#privacy">Privacy</a> · <a href="./careers.html">Teach English online with Move Up Academy</a></footer>
@@ -976,6 +976,10 @@ get('loadGradeOne').onclick=()=>{
   renderProcedures();
   save();
   get('g1status').textContent='Activity loaded. Enter your teaching decisions and confirm the textbook chapter or page for your class.';
+};
+get('trialSend').onclick = () => {
+  const t = ['Lesson feedback (workspace)', 'usual prep time: '+value('usualTime'), 'time with GuroPrep: '+value('trialTime'), 'reuse next week: '+value('reuse'), 'needed to fix: '+value('trialNotes')].join('\n');
+  if (window.gpFeedbackOpen) gpFeedbackOpen(t); else get('trialStatus').textContent = 'The Feedback button is not available here. Use Download feedback instead.';
 };
 get('trialExport').onclick = () => {
   const times = ['usualTime','trialTime'].map(id=>value(id));

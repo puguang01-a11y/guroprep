@@ -130,7 +130,7 @@ def lesson_page(x, prev, nxt, siblings):
                      + (f'<details><summary>Show answer key</summary><ol>{key}</ol></details>' if key else '')
                      + '<p class="note">The full worksheet has Foundation, Core and Extension levels, 10 questions each.</p></section>')
     cta = (f'<a class="cta" rel="nofollow" href="{tool_link(x)}">Open this lesson: edit and download free'
-           f'<small>Word (DOCX), PDF and PowerPoint · No sign-up · AI can write the steps</small></a>')
+           f'<small>Word (DOCX) and PDF · No sign-up · AI can write the steps</small></a>')
     sib = ''
     others = [s for s in siblings if s['id'] != x['id']][:8]
     if others:
@@ -188,7 +188,7 @@ def main(src):
         label = xs[0]['label']
         body = [f'<h1>Grade {g} {esc(label)} Lesson Plans (DLL)</h1>',
                 f'<p class="meta">{len(xs)} free ILAW lesson plans with worksheets and answer keys, following DepEd\'s Three-Term Budget of Work. Tap a lesson to see it, then edit and download it as Word or PDF.</p>',
-                f'<a class="cta" rel="nofollow" href="/classroom-tools.html?grade={g}&amp;subject={quote(subj)}#step1">Prepare a Grade {g} {esc(label)} lesson now<small>No sign-up · Word, PDF and PowerPoint</small></a>',
+                f'<a class="cta" rel="nofollow" href="/classroom-tools.html?grade={g}&amp;subject={quote(subj)}#step1">Prepare a Grade {g} {esc(label)} lesson now<small>No sign-up · Word and PDF</small></a>',
                 f'<div data-share data-share-text="Free Grade {g} {esc(label)} lesson plans for every week, DepEd-aligned. No sign-up:"></div>']
         for t in (1, 2, 3):
             weeks = [(k, v) for k, v in by_week.items() if k[0] == t]

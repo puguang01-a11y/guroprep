@@ -27,7 +27,8 @@ See everything at **https://guroprep.com/admin.html** (needs `ADMIN_KEY`). Data 
 |---|---|---|
 | `OPENAI_API_KEY` | (empty) | OpenAI key for GuroPrep |
 | `OPENAI_MODEL` | `gpt-4.1-mini` | Model used for drafts |
-| `DAILY_LIMIT_PER_IP` | `15` | Drafts per visitor per day (Philippine time) |
+| `DAILY_LIMIT_PER_TEACHER` | `20` | Drafts per teacher per day (Philippine time). A teacher is one browser on one internet connection: the page sends an anonymous random id, so teachers who share school Wi-Fi each get their own drafts. The older name `DAILY_LIMIT_PER_IP` still works. |
+| `DAILY_LIMIT_PER_NETWORK` | 5 × the teacher limit | Drafts for one internet connection in total, so clearing the browser cannot give unlimited drafts |
 | `DAILY_LIMIT_TOTAL` | `500` | Drafts for the whole site per day |
 | `AI_LEARNING` | `auto` | `auto`: good drafts become examples automatically · `review`: only drafts you pin in admin.html · `off`: save and use nothing |
 | `ADMIN_KEY` | (random, made by setup) | Password for admin.html |
