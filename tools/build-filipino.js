@@ -130,6 +130,36 @@ const BOWGM={};
   [1,2,3].forEach(t=>U.terms[t-1].forEach((c,i)=>{const full=tidy(c.label).replace(/pamamamagitan/,'pamamagitan').replace(/mapagpasalamat pamamagitan/,'mapagpasalamat sa pamamagitan').replace(/pagkikilahok/,'pakikilahok').replace(/mapakibangan/,'mapakinabangan').replace(/natatangap/,'natatanggap').replace(/mga mga/,'mga').replace(/sitwasiyon/,'situwasyon').replace(/pag- /g,'pag-').replace(/pakikipag- ugnayan/g,'pakikipag-ugnayan').replace(/kapuwa- bata/g,'kapuwa-bata').replace(/pook- dalanginan/g,'pook-dalanginan').replace(/batas- pangkapaligiran/,'batas-pangkapaligiran').replace(/pananampalataya,pagbabahagi/,'pananampalataya, pagbabahagi').replace(/pakikiisa mga/,'pakikiisa sa mga');
     const head=full.split(' · ')[0];const title=full.length<=420?full:head;
     add({id:`gm${g}-${t}-${i}`,subj:'GMRC',g,t,w:String(c.section),title,fil:1},'g'+g+t+'_'+i,'','fil_basa','fil_sulat')}))});
+/* Values Education, Grades 7–10 (written in Filipino): one bank per competency, key v{grade}{term}_{index} */
+const BOWVE={};
+[7,8,9,10].forEach(g=>{if(!B['v'+g+'1_0'])return;const U=rdCur('grade'+g+'-curriculum.js')['Values Education'];BOWVE[g]=U.source;
+  [1,2,3].forEach(t=>U.terms[t-1].forEach((c,i)=>{const full=tidy(c.label).replace(/pagsasa- alang-alang/g,'pagsasaalang-alang').replace(/pakika(?:pa)?g- ugnayan/g,'pakikipag-ugnayan').replace(/([A-Za-zñ])- ([a-zñ])/g,'$1-$2');
+    const head=full.split(' · ')[0];const title=full.length<=420?full:head;
+    add({id:`ve${g}-${t}-${i}`,subj:'Values Education',g,t,w:String(c.section),title,fil:1},'v'+g+t+'_'+i,'','fil_basa','fil_sulat')}))});
+/* Makabansa, Grades 1–3 (written in Filipino): one bank per competency, key m{grade}{term}_{index} */
+const BOWMK={};
+[1,2,3].forEach(g=>{if(!B['m'+g+'1_0'])return;const U=rdCur('grade'+g+'-curriculum.js').Makabansa;BOWMK[g]=U.source;
+  [1,2,3].forEach(t=>U.terms[t-1].forEach((c,i)=>{const title=tidy(c.label).replace(/iba’t-ibang/g,'iba’t ibang').replace(/\bdoctor\b/,'doktor');
+    add({id:`mk${g}-${t}-${i}`,subj:'Makabansa',g,t,w:String(c.section),title,fil:1},'m'+g+t+'_'+i,'','fil_basa','fil_sulat')}))});
+/* Mabisang Komunikasyon, Grade 11 (written in Filipino): one bank per competency, key k11{term}_{index} */
+const BOWMB={};
+[11].forEach(g=>{if(!B['k'+g+'1_0'])return;const U=rdCur('grade'+g+'-curriculum.js')['Mabisang Komunikasyon'];BOWMB[g]=U.source;
+  const STR=[[/^Pagbibigay-kahulugan/,'Pagbibigay-kahulugan'],[/^Mabisang pakikilahok/,'Pakikilahok'],[/^Malinaw at maayos/,'Pagpapahayag'],[/^Pagninilay/,'Pagninilay']];
+  [1,2,3].forEach(t=>U.terms[t-1].forEach((c,i)=>{const parts=tidy(c.label).split(' — ');const s=STR.find(x=>x[0].test(parts[0]));if(!s)err('Mabisang Komunikasyon: unknown strand',parts[0]);
+    const title=parts.slice(1).join(' — ').replace(/\[\.$/,'.').replace(/\[\.?\s*$/,'');
+    add({id:`mb${g}-${t}-${i}`,subj:'Mabisang Komunikasyon',g,t,w:s?s[1]:'',title,fil:1},'k'+g+t+'_'+i,'','fil_basa','fil_sulat')}))});
+/* Pag-aaral ng Kasaysayan at Lipunang Pilipino, Grade 11 (written in Filipino): key p11{term}_{index}, Araling Panlipunan families */
+const BOWPK={};const PKS='Pag-aaral ng Kasaysayan at Lipunang Pilipino';
+[11].forEach(g=>{if(!B['p'+g+'1_0'])return;const U=rdCur('grade'+g+'-curriculum.js')[PKS];BOWPK[g]=U.source;
+  [1,2,3].forEach(t=>U.terms[t-1].forEach((c,i)=>{const title=tidy(c.label);
+    add({id:`pk${g}-${t}-${i}`,subj:PKS,g,t,w:String(c.section),title,fil:1},'p'+g+t+'_'+i,'','fil_basa','fil_sulat')}))});
+/* EPP, Grades 4–5 (written in Filipino): AFA/FCS/IA key e{grade}{term}_{index}, ICT key c{grade}{term}_{index} */
+const BOWEPP={};
+[4,5].forEach(g=>{if(!B['e'+g+'1_0'])return;const C=rdCur('grade'+g+'-curriculum.js');const U=C['EPP: AFA / FCS / IA'],I=C['EPP: ICT'];BOWEPP[g]=U.source;
+  const fix=x=>tidy(x).replace(/iba’t-ibang/g,'iba’t ibang').replace(/NAkapipili/,'Nakapipili').replace(/Naipalliwanag/,'Naipaliliwanag').replace(/pamamaraanng/,'pamamaraan ng').replace(/Naakagagawa/,'Nakagagawa').replace(/sapamayanan/,'sa pamayanan').replace(/\bsa sa\b/g,'sa').replace(/local na ordinansa/,'lokal na ordinansa').replace(/pamaraan/,'pamamaraan').replace(/^Pagkukumpuni ng/,'Nakapagkukumpuni ng');
+  const SW=['Agrikultura','Family and Consumer Science','Industrial Arts'];
+  [1,2,3].forEach(t=>{U.terms[t-1].forEach((c,i)=>add({id:`ep${g}-${t}-${i}`,subj:'EPP',g,t,w:SW[t-1],title:fix(c.label),fil:1},'e'+g+t+'_'+i,'','fil_basa','fil_sulat'));
+    I.terms[t-1].forEach((c,i)=>add({id:`ei${g}-${t}-${i}`,subj:'EPP',g,t,w:'ICT',title:fix(c.label),fil:1},'c'+g+t+'_'+i,'','fil_basa','fil_sulat'))})});
 /* Grade 2 Filipino */
 [1,2,3].forEach(t=>{const T=FIL.terms[t-1];if(T.length!==MAP[t].length)err('Term',t,'has',T.length,'competencies but the map has',MAP[t].length);
   T.forEach((c,i)=>add({id:`f2-${t}-${i}`,subj:'Filipino',g:2,t,w:STRAND(c.section),title:tidy(c.label)},MAP[t][i],c.label,'fil_basa','fil_sulat'))});
@@ -143,8 +173,8 @@ const out='/* GENERATED by tools/build-filipino.js from src/filipino/, dist/grad
  '{\n'+body+'\n}\n'+
  'const FIL_COMPS='+JSON.stringify(comps)+';\n'+
  'if(typeof LESSONX!==\'undefined\')Object.assign(LESSONX,'+JSON.stringify(extra)+');\n'+
- 'const BOW_FIL='+JSON.stringify({'Filipino':Object.assign({2:FIL.source,3:G3.source},BOWF),'Language':{1:G1.Language.source},'Reading and Literacy':{1:G1['Reading and Literacy'].source},'Araling Panlipunan':BOWAP,'GMRC':BOWGM})+';\n';
+ 'const BOW_FIL='+JSON.stringify({'Filipino':Object.assign({2:FIL.source,3:G3.source},BOWF),'Language':{1:G1.Language.source},'Reading and Literacy':{1:G1['Reading and Literacy'].source},'Araling Panlipunan':BOWAP,'GMRC':BOWGM,'Values Education':BOWVE,'Makabansa':BOWMK,'Mabisang Komunikasyon':BOWMB,[PKS]:BOWPK,'EPP':BOWEPP})+';\n';
 fs.writeFileSync(path.join(root,'dist/filipino.js'),out);
 const n=(s,k)=>comps.filter(c=>c.subj===s&&k(c)).length;
-for(const s of ['Language','Reading and Literacy','Filipino','Araling Panlipunan','GMRC'])for(const g of s==='Filipino'?[2,3,4,5,6,7,8,9,10]:s==='Language'||s==='Reading and Literacy'?[1]:Object.keys(s==='GMRC'?BOWGM:BOWAP).map(Number))console.log('Grade '+g+' '+s+':',n(s,c=>c.g===g),'competencies (banks',n(s,c=>c.g===g&&/^fil_(?!basa|kinig)/.test(c.sk))+', texts',n(s,c=>c.g===g&&/^fil_(basa|kinig)/.test(c.sk))+', tasks',n(s,c=>c.g===g&&c.sk==='e_task')+')');
+for(const s of ['Language','Reading and Literacy','Filipino','Araling Panlipunan','GMRC','Values Education','Makabansa','Mabisang Komunikasyon',PKS,'EPP'])for(const g of s==='Filipino'?[2,3,4,5,6,7,8,9,10]:s==='Language'||s==='Reading and Literacy'?[1]:Object.keys(s==='GMRC'?BOWGM:s==='Values Education'?BOWVE:s==='Makabansa'?BOWMK:s==='Mabisang Komunikasyon'?BOWMB:s===PKS?BOWPK:s==='EPP'?BOWEPP:BOWAP).map(Number))console.log('Grade '+g+' '+s+':',n(s,c=>c.g===g),'competencies (banks',n(s,c=>c.g===g&&/^fil_(?!basa|kinig)/.test(c.sk))+', texts',n(s,c=>c.g===g&&/^fil_(basa|kinig)/.test(c.sk))+', tasks',n(s,c=>c.g===g&&c.sk==='e_task')+')');
 console.log('dist/filipino.js:',Object.keys(B).length,'banks,',Object.values(B).reduce((s,b)=>s+b.F.length+b.C.length+b.E.length,0),'items,',Object.keys(TX).length,'texts,',Object.values(TX).reduce((s,x)=>s+x.qs.length,0),'questions,',Object.keys(sb.TK).filter(k=>/^fil_/.test(k)).length,'task kinds,',out.length,'bytes');
