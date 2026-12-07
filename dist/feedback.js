@@ -20,6 +20,7 @@
     '.gpfb-row .send{background:#20604c;border-color:#20604c;color:#fff}.gpfb-row button[disabled]{opacity:.6;cursor:default}' +
     '.gpfb-msg{margin-top:8px;font-size:.92rem;color:#a12b2b;min-height:1.2em}.gpfb-hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}' +
     '.gpfb-done{text-align:center;padding:12px 4px}.gpfb-done b{display:block;font-size:1.1rem;color:#153d32;margin-bottom:6px}' +
+    '.gpfb-space{height:72px}@media print{.gpfb-space{display:none}}' +
     '@media (max-width:520px){.gpfb-btn span{display:none}.gpfb-btn{padding:10px 14px}}@media print{.gpfb-btn,.gpfb-back{display:none!important}}';
   var TYPES = [['problem', '⚠️ Problem'], ['suggestion', '💡 Suggestion'], ['feature', '➕ New feature'], ['other', '💬 Other']];
   var back, lastFocus, btn;
@@ -75,6 +76,8 @@
     var st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
     btn = el('button', 'gpfb-btn', '💬 <span>Feedback</span>'); btn.type = 'button'; btn.setAttribute('aria-label', 'Send feedback to GuroPrep'); btn.onclick = open;
     document.body.appendChild(btn);
+    /* room at the end of the page so the button never hides the last line or footer links */
+    var sp = el('div', 'gpfb-space'); sp.setAttribute('aria-hidden', 'true'); document.body.appendChild(sp);
     var links = document.querySelectorAll('[data-feedback]'); for (var i = 0; i < links.length; i++) links[i].addEventListener('click', function (e) { e.preventDefault(); open(); });
   }
   window.gpFeedbackOpen = open;

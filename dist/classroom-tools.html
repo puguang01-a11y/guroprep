@@ -5571,7 +5571,8 @@ function wireAI(d,L){
     go.disabled=true;st.textContent='Writing the steps… (about 10–30 seconds)';
     const ph=phaseSplit(L.approach,+L.duration),LT=litText(L);
     const ex=isReadyLesson(L)&&L.items&&L.items.C&&L.items.C[0];
-    const body={grade:L.grade,subject:L.subject,term:L.term,competency:L.title,objectives:htmlText(L.secs.I).slice(0,600),approach:L.approach,
+    const LXh=typeof LESSONX!=='undefined'&&L.comp&&LESSONX[L.comp.id]||null;
+    const body={grade:L.grade,subject:subjLabel(L.subject,L.grade),hint:LXh?((LXh.act?'Class activity idea: '+LXh.act+'\n':'')+'Common mistake to address: '+LXh.tip).slice(0,700):'',term:L.term,competency:L.title,objectives:htmlText(L.secs.I).slice(0,600),approach:L.approach,
       phases:ph.map(([n,m])=>({name:n,min:m})),local:place(),text:LT?LT.title:'',sample:ex?String(qOf(L.comp,ex)).slice(0,400):'',idea:idea.value.trim()};
     try{
       const r=await fetch('/api/ai/lesson-steps',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
