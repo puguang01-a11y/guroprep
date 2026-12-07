@@ -2,5 +2,7 @@ User-agent: *
 Allow: /
 Disallow: /admin.html
 Disallow: /api/
+# Deep links that open a lesson in the tool are not pages to index; the pages to index are under /lessons/
+Disallow: /classroom-tools.html?
 
 Sitemap: https://guroprep.com/sitemap.xml
