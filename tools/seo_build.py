@@ -20,8 +20,8 @@ OUT = os.path.join(DIST, 'lessons')
 TODAY = date.today().isoformat()
 esc = lambda s: html.escape(str(s), quote=True)
 
-SHORT = {'Mathematics': 'Math', 'English': 'English', 'Science': 'Science'}
-ORDER = ['Mathematics', 'English', 'Science']
+SHORT = {'Mathematics': 'Math', 'English': 'English', 'Science': 'Science', 'Filipino': 'Filipino'}
+ORDER = ['Mathematics', 'English', 'Science', 'Filipino']
 
 
 def subj_slug(s): return s.lower()
@@ -211,13 +211,13 @@ def main(src):
                          f'/lessons/grade-{g}/', body, [('Lesson plans', '/lessons/'), (f'Grade {g}', None)]))
         urls.append(f'/lessons/grade-{g}/')
     body = ['<h1>Free DepEd Lesson Plans (DLL) for Grades 1–11</h1>',
-            f'<p class="meta">{len(data)} ILAW lesson plans with worksheets and answer keys for Mathematics, English and Science. Free for teachers, no sign-up.</p>', '<div data-share></div>']
+            f'<p class="meta">{len(data)} ILAW lesson plans with worksheets and answer keys for Mathematics, English, Science and Filipino. Free for teachers, no sign-up.</p>', '<div data-share></div>']
     for g in grades:
         body.append(f'<h2><a href="/lessons/grade-{g}/">Grade {g}</a></h2><div class="grid">' + ''.join(
             f'<a href="/lessons/grade-{g}/{subj_slug(s)}/">{esc(groups[(g, s)][0]["label"])}</a>' for s in ORDER if (g, s) in groups) + '</div>')
     with open(os.path.join(OUT, 'index.html'), 'w', encoding='utf-8') as f:
-        f.write(page('Free DepEd Lesson Plans (DLL) for Grades 1–11 · Math, English, Science | GuroPrep',
-                     'Free ILAW lesson plans aligned with DepEd for Grades 1–11 Mathematics, English and Science, with worksheets and answer keys. Download as Word or PDF. No sign-up.',
+        f.write(page('Free DepEd Lesson Plans (DLL) for Grades 1–11 · Math, English, Science, Filipino | GuroPrep',
+                     'Free ILAW lesson plans aligned with DepEd for Grades 1–11 Mathematics, English, Science and Grade 2 Filipino, with worksheets and answer keys. Download as Word or PDF. No sign-up.',
                      '/lessons/', '\n'.join(body), [('Lesson plans', None)]))
     with open(os.path.join(DIST, 'sitemap.xml'), 'w', encoding='utf-8') as f:
         f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n')
