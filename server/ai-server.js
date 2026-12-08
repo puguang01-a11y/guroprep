@@ -159,7 +159,7 @@ const PAGES = new Set(['home', 'lesson', 'classroom-tools', 'about', 'careers', 
 // Device milestones, sent at most once by each browser (track.js keeps a small counter on the teacher's device, no ID):
 // dev_new = first-ever active use on this device, dev_month = first active use this month, dev_steady = steady use reached this month.
 const DEV_EVENTS = ['dev_new', 'dev_month', 'dev_steady'];
-const EVENTS = new Set(['quick_start', 'share', 'lesson_prepared', 'download', 'ai_draft', 'weekly_pack', 'workspace_prepare', 'apply_click', 'apply_submit', ...DEV_EVENTS]);
+const EVENTS = new Set(['quick_start', 'share', 'lesson_prepared', 'download', 'ai_draft', 'weekly_pack', 'test_made', 'workspace_prepare', 'apply_click', 'apply_submit', ...DEV_EVENTS]);
 function recordEvent(ip, ua, b) {
   const d = today(); if (d !== evDay) { evDay = d; evByIp.clear(); }
   const n = (evByIp.get(ip) || 0) + 1; evByIp.set(ip, n); if (n > 400) return;
@@ -177,7 +177,7 @@ function recordEvent(ip, ua, b) {
   } else if (EVENTS.has(type)) {
     const key = type === 'download' ? 'download:' + str(b.detail, 20) : type;
     rec.events[key] = (rec.events[key] || 0) + 1;
-    if (type === 'lesson_prepared' || type === 'workspace_prepare' || type === 'ai_draft' || type === 'download') {
+    if (type === 'lesson_prepared' || type === 'workspace_prepare' || type === 'ai_draft' || type === 'download' || type === 'test_made') {
       if (!rec.active.includes(h)) rec.active.push(h);
       if (!rec.visitors.includes(h)) rec.visitors.push(h);
     }
@@ -194,7 +194,7 @@ function summary() {
     const downloads = Object.entries(e).filter(([k]) => k.startsWith('download:')).reduce((a, [, v]) => a + v, 0);
     return {day: d, views: sum(r.views), visitors: r.visitors.length, activeTeachers: r.active.length,
       lessons: (e.lesson_prepared || 0) + (e.workspace_prepare || 0), aiDrafts: e.ai_draft || 0, downloads,
-      weeklyPacks: e.weekly_pack || 0, quickStarts: e.quick_start || 0, shares: e.share || 0, applyClicks: e.apply_click || 0, applications: e.apply_submit || 0};
+      weeklyPacks: e.weekly_pack || 0, tests: e.test_made || 0, quickStarts: e.quick_start || 0, shares: e.share || 0, applyClicks: e.apply_click || 0, applications: e.apply_submit || 0};
   });
   const weeks = {};
   for (const d of days) {

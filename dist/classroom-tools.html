@@ -130,7 +130,7 @@ table.key td,table.key th{border-bottom:1px solid var(--line);padding:6px 8px;te
 .passage{background:#fffdf5;border:1px solid #efe3bd;border-radius:10px;padding:10px 14px;margin:8px 0;font-size:15px}
 .passage p{margin:6px 0 0;white-space:pre-line}.item .q{white-space:pre-line}
 .wk{font-size:12px;font-weight:700;color:var(--muted);margin:12px 0 2px;text-transform:uppercase;letter-spacing:.03em}
-.wk.now{color:var(--brand)}
+.wk.now{color:var(--brand)} .weeknote{margin:8px 0 0;line-height:1.6} #testPrep .tp-list{max-height:420px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:4px 10px;margin:6px 0} .tp-c{display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px} .tp-c.off{color:var(--muted)} .tp-c span:first-of-type{flex:1} .tp-d{white-space:nowrap;font-size:12px;color:var(--muted)} .tp-d input{width:3.6em} .tp-sets{display:block;margin:10px 0 0;font-size:14px} .tp-pre{margin:4px 0} .tp-paper{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:#fff;margin:8px 0} .tp-c1{text-align:center;margin:2px 0} .tp-q{display:flex;gap:8px;justify-content:space-between;align-items:flex-start;padding:5px 0;border-bottom:1px dashed var(--line)} .tp-scroll{overflow-x:auto} .tp-tos td,.tp-tos th{font-size:13px} .tp-tot td{font-weight:700} .tp-key{columns:2;font-size:14px} .tp-dl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0} .linkbtn{background:none;border:0;padding:0;font:inherit;color:var(--brand);text-decoration:underline;cursor:pointer}
 #compList{max-height:520px;overflow:auto;padding-right:4px;position:relative}
 .radio-row{display:flex;gap:10px;flex-wrap:wrap}
 .radio-row label{display:flex;gap:4px;align-items:center}
@@ -142,7 +142,7 @@ footer{font-size:12px;color:var(--muted);margin-top:24px}
 <div class="wrap">
   <header class="top">
     <h1>GuroPrep</h1><span class="by">by GuroWorks · Prepare your next lesson</span>
-    <a class="btn small ghost" href="#weeklyPrep">Weekly prep pack</a> · <a style="color:inherit" href="./index.html">Lesson workspace</a> · <a style="color:inherit" href="./teacher-originals.html">Teacher originals</a> · <a style="color:inherit" href="./careers.html">Teach online</a>
+    <a class="btn small ghost" href="#weeklyPrep">Weekly prep pack</a> <a class="btn small ghost" href="#testPrep">Test &amp; TOS</a> · <a style="color:inherit" href="./index.html">Lesson workspace</a> · <a style="color:inherit" href="./teacher-originals.html">Teacher originals</a> · <a style="color:inherit" href="./careers.html">Teach online</a>
   </header>
 
   <details class="card whatsnew">
@@ -193,6 +193,7 @@ footer{font-size:12px;color:var(--muted);margin-top:24px}
 
     <div class="lbl">Term</div>
     <div class="chips" id="termChips"></div>
+    <p class="note weeknote hidden" id="weekNote" aria-live="polite"></p>
 
     <div class="lbl">Learning competency</div>
     <input type="search" id="compSearch" class="compsearch" placeholder="🔎 Search, e.g. fraction, noun, weather" aria-label="Search the learning competencies" autocomplete="off">
@@ -243,6 +244,12 @@ footer{font-size:12px;color:var(--muted);margin-top:24px}
     <p id="weeklyStatus" role="status"></p>
     <div id="weeklyOutput"></div>
   </details>
+
+  <details class="card" id="testPrep">
+    <summary><strong>📝 Test &amp; TOS maker</strong> <span class="note">· quiz, summative test or term exam with a Table of Specifications and answer key (tap to open)</span></summary>
+    <div id="tpBody"><p class="note">Loading…</p></div>
+  </details>
+  <div id="schoolHold"></div>
 
   <!-- STEP 2 -->
   <section class="card hidden" id="step2">
@@ -1364,10 +1371,27 @@ function subjectsFor(g){g=+g;
 /* Display names: Grade 11 Mathematics, English and Science are the Strengthened SHS core subjects General Mathematics, Effective Communication and General Science (internal subject keys stay the same). */
 function subjLabel(s,g){return +g===11&&{Mathematics:'General Mathematics',English:'Effective Communication',Science:'General Science'}[s]||s}
 function termNow(d){const m=d.getMonth()+1,day=d.getDate();if(m>=6&&(m<9||(m===9&&day<=15)))return 1;if((m===9&&day>=16)||m===10||m===11||m===12)return 2;return 3}
-/* Instruction start dates from DepEd Order No. 9, s. 2026 (Term 3 start not encoded: no week hint) */
-const TERM_START={1:new Date(2026,5,15),2:new Date(2026,8,16)};
-function weekNow(term,d){const st=TERM_START[term];if(!st||termNow(d)!==+term)return null;const w=Math.floor((d-st)/(7*864e5))+1;return w>=1&&w<=12?Math.min(w,10):null}
-function weekHas(label,w){if(w==null)return false;const m=String(label).split(/[–-]/).map(Number);return m.length===1?m[0]===w:(w>=m[0]&&w<=m[1])}
+/* DepEd school calendar SY 2026–2027 (DepEd Order No. 009, s. 2026): first teaching day of each term, term exams,
+   end-of-term blocks, the two teacher-made summative tests of each term and the year-end break.
+   Weeks are counted from the Monday of a term's first teaching week. A teacher can set their own week
+   ("My class is on a different week"); it is saved on this device only (key gpWeekFix) and moves forward each Monday. */
+const TERM_START={1:new Date(2026,5,15),2:new Date(2026,8,16),3:new Date(2027,0,4)};
+const SY_CAL={exam:{1:[new Date(2026,7,28),new Date(2026,8,1)],2:[new Date(2026,11,3),new Date(2026,11,4)],3:[new Date(2027,2,22),new Date(2027,2,23)]},
+  eot:{1:[new Date(2026,8,2),new Date(2026,8,15)],2:[new Date(2026,11,7),new Date(2026,11,18)],3:[new Date(2027,2,24),new Date(2027,3,8)]},
+  tests:{1:[new Date(2026,6,6),new Date(2026,6,28)],2:[new Date(2026,9,7),new Date(2026,9,29)],3:[new Date(2027,0,25),new Date(2027,1,16)]},
+  brk:[new Date(2026,11,19),new Date(2027,0,3)],end:new Date(2027,3,8)};
+const dayN=d=>Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);
+const mondayN=d=>dayN(d)-((d.getDay()+6)%7);
+const WF_KEY='gpWeekFix';
+function weekFixGet(){try{const st=store();const f=st&&JSON.parse(st.getItem(WF_KEY)||'null');return f&&[1,2,3].includes(+f.t)&&+f.w>=1&&+f.w<=16&&Number.isFinite(+f.m)?{t:+f.t,w:+f.w,m:+f.m}:null}catch(e){return null}}
+function weekFixSet(term,w,d){try{const st=store();if(!st)return;if(w==null)st.removeItem(WF_KEY);else st.setItem(WF_KEY,JSON.stringify({t:+term,w:+w,m:mondayN(d||new Date())}))}catch(e){}}
+function weekAuto(term,d){const st=TERM_START[term];if(!st||termNow(d)!==+term)return null;const ex=SY_CAL.exam[term];if(ex&&dayN(d)>=dayN(ex[0]))return null;const w=Math.round((mondayN(d)-mondayN(st))/7)+1;return w>=1&&w<=16?w:null}
+function weekNow(term,d){const f=weekFixGet();if(f&&f.t===+term&&termNow(d)===+term){const w=f.w+Math.round((mondayN(d)-f.m)/7);return w>=1&&w<=16?w:null}return weekAuto(term,d)}
+/* Budget of Work week labels come in many forms: "4–5", "Week 4", "Weeks 3 to 5", "Weeks 3-4 (10 days)", "Week 1–2 · Topic". Strand names have no week. */
+function wkRange(label){const t=String(label==null?'':label).split('·')[0].replace(/\([^)]*\)/g,' ');if(!/^\s*(weeks?\s*)?\d/i.test(t))return null;const m=t.match(/(\d+)(?:\s*(?:–|—|-|to)\s*(\d+))?/i);if(!m)return null;const a=+m[1],b=m[2]?+m[2]:a;return b>=a?[a,b]:[a,a]}
+function weekHas(label,w){if(w==null)return false;const r=wkRange(label);return!!r&&w>=r[0]&&w<=r[1]}
+/* The week labels to mark as "this week": the ones that include the week, or, after the last listed week, the last one. */
+function nowLabels(list,w){const out=new Set();if(w==null)return out;list.forEach(c=>{if(weekHas(c.w,w))out.add(c.w)});if(out.size)return out;let best=null;list.forEach(c=>{const r=wkRange(c.w);if(r&&r[0]<=w&&(!best||r[0]>best))best=r[0]});if(best!=null)list.forEach(c=>{const r=wkRange(c.w);if(r&&r[0]===best)out.add(c.w)});return out}
 function phaseSplit(approach,total){
   const P={explicit:[['Review and motivation',.15],['I do: modelling',.25],['We do: guided practice',.25],['You do: worksheet by level',.25],['Wrap-up and exit ticket',.10]],
     '4a':[['Activity',.25],['Analysis',.2],['Abstraction',.2],['Application: worksheet by level and exit ticket',.35]],
@@ -5414,7 +5438,7 @@ const shortTitle=t=>{if(t.includes(' — ')){const segs=t.split(' — ');const l
 /* ---------- Step 1 UI ---------- */
 function chip(label,on,fn){const b=document.createElement('button');b.className='chip'+(on?' on':'');b.type='button';b.textContent=label;b.onclick=fn;return b}
 function mathList(){return listFor(S)}
-function defaultComp(){const list=mathList();const w=weekNow(S.term,new Date());const now=S.subject==='Mathematics'?list.find(c=>c.sk&&weekHas(c.w,w)):null;return(now||list.find(c=>c.sk&&c.sk!=='e_task')||list[0]||{id:'custom'}).id}
+function defaultComp(){const list=mathList();const lab=nowLabels(list,weekNow(S.term,new Date()));const now=list.find(c=>c.sk&&c.sk!=='e_task'&&lab.has(c.w))||list.find(c=>c.sk&&lab.has(c.w));return(now||list.find(c=>c.sk&&c.sk!=='e_task')||list[0]||{id:'custom'}).id}
 function renderStep1(){
   const gc=$('#gradeChips');gc.innerHTML='';
   for(let g=1;g<=12;g++)gc.appendChild(chip('Grade '+g,String(g)===String(S.grade),()=>{S.grade=String(g);const subs=subjectsFor(g);if(!subs.includes(S.subject))S.subject=subs[0]||'Other';S.compId=isMath(S)?defaultComp():'custom';renderStep1();save()}));
@@ -5428,10 +5452,10 @@ function renderStep1(){
   const cl=$('#compList');cl.innerHTML='';
   if(isMath(S)){
     const list=mathList();if(S.compId!=='custom'&&!list.some(c=>c.id===S.compId))S.compId=defaultComp();
-    const isM=S.subject==='Mathematics';const w=isM?weekNow(S.term,new Date()):null;const ready=list.filter(c=>c.sk&&c.sk!=='e_task').length,tasks=list.filter(c=>c.sk==='e_task').length;
+    const w=weekNow(S.term,new Date());const lab=nowLabels(list,w);const ready=list.filter(c=>c.sk&&c.sk!=='e_task').length,tasks=list.filter(c=>c.sk==='e_task').length;
     cl.insertAdjacentHTML('beforeend',`<p class="note">From DepEd's official Three-Term Budget of Work for Grade ${esc(S.grade)} ${esc(subjLabel(S.subject,S.grade))}, Term ${esc(S.term)}: ${ready} with ready worksheets${tasks?`, ${tasks} performance tasks with rubrics`:''}, ${list.length-ready-tasks} templates. <a href="${BOWLINK(S)}" target="_blank" rel="noopener">Open the official file</a>${S.subject==='TLE'&&typeof BOW_TLE!=='undefined'&&BOW_TLE[S.grade]?` · <a href="${BOW_TLE[S.grade].ict}" target="_blank" rel="noopener">ICT file</a>`:''}</p>`);
     let lastW=null;
-    list.forEach(c=>{if(c.w!==lastW){lastW=c.w;cl.insertAdjacentHTML('beforeend',`<div class="wk${weekHas(c.w,w)?' now':''}">${isM?'Week ':''}${esc(c.w)}${weekHas(c.w,w)?' · about this week':''}</div>`)}
+    list.forEach(c=>{if(c.w!==lastW){lastW=c.w;const on=lab.has(c.w);cl.insertAdjacentHTML('beforeend',`<div class="wk${on?' now':''}">${/^\d/.test(String(c.w))?(/[–-]/.test(String(c.w))?'Weeks ':'Week '):''}${esc(c.w)}${on?(weekHas(c.w,w)?' · about this week':' · latest this term'):''}</div>`)}
       cl.appendChild(compRow(c.id,c.title,c.sk==='e_task'?'<span class="badge b-task" title="Speaking, writing or viewing task with a scoring rubric">🗣 Task + rubric</span>':c.sk?'<span class="badge b-ok">✅ Ready</span>':'<span class="badge b-tpl" title="Needs drawings, measuring or hands-on work">📝 Template</span>'))});
   }else{
     const p=document.createElement('p');p.className='hint';
@@ -5443,7 +5467,29 @@ function renderStep1(){
   const keep=cl.dataset.key===S.grade+'-'+S.term+'-'+S.subject;cl.dataset.key=S.grade+'-'+S.term+'-'+S.subject;if(!keep){const on=cl.querySelector('.comp.on');const nw=cl.querySelector('.wk.now');const tgt=nw||on;cl.scrollTop=tgt?Math.max(0,tgt.offsetTop-8):0}
   if(S.compId==='custom'){const t=document.createElement('input');t.type='text';t.style.width='100%';t.placeholder='Paste the learning competency here';t.value=S.customComp;t.oninput=()=>{S.customComp=t.value;save()};cl.appendChild(t)}
   ['duration','nq','approach','lang','place','week','curOverride'].forEach(k=>{const el=$('#'+k);el.value=S[k];});
+  renderWeekNote();
   compFilter();
+}
+/* "This week" line under the term chips: week of the term, exams and end-of-term, summative tests, year-end break. */
+const fmtDay=d=>d.toLocaleDateString('en-US',{month:'long',day:'numeric'});
+const fmtSpan=a=>dayN(a[0])===dayN(a[1])?fmtDay(a[0]):a[0].getMonth()===a[1].getMonth()?`${fmtDay(a[0])}–${a[1].getDate()}`:`${fmtDay(a[0])} – ${fmtDay(a[1])}`;
+function renderWeekNote(){const el=$('#weekNote');if(!el)return;const d=new Date(),t=termNow(d),n=dayN(d),list=mathList();
+  const TL='<a href="#testPrep" data-open-test>Test &amp; TOS maker</a>';let h='';
+  if(n>dayN(SY_CAL.end)&&n<=dayN(new Date(2027,4,31)))h='School year 2026–2027 ended on April 8, 2027.';
+  else if(n>=dayN(SY_CAL.brk[0])&&n<=dayN(SY_CAL.brk[1]))h=`🎄 Year-end break. Term 3 classes start on Monday, January 4, 2027.${+S.term!==3?' <button type="button" class="linkbtn" data-term3>Show Term 3</button>':''}`;
+  else if(+S.term===t&&n>=dayN(TERM_START[t])-7){const f=weekFixGet(),fixed=!!(f&&f.t===t),w=weekNow(t,d),ex=SY_CAL.exam[t],eo=SY_CAL.eot[t];
+    const byWeek=list.some(c=>wkRange(c.w));
+    if(w!=null){h=`📅 This week: <b>Term ${t}, Week ${w}</b> ${fixed?'(you set this)':'(DepEd calendar)'}. ${!list.length?'':byWeek?'This week’s lessons are marked below.':'This subject is listed by strand, not by week: choose what you teach this week.'} <button type="button" class="linkbtn" data-wk-edit>${fixed?'Change week':'My class is on a different week'}</button>`;
+      const next=(SY_CAL.tests[t]||[]).find(x=>dayN(x)>=n&&dayN(x)-n<=10);if(next)h+=`<br>📝 Teacher-made summative test on ${fmtDay(next)} (DepEd calendar). Make it with the ${TL}.`}
+    else if(ex&&n>=dayN(ex[0]))h=`📝 Term ${t} exams (${fmtSpan(ex)}) and end-of-term activities (until ${fmtDay(eo[1])}). Make your test with the ${TL}. <button type="button" class="linkbtn" data-wk-edit>My class is still teaching</button>`;}
+  el.innerHTML=h;el.classList.toggle('hidden',!h);
+  const b3=el.querySelector('[data-term3]');if(b3)b3.onclick=()=>{S.term=3;if(isMath(S))S.compId=defaultComp();renderStep1();save()};
+  const ed=el.querySelector('[data-wk-edit]');if(ed)ed.onclick=()=>{const cur=weekNow(t,d)||1;
+    el.innerHTML=`Your class is on Term ${t}, Week <input type="number" id="wkFixIn" min="1" max="16" value="${cur}" style="width:4.5em"> <button type="button" class="btn small" data-wk-save>Save</button> <button type="button" class="btn small ghost" data-wk-auto>Use DepEd calendar</button><br><span class="note">Saved on this device only. It moves to the next week every Monday.</span>`;
+    el.querySelector('[data-wk-save]').onclick=()=>{const v=Math.round(+$('#wkFixIn').value);if(!(v>=1&&v<=16)){toast('Enter a week from 1 to 16');return}weekFixSet(t,v,d);if(isMath(S))S.compId=defaultComp();renderStep1();save();toast('Week '+v+' saved')};
+    el.querySelector('[data-wk-auto]').onclick=()=>{weekFixSet(t,null);if(isMath(S))S.compId=defaultComp();renderStep1();save()};
+    $('#wkFixIn').focus()};
+  el.querySelectorAll('[data-open-test]').forEach(a=>a.onclick=e=>{e.preventDefault();const tp=$('#testPrep');if(tp){tp.open=true;tp.scrollIntoView({behavior:'smooth'})}});
 }
 /* Search box above the competency list: hides rows (and week headings) that do not match every typed word. */
 function compFilter(){const box=$('#compSearch'),cl=$('#compList');if(!box||!cl)return;
@@ -5961,8 +6007,13 @@ const csvq=v=>'"'+String(v).replace(/"/g,'""')+'"';
 /* ---------- Flow ---------- */
 function jumpUI(){const j=$('#jumpDl'),s2=$('#step2'),s3=$('#step3');if(!j||s2.classList.contains('hidden')){j&&j.classList.add('hidden');return}
   const r2=s2.getBoundingClientRect(),r3=s3.getBoundingClientRect(),h=window.innerHeight;j.classList.toggle('hidden',!(r2.top<h*0.6&&r3.top>h-40))}
-function openWeekly(){if(location.hash==='#weeklyPrep'){const w=$('#weeklyPrep');w.open=true;w.scrollIntoView()}}
-function showLesson(){['#step2','#step3','#pilot'].forEach(s=>$(s).classList.remove('hidden'));CTX.place=S.lesson.place??S.place;planUpgrade(S.lesson);renderPlan();renderWS();renderKey();renderStep3();pilotUI()}
+function openWeekly(){const h=location.hash;if(h==='#weeklyPrep'||h==='#testPrep'){const w=$(h);if(w){w.open=true;w.scrollIntoView()}}else if(h==='#mySchool')showSchoolForm()}
+/* My school details live above the lesson plan. Before a lesson is open (link from the home page or the Test & TOS maker) the form is shown under step 1, and goes back when a lesson opens. */
+function showSchoolForm(){const det=$('#mySchool'),hold=$('#schoolHold'),s2=$('#step2');if(!det)return;
+  if(s2&&s2.classList.contains('hidden')&&hold&&det.parentNode!==hold){hold.classList.add('card');hold.appendChild(det)}
+  wireSchoolForm();fillSchoolForm();det.open=true;setTimeout(()=>det.scrollIntoView({behavior:'smooth',block:'center'}),30)}
+function schoolHome(){const det=$('#mySchool'),home=$('#myClass'),hold=$('#schoolHold');if(det&&home&&det.parentNode!==home){home.appendChild(det);if(hold)hold.classList.remove('card')}}
+function showLesson(){schoolHome();['#step2','#step3','#pilot'].forEach(s=>$(s).classList.remove('hidden'));CTX.place=S.lesson.place??S.place;planUpgrade(S.lesson);renderPlan();renderWS();renderKey();renderStep3();pilotUI()}
 function refreshAll(){if(!S.lesson)return;S.lesson.place=S.place;CTX.place=S.place;
   ['head','I','L','A','W'].forEach(s=>{if(!S.lesson.edited[s])S.lesson.secs[s]=genSec(S.lesson,s)});renderPlan();renderWS();renderKey()}
 function prepare(){S.lesson=newLesson();S.lesson.place=S.place;P={activeMs:P.started?P.activeMs:0,frozen:false,edits:{},items:0,redos:0,downloads:0,started:Date.now()};lastTick=Date.now();curLvl='C';showLesson();save();window.gpTrack&&gpTrack('lesson_prepared',{grade:S.lesson.grade,subject:S.lesson.subject});$('#step2').scrollIntoView({behavior:'smooth'});toast('Lesson ready. Review and edit, then download.')}
@@ -6006,5 +6057,6 @@ document.addEventListener('DOMContentLoaded',()=>{
 <script src="./class-progress.js"></script>
 <script src="./weekly-output.js"></script>
 <script src="./weekly-prep.js"></script>
+<script src="./test-builder.js"></script>
 </body>
 </html>
