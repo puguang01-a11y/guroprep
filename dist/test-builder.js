@@ -64,7 +64,9 @@
     const out = [], seen = new Set();
     for (const it of its) {
       let q = ''; try { q = itemText(c, it); } catch (e) { continue; }
-      if (!q || seen.has(q) || NEEDS_MORE.test(q)) continue;
+      if (!q || NEEDS_MORE.test(q) || (it.p && it.p.hands)) continue;
+      if (it.p && it.p.alt) q = q.replace(/  \(a\)[\s\S]*$/, '') + '\u0001' + it.p.alt;   /* figure items: same words, different figure (options left out) */
+      if (seen.has(q)) continue;
       const ip = it.p && it.p.pid;
       if (ip) { if (typeof PASS === 'undefined' || !PASS.find(x => x.id === ip)) continue; if (pid && ip !== pid) continue; pid = pid || ip; }
       seen.add(q); out.push({p: it.p, q});
@@ -84,13 +86,13 @@
         const fresh = src.filter(x => !seen.has(x.q) && !(avoid && avoid.has(x.q))), old = src.filter(x => !seen.has(x.q) && avoid && avoid.has(x.q));
         const take = []; const add = x => { if (take.length < k && !seen.has(x.q)) { take.push(x); seen.add(x.q); } };
         fresh.forEach(add); old.forEach(add);
-        if (take.length < k && backup) backup.filter(it => it.cid === pt.cid && it.lv === l).forEach(it => { try { add({p: it.p, q: itemText(c, it)}); } catch (e) {} });
+        if (take.length < k && backup) backup.filter(it => it.cid === pt.cid && it.lv === l).forEach(it => { try { const q = itemText(c, it); add({p: it.p, q: it.p && it.p.alt ? q.replace(/  \(a\)[\s\S]*$/, '') + '\u0001' + it.p.alt : q}); } catch (e) {} });
         take.forEach(x => out.push({cid: pt.cid, lv: l, p: x.p}));
       });
     });
     return out;
   }
-  const texts = list => new Set(list.map(it => { try { return itemText(comp(it.cid), it); } catch (e) { return ''; } }));
+  const texts = list => new Set(list.map(it => { try { const q = itemText(comp(it.cid), it); return it.p && it.p.alt ? q.replace(/  \(a\)[\s\S]*$/, '') + '\u0001' + it.p.alt : q; } catch (e) { return ''; } }));
   /* The counts per competency and level that a set actually has (Set B and new items follow Set A). */
   function countsOf(T) { return T.parts.map(pt => { const k = {F: 0, C: 0, E: 0}; T.items.A.forEach(it => { if (it.cid === pt.cid) k[it.lv]++; }); return Object.assign({}, pt, {k}); }); }
   function makeSets(T, seed) {
@@ -192,7 +194,7 @@
       const c = comp(p.cid); if (!c) return;
       const its = T.items[set].filter(it => it.cid === p.cid);
       if (!its.length) return;
-      const first = n + 1, rows = its.map(it => { n++; let q = '', a = '', meta = {}; try { q = itemText(c, it); } catch (e) {} try { const r = itemAns(c, it); a = r && r.a != null ? r.a : ''; } catch (e) {} try { meta = itemMeta(c, it); } catch (e) {} return {n, q, a, meta, lv: it.lv, idx: T.items[set].indexOf(it)}; });
+      const first = n + 1, rows = its.map(it => { n++; let q = '', a = '', meta = {}; try { q = itemText(c, it); } catch (e) {} try { const r = itemAns(c, it); a = r && r.a != null ? r.a : ''; } catch (e) {} try { meta = itemMeta(c, it); } catch (e) {} return {n, q, a, meta, fig: it.p && it.p.fig || null, alt: it.p && it.p.alt || '', lv: it.lv, idx: T.items[set].indexOf(it)}; });
       const pidIt = its.find(it => it.p && it.p.pid), P = pidIt && typeof PASS !== 'undefined' ? PASS.find(x => x.id === pidIt.p.pid) : null;
       out.push({roman: ROMAN[out.length] || String(out.length + 1), instr: instrOf(c) || 'Answer each item.', passage: P ? {title: P.title, text: P.text, a: first, b: n} : null, rows});
     });
@@ -268,7 +270,7 @@
       body = `<div class="tp-paper">${h.school.map(x => `<p class="tp-c1">${E(x)}</p>`).join('')}<p class="tp-c1"><b>${E(h.title)}</b></p><p class="tp-c1 note">${E(h.sub)}</p>
         <p>${E(W.name)}: ____________________ &nbsp; ${E(W.sec)}: ____________ &nbsp; ${E(W.date)}: ________ &nbsp; ${E(W.score)}: ____ / ${T.items[view].length}</p>` +
         paper(T, view).map(p => `<h4>${p.roman}. ${E(W.dir)}: ${E(p.instr)}</h4>${p.passage ? `<div class="hint"><b>${E(p.passage.title)}</b><br>${E(p.passage.text).replace(/\n/g, '<br>')}<br><i>${E(W.read(p.passage.a, p.passage.b))}</i></div>` : ''}` +
-          p.rows.map(r => `<div class="tp-q"><span>${r.n}. ${E(r.q).replace(/\n/g, '<br>')}</span><button type="button" class="btn small ghost" title="Change this item" data-swap="${r.idx}">↻</button></div>`).join('')).join('') + '</div>';
+          p.rows.map(r => `<div class="tp-q"><span>${r.n}. ${E(r.q).replace(/\n/g, '<br>')}${r.fig && window.GPFIG ? `<span class="figbox">${GPFIG.svg(r.fig)}</span>` : ''}</span><button type="button" class="btn small ghost" title="Change this item" data-swap="${r.idx}">↻</button></div>`).join('')).join('') + '</div>';
     }
     out.innerHTML = `<div class="tabs" role="tablist">${tabs}</div>${body}
       <div class="tp-dl"><button type="button" class="btn" data-dl="docx">⬇ Word: TOS, test and answer key</button> <button type="button" class="btn ghost" data-dl="paper">⬇ PDF: test paper</button> <button type="button" class="btn ghost" data-dl="teacher">⬇ PDF: TOS and answer key</button> <button type="button" class="btn small ghost" id="tpAgain">↻ New items, same TOS</button></div>
@@ -306,7 +308,7 @@
     if (!window.JSZip) { toast('Word tool did not load. Check your internet connection and reload.'); return null; }
     const W = words(T), pg = {short: [12240, 15840], long: [12240, 18720], a4: [11906, 16838]}[S.paper] || [12240, 15840], width = pg[0] - 2160;
     const ctr = (t, o = {}) => para(t, o).replace('</w:pPr>', '<w:jc w:val="center"/></w:pPr>');
-    const body = [];
+    const body = [], figs = [];
     const top = (set, what) => { const h = headerLines(T, set, W); h.school.forEach(s => body.push(ctr(s, {sz: 20}))); body.push(ctr(what || h.title, {b: 1, sz: 28, before: 60}), ctr(what ? h.title : h.sub, {sz: 20})); };
     top('A', W.tos);
     body.push(tosDocx(T, W, width), para(' '));
@@ -317,7 +319,7 @@
       paper(T, set).forEach(p => {
         body.push(para(`${p.roman}. ${W.dir}: ${p.instr}`, {b: 1, before: 200}));
         if (p.passage) { body.push(para(p.passage.title, {b: 1, before: 80})); String(p.passage.text).split('\n').forEach(t => body.push(para(t))); body.push(para(W.read(p.passage.a, p.passage.b), {i: 1})); }
-        p.rows.forEach(r => { String(`${r.n}. ${r.q}`).split('\n').forEach((t, j) => body.push(para(t, {before: j ? 0 : 100}))); if (r.meta.nl && typeof fmt === 'function') body.push(para(`     ${fmt(r.meta.nl.lo)} ———————— ${fmt((r.meta.nl.lo + r.meta.nl.hi) / 2)} ———————— ${fmt(r.meta.nl.hi)}`)); if (r.meta.work) body.push(para(' ')); if (!r.meta.noLine) body.push(para(`     ${W.ans}: ______________________`)); });
+        p.rows.forEach(r => { String(`${r.n}. ${r.q}`).split('\n').forEach((t, j) => body.push(para(t, {before: j ? 0 : 100}))); if (r.fig && window.GPFIG) { const fg = GPFIG.docx(r.fig, figs.length + 1, 440); figs.push(fg); body.push(fg.xml); } if (r.meta.nl && typeof fmt === 'function') body.push(para(`     ${fmt(r.meta.nl.lo)} ———————— ${fmt((r.meta.nl.lo + r.meta.nl.hi) / 2)} ———————— ${fmt(r.meta.nl.hi)}`)); if (r.meta.work) body.push(para(' ')); if (!r.meta.noLine) body.push(para(`     ${W.ans}: ______________________`)); });
       });
     });
     Object.keys(T.items).forEach(set => {
@@ -331,6 +333,7 @@
     z.file('word/document.xml', doc);
     z.file('word/_rels/document.xml.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdFt1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer" Target="footer1.xml"/></Relationships>');
     z.file('word/footer1.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:ftr xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial"/><w:color w:val="647C72"/><w:sz w:val="15"/></w:rPr><w:t xml:space="preserve">' + x(GP_TAG) + '</w:t></w:r></w:p></w:ftr>');
+    if (figs.length && window.GPFIG) await GPFIG.addToZip(z, figs);
     return z.generateAsync({type: 'blob', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
   }
 
@@ -366,7 +369,7 @@
         paper(T, set).forEach(p => {
           put(`${p.roman}. ${W.dir}: ${p.instr}`, 11, 'bold', {before: 10});
           if (p.passage) { put(p.passage.title, 11, 'bold', {before: 4}); String(p.passage.text).split('\n').forEach(t => put(t, 10.5, 'normal', {before: 2})); put(W.read(p.passage.a, p.passage.b), 10.5, 'italic', {before: 3}); }
-          p.rows.forEach(r => { put(`${r.n}. ${r.q}`, 11, 'normal', {before: 6}); if (r.meta.nl && typeof fmt === 'function') put(`${fmt(r.meta.nl.lo)} ———— ${fmt((r.meta.nl.lo + r.meta.nl.hi) / 2)} ———— ${fmt(r.meta.nl.hi)}`, 10, 'normal', {ind: 14}); if (r.meta.work) y += 18; if (!r.meta.noLine) put(`${W.ans}: ______________________`, 10.5, 'normal', {ind: 14, before: 2}); });
+          p.rows.forEach(r => { put(`${r.n}. ${r.q}`, 11, 'normal', {before: 6}); if (r.fig && window.GPFIG) { const fz = GPFIG.size(r.fig), fs2 = Math.min(1, (Wd - 28) / fz.w); if (y + fz.h * fs2 + 8 > pp.h - M) page(); GPFIG.pdf(doc, r.fig, M + 14, y + 4, Wd - 28); y += fz.h * fs2 + 8; } if (r.meta.nl && typeof fmt === 'function') put(`${fmt(r.meta.nl.lo)} ———— ${fmt((r.meta.nl.lo + r.meta.nl.hi) / 2)} ———— ${fmt(r.meta.nl.hi)}`, 10, 'normal', {ind: 14}); if (r.meta.work) y += 18; if (!r.meta.noLine) put(`${W.ans}: ______________________`, 10.5, 'normal', {ind: 14, before: 2}); });
         });
       });
     }

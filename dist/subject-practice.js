@@ -14,6 +14,7 @@ function subjectPractice(lesson, level) {
     const rubric = rubricOf(lesson);
     const questions = sheet.items.map((item,i) => {
       const lines = [(i+1)+'. '+item.q];
+      if (item.fig && item.alt) lines.push('   (Figure: '+item.alt+')');
       if (item.nl) lines.push(item.nl.lo+' ───────────────── '+item.nl.hi);
       if (!item.noLine) lines.push('________________________________');
       return lines.join('\n');
