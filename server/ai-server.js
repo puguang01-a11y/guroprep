@@ -47,6 +47,16 @@ function send(res, code, obj) {
 const str = (v, max) => String(v == null ? '' : v).replace(/[\u0000-\u001f]+/g, ' ').trim().slice(0, max);
 const lines = (v, max) => String(v == null ? '' : v).replace(/\r/g, '').replace(/[\u0000-\u0009\u000b-\u001f]+/g, ' ').replace(/\n{2,}/g, '\n').trim().slice(0, max);
 
+// "My class" choices a teacher can tap in Classroom tools. Only these fixed keys are accepted; the text is ours, never the teacher's.
+const CLASS_PROFILE = {
+  mixed: 'Mixed ability levels: give support for learners who need help and a challenge for faster learners.',
+  readers: 'Many struggling readers: read instructions and texts aloud, use short sentences and pictures or a word bank, accept oral answers.',
+  large: 'Large class (45 or more learners): use groups with leaders, quick whole-class checks (slates, fingers) and little paper.',
+  multigrade: 'Multigrade class: plan independent work for one group while the teacher works with another.',
+  fewmat: 'Few materials and no projector: use only the chalkboard, manila paper, notebooks and slates.',
+  sped: 'Some learners with special needs: one step at a time, fewer items, extra time, and oral or drawn answers allowed.'
+};
+const cleanProfile = v => (Array.isArray(v) ? v.slice(0, 10) : []).map(x => String(x)).filter((x, i, a) => Object.prototype.hasOwnProperty.call(CLASS_PROFILE, x) && a.indexOf(x) === i).slice(0, 6);
 function buildPrompt(b, examples, extraRules) {
   examples = examples || []; extraRules = extraRules || [];
   const phases = b.phases.map((p, i) => `${i + 1}. ${p.name} (${p.min} min)`).join('\n');
@@ -75,6 +85,7 @@ function buildPrompt(b, examples, extraRules) {
     b.objectives ? `Objectives:\n${b.objectives}` : '',
     `Lesson approach: ${b.approach}`, `Phases:\n${phases}`,
     b.local ? `Local context: ${b.local}` : '',
+    cleanProfile(b.profile).length ? `About this class (chosen by the teacher from a fixed list; make the steps fit it):\n${cleanProfile(b.profile).map(k => '- ' + CLASS_PROFILE[k]).join('\n')}` : '',
     b.text ? `Reading text on the worksheet: ${b.text}` : '',
     b.sample ? `Sample worksheet item: ${b.sample}` : '',
     b.hint ? `GuroPrep's suggestions for this competency (use or adapt them where they fit the phases):\n${b.hint}` : '',
@@ -528,7 +539,7 @@ const server = http.createServer(async (req, res) => {
       grade: str(b.grade, 20), subject: str(b.subject, 60), term: str(b.term, 20), competency: str(b.competency, 600),
       objectives: lines(b.objectives, 600), approach: str(b.approach, 40) || 'explicit', phases, local: str(b.local, 80),
       text: str(b.text, 120), sample: str(b.sample, 400), hint: lines(b.hint, 700), idea: str(b.idea, 500),
-      lang: b.lang === 'fil' ? 'fil' : 'en'
+      lang: b.lang === 'fil' ? 'fil' : 'en', profile: cleanProfile(b.profile)
     };
     if (!clean.grade || !clean.subject || !clean.competency || !phases.length) return send(res, 400, {error: 'Choose a competency first.'});
     roll(); used++; count(ip, tkey, 1); counted = true;
