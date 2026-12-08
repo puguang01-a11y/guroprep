@@ -127,7 +127,7 @@
   function suggest() {
     const targets = listFor(S);
     const selected = compById(S.compId);
-    const chosenWeek = Number(String(S.week).match(/\d+/)?.[0]) || Number(String(selected?.w || '').match(/^\d+/)?.[0]);
+    const chosenWeek = Number(String(S.week).match(/\d+/)?.[0]) || (wkRange(selected?.w)?.[0]);
     const sameWeek = chosenWeek ? targets.filter(c => weekHas(c.w,chosenWeek)) : [];
     const current = sameWeek.length ? sameWeek : selected && targets.includes(selected) ? [selected] : targets.slice(0,1);
     if (!current.length && !S.customComp.trim()) {

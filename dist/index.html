@@ -45,7 +45,7 @@ fieldset{border:1px solid #d7dfd3;border-radius:8px;margin:0 0 14px;padding:10px
 </style>
 <link rel="stylesheet" href="./english-files.css"><script defer src="./english-files.js"></script></head>
 <body>
-<header><strong>GuroPrep</strong><span>by GuroWorks</span> <a href="./classroom-tools.html" style="color:inherit">Classroom tools</a> · <a href="./classroom-tools.html#weeklyPrep" style="color:inherit">Weekly prep pack</a> · <a style="color:inherit" href="./teacher-originals.html">Teacher originals</a> · <a style="color:inherit" href="./about.html">About</a> · <a style="color:inherit" href="./careers.html">Teach online</a></header>
+<header><strong>GuroPrep</strong><span>by GuroWorks</span> <a href="./classroom-tools.html" style="color:inherit">Classroom tools</a> · <a href="./classroom-tools.html#weeklyPrep" style="color:inherit">Weekly prep pack</a> · <a href="./classroom-tools.html#testPrep" style="color:inherit">Test &amp; TOS maker</a> · <a style="color:inherit" href="./teacher-originals.html">Teacher originals</a> · <a style="color:inherit" href="./about.html">About</a> · <a style="color:inherit" href="./careers.html">Teach online</a></header>
 <main>
 <section class="quick" id="quick" aria-labelledby="quickTitle">
 <h1 id="quickTitle">Get a free lesson plan in 1 minute.</h1>
@@ -61,7 +61,7 @@ fieldset{border:1px solid #d7dfd3;border-radius:8px;margin:0 0 14px;padding:10px
 <p class="more-ways">More ways to prepare</p>
 <section class="start" aria-label="More ways to prepare">
 <a class="startcard main" href="./classroom-tools.html"><b>✨ Get a ready-made lesson</b><span>Choose grade and competency → ILAW lesson plan, leveled worksheets and answer key. Mathematics (Grades 1–11), English (2–11), Science (3–11), Filipino (Grades 2–10), Araling Panlipunan (Grades 4–10), GMRC (Grades 1–6), Values Education (Grades 7–10), Makabansa (Grades 1–3), MAPEH (Grades 4–10), EPP (Grades 4–5), TLE (Grades 6–8), Mabisang Komunikasyon, Life and Career Skills and Pag-aaral ng Kasaysayan at Lipunang Pilipino (Grade 11), Language and Reading and Literacy (Grade 1). AI can write the steps for you.</span><em>Start in 3 steps →</em></a>
-<a class="startcard" href="./classroom-tools.html#weeklyPrep"><b>📅 Plan my whole week</b><span>One pack for a class: daily plans, worksheets and slides.</span><em>Open Weekly prep pack →</em></a>
+<a class="startcard" href="./classroom-tools.html#weeklyPrep"><b>📅 Plan my whole week</b><span>One pack for a class: daily plans, worksheets and slides.</span><em>Open Weekly prep pack →</em></a> <a class="startcard" href="./classroom-tools.html#testPrep"><b>📝 Make a test with TOS</b><span>Quiz, summative test or term exam: Table of Specifications, test paper (Set A and B) and answer key, from the competencies you taught.</span><em>Open Test &amp; TOS maker →</em></a>
 <a class="startcard" href="#settings"><b>✏️ Write my own lesson</b><span>Other subjects, Kindergarten, Senior High, or your own materials. Use the workspace below.</span><em>Go to the workspace ↓</em></a>
 </section>
 <script>
@@ -81,7 +81,7 @@ fieldset{border:1px solid #d7dfd3;border-radius:8px;margin:0 0 14px;padding:10px
       sBox.appendChild(a)});
     var o=document.createElement('a');o.className='qchip';o.href='./classroom-tools.html?grade='+g+'&subject=Other#step1';o.textContent='Other subject';sBox.appendChild(o);
     sLbl.hidden=false;sBox.hidden=false;note.hidden=false;
-    note.textContent='Next: tap your competency and press "Prepare lesson". You can download a Word file or PDF.';
+    note.textContent='Next: this week\u2019s lesson is marked for you (DepEd calendar). Tap your competency and press "Prepare lesson". You can download a Word file or PDF.';
     if(window.innerWidth<740)sLbl.scrollIntoView({behavior:'smooth',block:'start'});
   }
   for(var g=1;g<=11;g++)(function(g){var b=document.createElement('button');b.type='button';b.className='qchip';b.dataset.g=g;b.textContent='Grade '+g;b.onclick=function(){pick(g)};gBox.appendChild(b)})(g);
@@ -172,7 +172,7 @@ fieldset{border:1px solid #d7dfd3;border-radius:8px;margin:0 0 14px;padding:10px
 <label>Assignment, enrichment or reteaching (optional)<textarea id="next" rows="2"></textarea></label>
 <button class="primary">Prepare materials</button>
 <small>Generating again replaces the current draft.</small>
-<small>Your name, school and the "Checked by" line come from <em>My school details</em>, above the lesson plan in <a href="./classroom-tools.html">Classroom tools</a>. They are saved only on this device.</small>
+<small>Your name, school and the "Checked by" line come from <a href="./classroom-tools.html#mySchool"><em>My school details</em></a> in Classroom tools. They are saved only on this device.</small>
 <small><a href="https://www.deped.gov.ph/2026/06/04/june-4-2026-do-016-s-2026-guidelines-on-lesson-planning-and-learning-design/" target="_blank" rel="noopener">DepEd lesson planning guidance · DO 016, s. 2026</a></small>
 </form>
 <article aria-label="Generated materials">
