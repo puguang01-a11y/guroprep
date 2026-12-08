@@ -177,7 +177,7 @@
           'Name: ____________________   Date: __________',
           w.title, w.instr, w.key,
           ...(w.passage ? [w.passage.title,w.passage.text] : []),
-          ...w.items.map((item,j) => `${j+1}. ${item.q}${item.nl ? '\n'+item.nl.lo+' ─────────────── '+item.nl.hi : ''}${item.noLine ? '' : '\n   _________________________________________'}`),
+          ...w.items.map((item,j) => `${j+1}. ${item.q}${item.fig && item.alt ? '\n   (Figure: '+item.alt+')' : ''}${item.nl ? '\n'+item.nl.lo+' ─────────────── '+item.nl.hi : ''}${item.noLine ? '' : '\n   _________________________________________'}`),
           ...(exit.length ? ['Exit ticket',...exit] : []),
           ...(!w.items.length ? ['Add practice questions for this competency in the single-lesson editor.'] : [])
         ].filter(Boolean).join('\n'),

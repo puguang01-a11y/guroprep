@@ -130,7 +130,7 @@ table.key td,table.key th{border-bottom:1px solid var(--line);padding:6px 8px;te
 .passage{background:#fffdf5;border:1px solid #efe3bd;border-radius:10px;padding:10px 14px;margin:8px 0;font-size:15px}
 .passage p{margin:6px 0 0;white-space:pre-line}.item .q{white-space:pre-line}
 .wk{font-size:12px;font-weight:700;color:var(--muted);margin:12px 0 2px;text-transform:uppercase;letter-spacing:.03em}
-.wk.now{color:var(--brand)} .weeknote{margin:8px 0 0;line-height:1.6} #testPrep .tp-list{max-height:420px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:4px 10px;margin:6px 0} .tp-c{display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px} .tp-c.off{color:var(--muted)} .tp-c span:first-of-type{flex:1} .tp-d{white-space:nowrap;font-size:12px;color:var(--muted)} .tp-d input{width:3.6em} .tp-sets{display:block;margin:10px 0 0;font-size:14px} .tp-pre{margin:4px 0} .tp-paper{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:#fff;margin:8px 0} .tp-c1{text-align:center;margin:2px 0} .tp-q{display:flex;gap:8px;justify-content:space-between;align-items:flex-start;padding:5px 0;border-bottom:1px dashed var(--line)} .tp-scroll{overflow-x:auto} .tp-tos td,.tp-tos th{font-size:13px} .tp-tot td{font-weight:700} .tp-key{columns:2;font-size:14px} .tp-dl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0} .linkbtn{background:none;border:0;padding:0;font:inherit;color:var(--brand);text-decoration:underline;cursor:pointer}
+.wk.now{color:var(--brand)} .weeknote{margin:8px 0 0;line-height:1.6} #testPrep .tp-list{max-height:420px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:4px 10px;margin:6px 0} .tp-c{display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px} .tp-c.off{color:var(--muted)} .tp-c span:first-of-type{flex:1} .tp-d{white-space:nowrap;font-size:12px;color:var(--muted)} .tp-d input{width:3.6em} .tp-sets{display:block;margin:10px 0 0;font-size:14px} .tp-pre{margin:4px 0} .tp-paper{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:#fff;margin:8px 0} .tp-c1{text-align:center;margin:2px 0} .tp-q{display:flex;gap:8px;justify-content:space-between;align-items:flex-start;padding:5px 0;border-bottom:1px dashed var(--line)} .tp-scroll{overflow-x:auto} .tp-tos td,.tp-tos th{font-size:13px} .tp-tot td{font-weight:700} .tp-key{columns:2;font-size:14px} .tp-dl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0} .figbox{margin:6px 0 4px 14px}.figbox svg{max-width:100%;height:auto} .linkbtn{background:none;border:0;padding:0;font:inherit;color:var(--brand);text-decoration:underline;cursor:pointer}
 #compList{max-height:520px;overflow:auto;padding-right:4px;position:relative}
 .radio-row{display:flex;gap:10px;flex-wrap:wrap}
 .radio-row label{display:flex;gap:4px;align-items:center}
@@ -929,13 +929,15 @@ const OPTS={place:()=>PLACES.slice(0,6).map((p,j)=>[j,p]),dplace:()=>DPLACES.sli
 
 /* ---- items ---- */
 function makeItems(comp,level,n,seed){const s=SK[comp.sk];const r=rng(seed);const out=[];const c=comp.cfg||{};
-  if(s.pool){let P=s.pool(level,c)||[];if(!P.length)return[];if(!s.ordered)P=shuf(r,P);const seenP=new Set();for(const e of P){if(out.length>=n)break;let it;for(let k=0;k<12;k++){it=toItem(r,e);if(!seenP.has(it.q)||typeof e!=='function')break}if(seenP.has(it.q))continue;seenP.add(it.q);out.push({p:it})}return out}
+  if(s.pool){let P=s.pool(level,c)||[];if(!P.length)return[];if(!s.ordered)P=shuf(r,P);const seenP=new Set();for(const e of P){if(out.length>=n)break;let it;const ik=o=>o.alt?String(o.q).replace(/  \(a\)[\s\S]*$/,'')+'\u0001'+o.alt:o.q;for(let k=0;k<12;k++){it=toItem(r,e);if(!seenP.has(ik(it))||typeof e!=='function')break}if(seenP.has(ik(it)))continue;seenP.add(ik(it));out.push({p:it})}return out}
   const seen=new Set();for(let i=0;i<n;i++){let p,t;for(let k=0;k<25;k++){p=s.g(r,level,c);try{t=s.t(p,c)}catch(e){t=Math.random()}if(!seen.has(t))break}if(seen.has(t)&&out.length>=3)break;seen.add(t);out.push({p})}return out}
 function itemText(comp,it){return SK[comp.sk].t(it.p,comp.cfg||{})}
 function itemAns(comp,it){try{return SK[comp.sk].a(it.p,comp.cfg||{})}catch(e){return BAD('Check the numbers')}}
 function itemFields(comp,it){const f=SK[comp.sk].f;return typeof f==='function'?f(it.p):f}
 const flag=(v,p)=>typeof v==='function'?!!v(p):!!v;
-function itemMeta(comp,it){const s=SK[comp.sk];return{noLine:flag(s.noLine,it.p),work:flag(s.work,it.p),nl:s.nl?s.nl(it.p):null}}
+/* An item prints without an answer line only when the learner already has a place to answer: a blank (____) or choices (a) (b) (c). */
+const hasPlace=q=>/_{3,}|\(a\)\s|\(A\)\s/.test(String(q));
+function itemMeta(comp,it){const s=SK[comp.sk];const nl=s.nl?s.nl(it.p):null;let no=flag(s.noLine,it.p);if(no&&!nl){let q='';try{q=itemText(comp,it)}catch(e){}if(q&&!hasPlace(q))no=false}return{noLine:no,work:flag(s.work,it.p),nl}}
 
 /* Grades 1–6 Mathematics learning competencies, from DepEd's official Three-Term Budget of Work (SY 2026–2027, last updated April 17, 2026).
    Format: [grade, term, week, strand, competency, skill or null (template only), skill settings] */
@@ -5402,6 +5404,7 @@ const JHS_COMPS=[{"id":"m7-1-0","g":7,"t":1,"w":"1","strand":"Measurement and Ge
 <script src="./tle.js"></script>
 <script src="./filipino.js"></script>
 <script src="./math-practical.js"></script>
+<script src="./math-figures.js"></script>
 <script src="./jhs-literature.js"></script>
 <script>
 /* ===================== App ===================== */
@@ -5519,7 +5522,7 @@ function newLesson(opt){
   const L={comp,title:comp?comp.title:(S.customComp||'[Write the learning competency]'),grade:S.grade,subject:subjName(),term:S.term,week:S.week||(comp&&comp.subj==='Mathematics'?'Week '+comp.w:comp&&comp.g===11&&/^Week /.test(comp.w)?comp.w.split(' · ')[0]:''),duration:S.duration,approach:S.approach,lang:S.lang,
     cur:S.curOverride||(comp&&comp.g===11&&comp.subj!=='Mathematics'?'Strengthened SHS '+subjLabel(comp.subj,11)+', DepEd Three-Term Budget of Work (SY 2026–2027)':comp&&comp.subj==='Mathematics'&&comp.g>=7?(comp.g===11?'Strengthened SHS General Mathematics, DepEd Three-Term Budget of Work (SY 2026–2027)':comp.g===10?'Grade 10 Mathematics, DepEd Three-Term Budget of Work (April 2026)':'MATATAG (Revised K to 10), DepEd Three-Term Budget of Work'):curFor(S.grade)),seed,variant:{},secs:{},edited:{},items:{},manual:{F:'',C:'',E:''},gpv:2};
   if(opt&&opt.section)L.section=String(opt.section).slice(0,80);L.prof=profGet(lessonSection(L));
-  if(isReadyLesson(L)){['F','C','E'].forEach((lv,i)=>L.items[lv]=makeItems(comp,lv,S.nq,seed+i*101));L.items.X=isTaskComp(comp)||SK[comp.sk].practical?[]:makeItems(comp,'C',3,seed+999).slice(0,3);L.example=isTaskComp(comp)||SK[comp.sk].ordered?null:makeItems(comp,'C',1,seed+555)[0]}
+  if(isReadyLesson(L)){['F','C','E'].forEach((lv,i)=>L.items[lv]=makeItems(comp,lv,S.nq,seed+i*101));L.items.X=isTaskComp(comp)||SK[comp.sk].practical||SK[comp.sk].noExit?[]:makeItems(comp,'C',3,seed+999).slice(0,3);L.example=isTaskComp(comp)||SK[comp.sk].ordered?null:makeItems(comp,'C',1,seed+555)[0]}
   ['head','I','L','A','W'].forEach(s=>L.secs[s]=genSec(L,s));
   return L;
 }
@@ -5788,7 +5791,7 @@ function renderWS(){
 function itemRow(comp,it,i,lvl){
   const d=document.createElement('div');d.className='item';
   const draw=()=>{const r=aOf(comp,it);d.querySelector('.q').textContent=`${i+1}. ${qOf(comp,it)}`+(it.ov?'  ✏️':'');d.querySelector('.ans').textContent='Answer: '+r.a;const w=d.querySelector('.warnline');w.textContent=r.warn?'⚠ '+r.warn:'';w.classList.toggle('hidden',!r.warn)};
-  d.innerHTML=`<div class="q"></div><div class="row"></div><div class="warnline hidden"></div>`;
+  d.innerHTML=`<div class="q"></div>${it.p&&it.p.fig&&window.GPFIG?`<div class="figbox">${GPFIG.svg(it.p.fig)}</div>`:''}<div class="row"></div><div class="warnline hidden"></div>`;
   const row=d.querySelector('.row');
   itemFields(comp,it).forEach(([key,label,type])=>{
     const lab=document.createElement('label');lab.append(label+' ');let inp;
@@ -5876,7 +5879,7 @@ function planBlocks(){const L=S.lesson;const out=[{t:'title',x:'Lesson plan: '+L
   ['head','I','L','A','W'].forEach(s=>{if(s!=='head')out.push({t:'h',x:SECNAMES[s]});out.push(...blocksFromHtml(L.secs[s]))});return out}
 function wsData(l){const L=S.lesson;
   if(isReadyLesson(L)){const sk=SK[L.comp.sk];const F=famOf(L);return{title:`${shortTitle(L.title)} · ${LEVELS[l]}`,instr:instrOf(L.comp),key:F?F.key:'',pvchart:L.comp.sk==='pv'&&l==='F'?L.comp.cfg.digits:0,
-    items:L.items[l].map(it=>{const m=itemMeta(L.comp,it);return{q:qOf(L.comp,it),nl:it.ov?null:m.nl,noLine:m.noLine,work:m.work}}),passage:boxOf(L)}}
+    items:L.items[l].map(it=>{const m=itemMeta(L.comp,it);return{q:qOf(L.comp,it),nl:it.ov?null:m.nl,noLine:m.noLine,work:m.work,fig:it.p&&it.p.fig||null,alt:it.p&&it.p.alt||''}}),passage:boxOf(L)}}
   return{title:`${shortTitle(L.title)} · ${LEVELS[l]}`,instr:'Answer each item.',key:'',items:parseManual(L.manual[l]).map(x=>({q:x.q,nl:null,noLine:false,work:false}))}}
 const SUPC='⁰¹²³⁴⁵⁶⁷⁸⁹⁻ⁿ⁺ᵏᵗ',SUPP='0123456789-n+kt',SUBC='₀₁₂₃₄₅₆₇₈₉ₙ₋',SUBP='0123456789n-';
 const safeOld=t=>String(t).replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻ⁿ⁺ᵏᵗ]+/g,m=>{const v=[...m].map(c=>SUPP[SUPC.indexOf(c)]).join('');return'^'+(v.length>1?'('+v+')':v)}).replace(/[₀₁₂₃₄₅₆₇₈₉ₙ₋]/g,c=>SUBP[SUBC.indexOf(c)]).replace(/∛/g,'cbrt').replace(/∜/g,'4th root').replace(/√/g,'sqrt').replace(/π/g,'pi').replace(/≤/g,'<=').replace(/≥/g,'>=').replace(/≠/g,'not =').replace(/∞/g,'infinity').replace(/∪/g,'U').replace(/∩/g,'n').replace(/△/g,'triangle ').replace(/∠/g,'angle ').replace(/≅/g,'cong.').replace(/′/g,"'").replace(/ℓ/g,'l').replace(/∅/g,'{ }').replace(/≈/g,'~').replace(/→/g,'->').replace(/₱/g,'PHP ').replace(/−/g,'-').replace(/[–—]/g,'-').replace(/[“”]/g,'"').replace(/[‘’]/g,"'").replace(/☐/g,'[  ]').replace(/✅|📝|⚠/g,'').replace(/…/g,'...').replace(/[∑Σ]/g,'sum ').replace(/μ/g,'mu').replace(/σ/g,'sigma').replace(/α/g,'alpha').replace(/θ/g,'theta').replace(/ρ/g,'rho').replace(/λ/g,'lambda').replace(/Δ/g,'delta ').replace(/ω/g,'omega').replace(/τ/g,'tau').replace(/ ?Ω/g,' ohm').replace(/ŷ/g,'y-hat').replace(/ȳ/g,'y-bar').replace(/([A-Za-z])\u0304/g,'$1-bar').replace(/([A-Za-z])\u0302/g,'$1-hat').replace(/∧/g,'and').replace(/∨/g,'or').replace(/¬/g,'not ').replace(/[↔⇄]/g,'<->').replace(/←/g,'<-').replace(/↑/g,'^ (up)').replace(/•/g,'\u00b7').replace(/₩/g,'KRW ').replace(/❤/g,'<3').replace(/😊/g,':)').replace(/▶/g,'>').replace(/✕/g,'x').replace(/◆/g,'<>').replace(/○/g,'O').replace(/[^\x00-\xFF]/g,c=>c.normalize('NFD').replace(/[\u0300-\u036f]/g,'')).replace(/[^\x00-\xFF]/g,'');
@@ -5902,8 +5905,9 @@ function drawCopy(doc,b,x,y0,w,o){
   y+=4;
   if(b.pvchart){const labs=['HTh','TTh','Th','H','T','O'].slice(6-b.pvchart);const bw=Math.min(48,w/6);if(!o.dry){doc.setLineWidth(.6);labs.forEach((l,i)=>{doc.rect(x+i*bw,y,bw,fs*2.4);doc.setFontSize(fs-2);doc.text(l,x+i*bw+4,y+fs-1)})}y+=fs*2.4+8}
   const gap=14,colW=(w-(o.cols-1)*gap)/o.cols;
-  const hs=b.items.map((it,i)=>{const lines=split(`${i+1}. ${it.q}`,colW,fs);return{lines,h:lines.length*lh+(it.nl?fs*2.6:0)+(it.noLine?0:lh+2)+(it.work?lh*1.6:0)+8}});
+  const hs=b.items.map((it,i)=>{const lines=split(`${i+1}. ${it.q}`,colW,fs);const fz=it.fig&&window.GPFIG?GPFIG.size(it.fig):null,fh=fz?Math.min(1,(colW-24)/fz.w)*fz.h+8:0;return{lines,fh,h:lines.length*lh+fh+(it.nl?fs*2.6:0)+(it.noLine?0:lh+2)+(it.work?lh*1.6:0)+8}});
   const drawItem=(it,m,xx,yy)=>{let yy2=yy;txt(m.lines,xx,yy2+fs,fs);yy2+=m.lines.length*lh;
+    if(m.fh){if(!o.dry)GPFIG.pdf(doc,it.fig,xx+12,yy2+4,colW-24);yy2+=m.fh}
     if(it.nl&&!o.dry){const x1=xx+10,x2=xx+colW-14,ly=yy2+fs*.6;doc.setLineWidth(.8);doc.line(x1,ly,x2,ly);[[x1,it.nl.lo],[(x1+x2)/2,(it.nl.lo+it.nl.hi)/2],[x2,it.nl.hi]].forEach(([tx,v])=>{doc.line(tx,ly-4,tx,ly+4);doc.setFontSize(fs-3);const s=fmt(v);doc.text(s,tx-doc.getTextWidth(s)/2,ly+fs+1)})}
     if(it.nl)yy2+=fs*2.6;
     if(it.work)yy2+=lh*1.6;
@@ -5953,10 +5957,10 @@ function para(text,o={}){const sz=o.sz||22;return`<w:p><w:pPr>${o.ind?'<w:ind w:
 const PB='<w:p><w:r><w:br w:type="page"/></w:r></w:p>';
 async function buildDocx(){
   if(!window.JSZip){toast('Word tool did not load. Check your internet connection and reload.');return null}
-  const body=[];
+  const body=[],figs=[];
   planBlocks().forEach(b=>body.push(b.t==='title'?para(b.x,{b:1,sz:30}):b.t==='h'?para(b.x,{b:1,sz:26,before:200}):b.t==='li'?para('•  '+b.x,{ind:1}):para(b.x)));
   ['F','C','E'].filter(l=>S.include[l]).forEach(l=>{const w=wsData(l);if(!w.items.length)return;body.push(PB,para(isFil(S.lesson)?'Pangalan: ____________________   Baitang at Pangkat: __________   Petsa: ________':'Name: ____________________   Grade & Section: __________   Date: ________'),para(w.title,{b:1,sz:28,before:120}),para(w.instr,{i:1}));if(w.key)body.push(para((isFil(S.lesson)?'Susing tanong: ':'Key question: ')+w.key));if(w.passage){body.push(para(w.passage.title,{b:1,sz:24,before:160}));String(w.passage.text).split('\n').forEach(t=>body.push(para(t)))}
-    w.items.forEach((it,i)=>{String(`${i+1}. ${it.q}`).split('\n').forEach((t,j)=>body.push(para(t,{before:j?0:120})));if(it.nl)body.push(para(`     ${fmt(it.nl.lo)} ———————— ${fmt((it.nl.lo+it.nl.hi)/2)} ———————— ${fmt(it.nl.hi)}`));if(it.work)body.push(para(' '));if(!it.noLine)body.push(para('     Answer: ______________________'))})});
+    w.items.forEach((it,i)=>{String(`${i+1}. ${it.q}`).split('\n').forEach((t,j)=>body.push(para(t,{before:j?0:120})));if(it.fig&&window.GPFIG){const fg=GPFIG.docx(it.fig,figs.length+1,440);figs.push(fg);body.push(fg.xml)}if(it.nl)body.push(para(`     ${fmt(it.nl.lo)} ———————— ${fmt((it.nl.lo+it.nl.hi)/2)} ———————— ${fmt(it.nl.hi)}`));if(it.work)body.push(para(' '));if(!it.noLine)body.push(para('     Answer: ______________________'))})});
   body.push(PB);keyBlocks().forEach(b=>body.push(b.t==='title'?para(b.x,{b:1,sz:28}):b.t==='h'?para(b.x,{b:1,sz:24,before:160}):para(b.x)));
   const pg={short:[12240,15840],long:[12240,18720],a4:[11906,16838]}[S.paper];
   const doc=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><w:body>${body.join('')}<w:sectPr><w:footerReference w:type="default" r:id="rIdFt1"/><w:pgSz w:w="${pg[0]}" w:h="${pg[1]}"/><w:pgMar w:top="1080" w:right="1080" w:bottom="1080" w:left="1080" w:header="720" w:footer="720" w:gutter="0"/></w:sectPr></w:body></w:document>`;
@@ -5966,6 +5970,7 @@ async function buildDocx(){
   z.file('word/document.xml',doc);
   z.file('word/_rels/document.xml.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdFt1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer" Target="footer1.xml"/></Relationships>');
   z.file('word/footer1.xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:ftr xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial"/><w:color w:val="647C72"/><w:sz w:val="15"/></w:rPr><w:t xml:space="preserve">'+x(GP_TAG)+'</w:t></w:r></w:p></w:ftr>');
+  if(figs.length&&window.GPFIG)await GPFIG.addToZip(z,figs);
   return z.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
 }
 
@@ -5990,7 +5995,7 @@ async function onDownload(kind){window.gpTrack&&gpTrack('download',{detail:kind}
   if(kind==='docx'){const b=await buildDocx();if(b)await saveFile(fname('all','docx'),b)}
 }
 function allText(){const out=[];planBlocks().forEach(b=>out.push(b.t==='li'?'• '+b.x:b.t==='h'?'\n'+b.x.toUpperCase():b.x));
-  ['F','C','E'].forEach(l=>{const w=wsData(l);if(!w.items.length)return;out.push('\n'+w.title.toUpperCase(),w.instr);if(w.passage)out.push(w.passage.title,w.passage.text);w.items.forEach((it,i)=>out.push(`${i+1}. ${it.q}`))});
+  ['F','C','E'].forEach(l=>{const w=wsData(l);if(!w.items.length)return;out.push('\n'+w.title.toUpperCase(),w.instr);if(w.passage)out.push(w.passage.title,w.passage.text);w.items.forEach((it,i)=>out.push(`${i+1}. ${it.q}`+(it.fig&&it.alt?`\n   (Figure: ${it.alt})`:'')))});
   out.push('\nANSWER KEY');keyData().forEach(k=>{out.push(LEVELS[k.lvl]);k.rows.forEach(r=>out.push(`${r.n}. ${r.a}`))});out.push('\n'+GP_TAG);return out.join('\n')}
 async function copy(t,ok){try{await navigator.clipboard.writeText(t);toast(ok)}catch(e){toast('Copy was blocked by this view')}}
 
@@ -6057,6 +6062,7 @@ document.addEventListener('DOMContentLoaded',()=>{
 <script src="./class-progress.js"></script>
 <script src="./weekly-output.js"></script>
 <script src="./weekly-prep.js"></script>
+<script src="./science-extra.js"></script>
 <script src="./test-builder.js"></script>
 </body>
 </html>
