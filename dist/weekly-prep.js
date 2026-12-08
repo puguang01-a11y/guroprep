@@ -215,7 +215,7 @@
         if (existing && JSON.stringify(prior.days[i])===JSON.stringify(row) &&
             JSON.stringify(settings)===JSON.stringify(prior.settings)) return [existing];
         Object.assign(S, {compId:row.id,customComp:row.custom,duration:row.minutes});
-        const lesson = newLesson();
+        const lesson = newLesson({section});
         lesson.place = S.place;
         const focus = row.focus || shortTitle(lesson.title);
         lesson.secs.I += '<p><b>Daily focus:</b> '+esc(focus)+'</p>';
@@ -338,7 +338,8 @@
     const actions = node('div');
     actions.className = 'weekly-actions';
     const entry = entries[active];
-    const options = entry.output || {school:'',teacher:'',paper:weeklyPaper[entry.settings.paper]?entry.settings.paper:'short'};
+    const mine = typeof schoolGet === 'function' ? schoolGet() : {}; /* My school details (this device only) */
+    const options = entry.output || {school:mine.school||'',teacher:mine.teacher||'',paper:weeklyPaper[entry.settings.paper]?entry.settings.paper:'short'};
     const settings = node('details');
     settings.append(node('summary','School and export settings'));
     for (const [id,label] of [['school','School name'],['teacher','Teacher name']]) {

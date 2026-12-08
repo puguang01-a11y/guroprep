@@ -1,5 +1,9 @@
-/* GuroPrep usage statistics: no cookies, nothing stored in the browser, no personal data.
-   Sends only the page name and simple events (e.g. "lesson prepared, Grade 5 · Mathematics"). */
+/* GuroPrep usage statistics: no cookies, no ID, no personal data.
+   Sends only the page name and simple events (e.g. "lesson prepared, Grade 5 · Mathematics").
+   To count how many devices try GuroPrep and keep using it, this browser keeps a small usage counter
+   on the teacher's own device (this month, the weeks with use, how many lessons this month). The counter
+   itself is never sent: only the signals "first use", "first use this month" and "steady use this month",
+   each at most once, with no ID, name or IP address stored. */
 (function () {
   function send(data) {
     try {
@@ -9,10 +13,60 @@
       else fetch('/api/stats/event', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: body, keepalive: true});
     } catch (e) {}
   }
+
+  /* ---- Usage counter on this device (localStorage 'gpUsage'). If storage is not available, nothing extra is sent. ---- */
+  var ACTIVE = {lesson_prepared: 1, workspace_prepare: 1, weekly_pack: 1, ai_draft: 1, download: 1};
+  var LESSON = {lesson_prepared: 1, workspace_prepare: 1, weekly_pack: 1};
+  var UKEY = 'gpUsage', st = null, usage = null, lessonThisVisit = false;
+  function phNow() { return new Date(Date.now() + 8 * 3600000); } /* Philippine time (UTC+8), same as the server */
+  function isoWeek(d) {
+    var t = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate())), day = (t.getUTCDay() + 6) % 7;
+    t.setUTCDate(t.getUTCDate() - day + 3);
+    var y = t.getUTCFullYear(), w1 = new Date(Date.UTC(y, 0, 4));
+    return y + '-W' + ('0' + (1 + Math.round(((t - w1) / 864e5 - 3 + ((w1.getUTCDay() + 6) % 7)) / 7))).slice(-2);
+  }
+  /* A browser that already has saved GuroPrep work was used before the counter existed: not a new device. */
+  function usedBefore() {
+    try {
+      var a = JSON.parse(st.getItem('guroprep.v3') || 'null'); if (a && a.S && a.S.lesson) return true;
+      var b = JSON.parse(st.getItem('guroprep-lessons') || 'null'); if (b && b.length) return true;
+      var c = JSON.parse(st.getItem('guroprep-v1') || 'null'); if (c && c.draft && c.draft.plan) return true;
+      var w = JSON.parse(st.getItem('guroprep.weekly.v1') || 'null'); if (w && Object.keys(w).length) return true;
+      return !!st.getItem('gpAiClient');
+    } catch (e) { return false; }
+  }
+  try {
+    st = window.localStorage;
+    var raw = st.getItem(UKEY), u = raw ? JSON.parse(raw) : null;
+    if (!u || typeof u !== 'object') { u = {v: 1, prior: usedBefore() ? 1 : 0}; }
+    if (typeof u.m !== 'string') u.m = '';
+    if (!Array.isArray(u.w)) u.w = [];
+    if (typeof u.n !== 'number') u.n = 0;
+    if (!u.sent || typeof u.sent !== 'object') u.sent = {};
+    st.setItem(UKEY, JSON.stringify(u));
+    usage = u;
+  } catch (e) { usage = null; }
+  function countUse(type) {
+    if (!usage || !ACTIVE[type]) return;
+    try {
+      var now = phNow(), m = now.toISOString().slice(0, 7), wk = isoWeek(now), out = [];
+      if (usage.m !== m) { usage.m = m; usage.w = []; usage.n = 0; }
+      if (usage.w.indexOf(wk) < 0) usage.w.push(wk);
+      /* Lessons this month: each prepared lesson or weekly pack; a download or AI draft counts only if nothing was prepared on this visit (e.g. a saved lesson reopened). */
+      if (LESSON[type] || !lessonThisVisit) { usage.n++; lessonThisVisit = true; }
+      if (!usage.sent.first) { usage.sent.first = 1; if (!usage.prior) out.push('dev_new'); }
+      if (usage.sent.month !== m) { usage.sent.month = m; out.push('dev_month'); }
+      if (usage.sent.steady !== m && usage.w.length >= 2 && usage.n >= 3) { usage.sent.steady = m; out.push('dev_steady'); }
+      st.setItem(UKEY, JSON.stringify(usage)); /* saved first: if the device cannot save, nothing is sent */
+      for (var i = 0; i < out.length; i++) send({type: out[i]});
+    } catch (e) {}
+  }
+
   window.gpTrack = function (type, extra) {
     var d = {type: type};
     if (extra) for (var k in extra) d[k] = extra[k];
     send(d);
+    countUse(type);
   };
   var page = document.documentElement.getAttribute('data-page') ||
     (location.pathname.replace(/^.*\//, '').replace(/\.html$/, '') || 'home');

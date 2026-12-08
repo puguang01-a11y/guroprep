@@ -49,6 +49,12 @@ button.small{padding:5px 10px;font-size:.85rem;border-radius:8px}
 <div id="app">
   <div class="kpis" id="kpis"></div>
 
+  <section class="card" id="devices"><h2>🎯 Teachers' devices this month (December goal)</h2>
+    <div class="kpis" id="devKpis"></div>
+    <div class="wrap"><table id="devMonths"></table></div>
+    <p class="muted"><b>Tried</b> = devices that prepared a lesson, used AI or downloaded something at least once this month. <b>New</b> = devices using GuroPrep for the first time (a browser that already had saved GuroPrep lessons counts as returning, not new). <b>Steady</b> = devices used in at least 2 different weeks of the month and for at least 3 lessons. Months follow Philippine time.</p>
+    <p class="muted">Counted per device/browser, with no registration and no personal information: a teacher using a phone and a laptop counts twice, and a teacher who clears the browser counts again. <span id="devSince"></span></p></section>
+
   <section class="card" id="fb"><h2>💬 Teacher feedback <span class="muted" id="fbCount" style="font-weight:400;font-size:.9rem"></span></h2>
     <p class="muted">Anonymous messages from the Feedback button on every page. Mark each one <b>Planned</b> or <b>Done</b> so you can see what is still open. A contact appears only if the teacher chose to give one.</p>
     <p><label><input type="checkbox" id="fbOpenOnly" checked style="min-width:0"> Show only open (not done)</label> &nbsp; <button class="ghost" id="fbCsv">Download all as Excel (CSV)</button></p>
@@ -101,6 +107,18 @@ button.small{padding:5px 10px;font-size:.85rem;border-radius:8px}
       (rows.length ? rows.map(function(r){ return '<tr>' + cols.map(function(c){ return '<td class="' + (c[2] ? 'n' : '') + '">' + (c[3] ? c[3](r) : esc(r[c[0]])) + '</td>'; }).join('') + '</tr>'; }).join('') : '<tr><td colspan="' + cols.length + '" class="muted">No data yet.</td></tr>') + '</tbody>';
   }
   function kpi(label, value, goal){ return '<div class="kpi"><b>' + esc(value) + '</b><span>' + esc(label) + '</span>' + (goal ? '<div class="goal">' + esc(goal) + '</div>' : '') + '</div>'; }
+  function drawDevices(dv){
+    dv = dv || {months: []};
+    var g = dv.goal || {month: '2026-12', tried: 300, steady: 60};
+    var m = dv.months.filter(function(x){ return x.month === g.month; })[0] || {tried: 0, newDevices: 0, steady: 0};
+    var pct = function(v, t){ return Math.min(100, Math.round(100 * v / t)) + '% of ' + t; };
+    $('devKpis').innerHTML =
+      kpi('Devices that tried GuroPrep (' + g.month + ')', m.tried, 'Goal ' + g.tried + ' · ' + pct(m.tried, g.tried)) +
+      kpi('New devices (' + g.month + ')', m.newDevices) +
+      kpi('Steady devices (' + g.month + ')', m.steady, 'Goal ' + g.steady + ' · ' + pct(m.steady, g.steady));
+    table('devMonths', [['month','Month'],['tried','Tried',1],['newDevices','New',1],['steady','Steady',1]], dv.months);
+    $('devSince').textContent = dv.since ? 'Counting started on ' + dv.since + ' (the day this was installed), so use before that day is not included.' : 'Counting starts when the server is updated.';
+  }
   async function load(){
     var s = await (await api('summary')).json();
     var a = await (await api('applications')).json();
@@ -113,6 +131,7 @@ button.small{padding:5px 10px;font-size:.85rem;border-radius:8px}
       kpi('AI drafts (30 days)', month.ai) +
       kpi('Applications (30 days)', month.ap, 'Goal: 20+ per month') +
       kpi('Applications (all time)', s.applicationsTotal);
+    drawDevices(s.devices);
     table('weekly', [['week','Week'],['activeTeachers','Active teachers',1],['visitors','Visitors',1],['lessons','Lessons prepared',1],['applications','Applications',1]], s.weekly);
     table('daily', [['day','Day'],['visitors','Visitors',1],['views','Page views',1],['quickStarts','Quick starts',1],['shares','Shares',1],['activeTeachers','Active teachers',1],['lessons','Lessons',1],['aiDrafts','AI drafts',1],['downloads','Downloads',1],['weeklyPacks','Weekly packs',1],['applyClicks','"Teach online" clicks',1],['applications','Applications',1]], s.days);
     var max = Math.max.apply(null, s.topSubjects.map(function(x){ return x.lessons; }).concat([1]));

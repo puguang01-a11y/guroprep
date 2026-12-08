@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /* GuroPrep server helper:
    1) AI drafts of the "L — Learning experience" steps of a lesson plan (/api/ai/...)
-   2) Privacy-friendly usage statistics (/api/stats/event) — no cookies, no raw IPs stored
+   2) Privacy-friendly usage statistics (/api/stats/event) — no cookies, no raw IPs stored, no device IDs
+      (the browser keeps its own small usage counter and sends only "first use / steady use" signals)
    3) Move Up Academy teacher applications (/api/apply)
    4) Admin summary and CSV export, protected by ADMIN_KEY (/api/admin/...)
    5) Anonymous teacher feedback (/api/feedback) — problems, suggestions and feature requests; no names or IPs stored
@@ -46,6 +47,16 @@ function send(res, code, obj) {
 const str = (v, max) => String(v == null ? '' : v).replace(/[\u0000-\u001f]+/g, ' ').trim().slice(0, max);
 const lines = (v, max) => String(v == null ? '' : v).replace(/\r/g, '').replace(/[\u0000-\u0009\u000b-\u001f]+/g, ' ').replace(/\n{2,}/g, '\n').trim().slice(0, max);
 
+// "My class" choices a teacher can tap in Classroom tools. Only these fixed keys are accepted; the text is ours, never the teacher's.
+const CLASS_PROFILE = {
+  mixed: 'Mixed ability levels: give support for learners who need help and a challenge for faster learners.',
+  readers: 'Many struggling readers: read instructions and texts aloud, use short sentences and pictures or a word bank, accept oral answers.',
+  large: 'Large class (45 or more learners): use groups with leaders, quick whole-class checks (slates, fingers) and little paper.',
+  multigrade: 'Multigrade class: plan independent work for one group while the teacher works with another.',
+  fewmat: 'Few materials and no projector: use only the chalkboard, manila paper, notebooks and slates.',
+  sped: 'Some learners with special needs: one step at a time, fewer items, extra time, and oral or drawn answers allowed.'
+};
+const cleanProfile = v => (Array.isArray(v) ? v.slice(0, 10) : []).map(x => String(x)).filter((x, i, a) => Object.prototype.hasOwnProperty.call(CLASS_PROFILE, x) && a.indexOf(x) === i).slice(0, 6);
 function buildPrompt(b, examples, extraRules) {
   examples = examples || []; extraRules = extraRules || [];
   const phases = b.phases.map((p, i) => `${i + 1}. ${p.name} (${p.min} min)`).join('\n');
@@ -74,6 +85,7 @@ function buildPrompt(b, examples, extraRules) {
     b.objectives ? `Objectives:\n${b.objectives}` : '',
     `Lesson approach: ${b.approach}`, `Phases:\n${phases}`,
     b.local ? `Local context: ${b.local}` : '',
+    cleanProfile(b.profile).length ? `About this class (chosen by the teacher from a fixed list; make the steps fit it):\n${cleanProfile(b.profile).map(k => '- ' + CLASS_PROFILE[k]).join('\n')}` : '',
     b.text ? `Reading text on the worksheet: ${b.text}` : '',
     b.sample ? `Sample worksheet item: ${b.sample}` : '',
     b.hint ? `GuroPrep's suggestions for this competency (use or adapt them where they fit the phases):\n${b.hint}` : '',
@@ -113,6 +125,8 @@ let stats = {secret: '', days: {}};
 try { stats = JSON.parse(fs.readFileSync(STATS_FILE, 'utf8')); } catch (e) {}
 if (!stats.secret) stats.secret = crypto.randomBytes(24).toString('hex');
 if (!stats.days) stats.days = {};
+// Device counts ("tried" / "new" / "steady" per month) started on the first day this code ran; earlier days have none.
+if (!stats.deviceSince) stats.deviceSince = today();
 let dirty = true;
 function saveStats() {
   if (!dirty) return;
@@ -142,13 +156,21 @@ function dayRec(d) {
 }
 const evByIp = new Map(); let evDay = '';
 const PAGES = new Set(['home', 'lesson', 'classroom-tools', 'about', 'careers', 'teacher-originals', 'admin']);
-const EVENTS = new Set(['quick_start', 'share', 'lesson_prepared', 'download', 'ai_draft', 'weekly_pack', 'workspace_prepare', 'apply_click', 'apply_submit']);
+// Device milestones, sent at most once by each browser (track.js keeps a small counter on the teacher's device, no ID):
+// dev_new = first-ever active use on this device, dev_month = first active use this month, dev_steady = steady use reached this month.
+const DEV_EVENTS = ['dev_new', 'dev_month', 'dev_steady'];
+const EVENTS = new Set(['quick_start', 'share', 'lesson_prepared', 'download', 'ai_draft', 'weekly_pack', 'workspace_prepare', 'apply_click', 'apply_submit', ...DEV_EVENTS]);
 function recordEvent(ip, ua, b) {
   const d = today(); if (d !== evDay) { evDay = d; evByIp.clear(); }
   const n = (evByIp.get(ip) || 0) + 1; evByIp.set(ip, n); if (n > 400) return;
   const rec = dayRec(d); const h = visitorHash(ip, ua, d);
   const type = str(b.type, 30);
-  if (type === 'view') {
+  if (DEV_EVENTS.includes(type)) {
+    // To limit inflation, a milestone counts at most once per (weekly) visitor hash per day.
+    rec.dev = rec.dev || {}; rec.devSeen = rec.devSeen || [];
+    const k = type + ':' + h; if (rec.devSeen.includes(k)) return;
+    rec.devSeen.push(k); rec.dev[type] = (rec.dev[type] || 0) + 1;
+  } else if (type === 'view') {
     const page = str(b.page, 30); if (!PAGES.has(page)) return;
     rec.views[page] = (rec.views[page] || 0) + 1;
     if (!rec.visitors.includes(h)) rec.visitors.push(h);
@@ -188,7 +210,16 @@ function summary() {
   const topSubjects = Object.entries(subj).sort((a, b) => b[1] - a[1]).slice(0, 15).map(([name, lessons]) => ({name, lessons}));
   const pages = {};
   for (const d of days.slice(-30)) for (const [k, v] of Object.entries(stats.days[d].views)) pages[k] = (pages[k] || 0) + v;
-  return {generated: new Date().toISOString(), days: last, weekly, topSubjects, pages30: pages, applicationsTotal: readApps().length};
+  // Devices per calendar month (Philippine time): tried = first active use this month, new = first-ever active use, steady = active in 2+ weeks and 3+ lessons.
+  const devMonths = {};
+  for (const d of days) {
+    const r = stats.days[d]; if (!r.dev) continue;
+    const m = d.slice(0, 7); const o = devMonths[m] || (devMonths[m] = {month: m, tried: 0, newDevices: 0, steady: 0});
+    o.tried += r.dev.dev_month || 0; o.newDevices += r.dev.dev_new || 0; o.steady += r.dev.dev_steady || 0;
+  }
+  const devices = {since: stats.deviceSince, goal: {month: '2026-12', tried: 300, steady: 60},
+    months: Object.values(devMonths).sort((a, b) => (a.month < b.month ? 1 : -1)).slice(0, 4)};
+  return {generated: new Date().toISOString(), days: last, weekly, topSubjects, pages30: pages, applicationsTotal: readApps().length, devices};
 }
 
 /* ---------------- AI learning loop ---------------- */
@@ -508,7 +539,7 @@ const server = http.createServer(async (req, res) => {
       grade: str(b.grade, 20), subject: str(b.subject, 60), term: str(b.term, 20), competency: str(b.competency, 600),
       objectives: lines(b.objectives, 600), approach: str(b.approach, 40) || 'explicit', phases, local: str(b.local, 80),
       text: str(b.text, 120), sample: str(b.sample, 400), hint: lines(b.hint, 700), idea: str(b.idea, 500),
-      lang: b.lang === 'fil' ? 'fil' : 'en'
+      lang: b.lang === 'fil' ? 'fil' : 'en', profile: cleanProfile(b.profile)
     };
     if (!clean.grade || !clean.subject || !clean.competency || !phases.length) return send(res, 400, {error: 'Choose a competency first.'});
     roll(); used++; count(ip, tkey, 1); counted = true;
