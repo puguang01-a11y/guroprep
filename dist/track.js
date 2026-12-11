@@ -5,9 +5,12 @@
    itself is never sent: only the signals "first use", "first use this month" and "steady use this month",
    each at most once, with no ID, name or IP address stored. */
 (function () {
+  /* The site owner's own browsers are not counted: admin.html sets 'gpNoTrack' after login (it can be switched off there). */
+  var OFF = false;
+  try { OFF = window.localStorage.getItem('gpNoTrack') === '1'; } catch (e) {}
   function send(data) {
     try {
-      if (location.protocol === 'file:') return;
+      if (OFF || location.protocol === 'file:') return;
       var body = JSON.stringify(data);
       if (navigator.sendBeacon) navigator.sendBeacon('/api/stats/event', new Blob([body], {type: 'application/json'}));
       else fetch('/api/stats/event', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: body, keepalive: true});
@@ -54,6 +57,9 @@
       if (usage.w.indexOf(wk) < 0) usage.w.push(wk);
       /* Lessons this month: each prepared lesson or weekly pack; a download or AI draft counts only if nothing was prepared on this visit (e.g. a saved lesson reopened). */
       if (LESSON[type] || !lessonThisVisit) { usage.n++; lessonThisVisit = true; }
+      /* Came back: this device was used on an earlier day (or has older saved GuroPrep work) and is used again today. */
+      var day = now.toISOString().slice(0, 10);
+      if (usage.d !== day) { if (usage.d || usage.sent.first || usage.prior) out.push('dev_back'); usage.d = day; }
       if (!usage.sent.first) { usage.sent.first = 1; if (!usage.prior) out.push('dev_new'); }
       if (usage.sent.month !== m) { usage.sent.month = m; out.push('dev_month'); }
       if (usage.sent.steady !== m && usage.w.length >= 2 && usage.n >= 3) { usage.sent.steady = m; out.push('dev_steady'); }
@@ -71,7 +77,22 @@
   var page = document.documentElement.getAttribute('data-page') ||
     (location.pathname.replace(/^.*\//, '').replace(/\.html$/, '') || 'home');
   if (page === 'index') page = 'home';
-  send({type: 'view', page: page});
+  /* Where the visitor came from: only one word is sent (facebook, google, direct...), never the address itself. */
+  function source() {
+    var q = location.search, r = '';
+    if (/[?&]fbclid=/.test(q)) return 'facebook';
+    var u = /[?&]utm_source=([^&#]+)/.exec(q);
+    try { r = u ? decodeURIComponent(u[1]).toLowerCase() : (document.referrer ? new URL(document.referrer).hostname.toLowerCase() : ''); } catch (e) { r = ''; }
+    if (!r) return 'direct';
+    if (!u && r === location.hostname) return 'direct';
+    if (/messenger/.test(r)) return 'messenger';
+    if (/facebook|^fb$|(^|\.)fb\./.test(r)) return 'facebook';
+    if (/google/.test(r)) return 'google';
+    if (/bing|yahoo|duckduckgo|ecosia|yandex|baidu/.test(r)) return 'search';
+    if (/viber/.test(r)) return 'viber';
+    return 'other';
+  }
+  send({type: 'view', page: page, src: source()});
   /* Anonymous feedback button on every page (see feedback.js). */
   if (location.protocol !== 'file:' && !window.gpFeedbackLoaded) { var fb = document.createElement('script'); fb.src = '/feedback.js'; fb.defer = true; document.head.appendChild(fb); }
   document.addEventListener('click', function (e) {

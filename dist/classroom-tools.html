@@ -5736,8 +5736,9 @@ function wireAI(d,L){
   idea.oninput=()=>{L.aiIdea=idea.value;save()};
   pan.querySelectorAll('[data-idea]').forEach(b=>b.onclick=()=>{const t=b.dataset.idea;if(!idea.value.includes(t))idea.value=(idea.value.trim()?idea.value.trim().replace(/[.;,]?$/,'. '):'')+t+'.';idea.value=idea.value.slice(0,500);L.aiIdea=idea.value;save();idea.focus()});
   btn.onclick=async()=>{pan.classList.toggle('show');if(!pan.classList.contains('show'))return;
+    window.gpTrack&&gpTrack('ai_open');
     st.textContent='Checking…';go.disabled=true;const a=await aiStatus();
-    if(!a.enabled){st.textContent='AI drafting is not available right now.';return}
+    if(!a.enabled){st.textContent='AI drafting is not available right now.';window.gpTrack&&gpTrack('ai_fail',{detail:'off'});return}
     st.textContent=a.remaining>0?`AI drafts left today: ${a.remaining}`:'You have used all AI drafts for today. Try again tomorrow.';go.disabled=a.remaining<=0;idea.focus()};
   go.onclick=async()=>{
     if(!L.comp){toast('Choose a competency first');return}
@@ -5756,7 +5757,7 @@ function wireAI(d,L){
       if(j.id)L.ai={id:j.id,tok:j.tok,orig:htmlText(L.secs.L).slice(0,4000),rate:null};else delete L.ai;
       planSync(L,['decl']);save();renderPlan();toast(j.learned?'AI draft ready, written with ideas from lessons other teachers liked. Please check it.':'AI draft ready. Please check it.');window.gpTrack&&gpTrack('ai_draft');
       const sec=$('#planSecs').children[2];if(sec)sec.scrollIntoView({behavior:'smooth',block:'start'});
-    }catch(e){st.textContent=e.message||'The AI draft could not be made right now.';go.disabled=false}
+    }catch(e){st.textContent=e.message||'The AI draft could not be made right now.';go.disabled=false;window.gpTrack&&gpTrack('ai_fail',{detail:'error'})}
   };
 }
 function stripLive(h){return h.replace(/(<div class="live"[^>]*>)[\s\S]*?(<\/div>)/,'$1$2')}
@@ -6021,7 +6022,7 @@ function schoolHome(){const det=$('#mySchool'),home=$('#myClass'),hold=$('#schoo
 function showLesson(){schoolHome();['#step2','#step3','#pilot'].forEach(s=>$(s).classList.remove('hidden'));CTX.place=S.lesson.place??S.place;planUpgrade(S.lesson);renderPlan();renderWS();renderKey();renderStep3();pilotUI()}
 function refreshAll(){if(!S.lesson)return;S.lesson.place=S.place;CTX.place=S.place;
   ['head','I','L','A','W'].forEach(s=>{if(!S.lesson.edited[s])S.lesson.secs[s]=genSec(S.lesson,s)});renderPlan();renderWS();renderKey()}
-function prepare(){S.lesson=newLesson();S.lesson.place=S.place;P={activeMs:P.started?P.activeMs:0,frozen:false,edits:{},items:0,redos:0,downloads:0,started:Date.now()};lastTick=Date.now();curLvl='C';showLesson();save();window.gpTrack&&gpTrack('lesson_prepared',{grade:S.lesson.grade,subject:S.lesson.subject});$('#step2').scrollIntoView({behavior:'smooth'});toast('Lesson ready. Review and edit, then download.')}
+function prepare(){S.lesson=newLesson();S.lesson.place=S.place;P={activeMs:P.started?P.activeMs:0,frozen:false,edits:{},items:0,redos:0,downloads:0,started:Date.now()};lastTick=Date.now();curLvl='C';showLesson();save();window.gpTrack&&gpTrack('lesson_prepared',{grade:S.lesson.grade,subject:S.lesson.subject});$('#step2').scrollIntoView({behavior:'smooth'});toast('Lesson ready. Tip: tap ✨ Write with AI to draft the lesson steps.')}
 function anyEdits(){const L=S.lesson;return L&&(Object.values(L.edited).some(Boolean)||P.items>0)}
 
 /* Quick start from the home page: classroom-tools.html?grade=5&subject=Mathematics opens that grade and subject in the current term. */

@@ -34,10 +34,11 @@ details summary{cursor:pointer;color:#1d745c;font-weight:600}
 button.small{padding:5px 10px;font-size:.85rem;border-radius:8px}
 #rules textarea{width:100%;min-height:150px;font:inherit;padding:10px;border:1px solid #c5d1c8;border-radius:10px}
 #suggest label{display:block;margin:6px 0}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
 </style>
 </head>
 <body>
-<header><strong>GuroPrep admin</strong><span><button class="ghost" id="refresh" style="display:none">Refresh</button> <button class="ghost" id="logout" style="display:none">Sign out</button></span></header>
+<header><strong>GuroPrep admin</strong><span><label class="muted" id="selfWrap" style="display:none;font-size:.85rem;margin-right:10px"><input type="checkbox" id="selfOff" style="min-width:0"> Don't count this browser</label><button class="ghost" id="refresh" style="display:none">Refresh</button> <button class="ghost" id="logout" style="display:none">Sign out</button></span></header>
 <main>
 <section class="card" id="login">
   <h2>Sign in</h2>
@@ -63,7 +64,17 @@ button.small{padding:5px 10px;font-size:.85rem;border-radius:8px}
   <section class="card"><h2>Weekly (Monday–Sunday)</h2><div class="wrap"><table id="weekly"></table></div>
     <p class="muted">Active teachers = different visitors who prepared a lesson, used AI or downloaded something that week. Counted without cookies; one teacher on two devices counts twice.</p></section>
 
-  <section class="card"><h2>Daily (last 30 days)</h2><div class="wrap"><table id="daily"></table></div></section>
+  <section class="card" id="funnelCard"><h2>📉 Last 7 days: where teachers drop off</h2>
+    <div id="funnel"></div>
+    <p class="muted"><b>Opened Classroom tools</b> = visitors who reached the lesson maker. <b>Active</b> = prepared a lesson, downloaded or used AI. <b>Came back</b> = a device that was used on an earlier day and was used again (counted once a day). Counting of "Opened Classroom tools", "Came back", sources and AI checks started with this version.</p>
+    <div id="aiCheck"></div></section>
+
+  <section class="card"><h2>Where visitors come from (last 30 days)</h2>
+    <div class="two"><div class="wrap"><table id="sources"></table></div><div class="wrap"><table id="landing"></table></div></div>
+    <p class="muted">Counted once per visitor per day, from the first page they opened. Only a word is kept (Facebook, Google…), never the address. Facebook's app often hides where a visit came from, so some Facebook visits appear as "Direct".</p></section>
+
+  <section class="card"><h2>Daily (last 30 days)</h2><div class="wrap"><table id="daily"></table></div>
+    <p class="muted">Shares: one visitor counts at most 3 a day (tapping Share many times no longer inflates it). <b>AI made</b> and <b>AI errors</b> are counted by the server itself; <b>AI box opened</b> and <b>AI failed on page</b> come from the teacher's page.</p></section>
 
   <section class="card"><h2>Most-prepared grades and subjects (last 30 days)</h2><div class="wrap"><table id="subjects"></table></div></section>
 
@@ -133,7 +144,13 @@ button.small{padding:5px 10px;font-size:.85rem;border-radius:8px}
       kpi('Applications (all time)', s.applicationsTotal);
     drawDevices(s.devices);
     table('weekly', [['week','Week'],['activeTeachers','Active teachers',1],['visitors','Visitors',1],['lessons','Lessons prepared',1],['applications','Applications',1]], s.weekly);
-    table('daily', [['day','Day'],['visitors','Visitors',1],['views','Page views',1],['quickStarts','Quick starts',1],['shares','Shares',1],['activeTeachers','Active teachers',1],['lessons','Lessons',1],['aiDrafts','AI drafts',1],['downloads','Downloads',1],['weeklyPacks','Weekly packs',1],['tests','Tests made',1],['applyClicks','"Teach online" clicks',1],['applications','Applications',1]], s.days);
+    drawFunnel(s);
+    var NAMES = {facebook: 'Facebook', messenger: 'Messenger', google: 'Google', search: 'Other search engines', viber: 'Viber', direct: 'Direct / unknown', other: 'Other websites'};
+    var PAGEN = {home: 'Home page', lesson: 'Google lesson pages', 'classroom-tools': 'Classroom tools', about: 'About', careers: 'Careers', 'teacher-originals': 'Teacher originals'};
+    var rows = function(o, names){ var t = 0, k; for (k in o) t += o[k]; return Object.keys(o).sort(function(a, b){ return o[b] - o[a]; }).map(function(k){ return {name: names[k] || k, n: o[k], pct: t ? Math.round(100 * o[k] / t) + '%' : ''}; }); };
+    table('sources', [['name','Came from'],['n','Visitors',1],['pct','Share',1]], rows(s.sources30 || {}, NAMES));
+    table('landing', [['name','First page'],['n','Visitors',1],['pct','Share',1]], rows(s.landing30 || {}, PAGEN));
+    table('daily', [['day','Day'],['visitors','Visitors',1],['openedTools','Opened tools',1],['activeTeachers','Active teachers',1],['newDevices','New devices',1],['returning','Came back',1],['lessons','Lessons',1],['downloads','Downloads',1],['aiOpens','AI box opened',1],['aiMade','AI made',1],['aiErrors','AI errors',1],['aiPageFails','AI failed on page',1],['quickStarts','Quick starts',1],['sharers','Sharers',1],['shares','Shares',1],['views','Page views',1],['weeklyPacks','Weekly packs',1],['tests','Tests made',1],['applyClicks','"Teach online" clicks',1],['applications','Applications',1]], s.days);
     var max = Math.max.apply(null, s.topSubjects.map(function(x){ return x.lessons; }).concat([1]));
     table('subjects', [['name','Grade · subject'],['lessons','Lessons',1],['bar','',0,function(r){ return '<div class="bar" style="width:' + Math.round(240 * r.lessons / max) + 'px"></div>'; }]], s.topSubjects);
     $('appCount').textContent = a.applications.length + ' application(s)';
@@ -226,9 +243,31 @@ button.small{padding:5px 10px;font-size:.85rem;border-radius:8px}
       };
     } catch (e) { $('rulesMsg').textContent = e.message; }
   };
+  function drawFunnel(s){
+    var f = s.funnel7 || {}, v = f.visitors || 0;
+    var step = function(label, n, note){ var w = v ? Math.max(2, Math.round(100 * n / v)) : 0;
+      return '<div style="display:flex;align-items:center;gap:10px;margin:6px 0"><span style="width:190px">' + esc(label) + '</span><div class="bar" style="width:' + (w * 3) + 'px"></div><b>' + esc(n) + '</b><span class="muted">' + (v ? Math.round(100 * n / v) + '% of visitors' : '') + (note ? ' · ' + esc(note) : '') + '</span></div>'; };
+    $('funnel').innerHTML = step('Visitors', v) + step('Opened Classroom tools', f.openedTools || 0) + step('Active (prepared / downloaded)', f.active || 0) + step('Came back on another day', f.returning || 0) +
+      '<p class="muted">Lessons prepared: ' + esc(f.lessons || 0) + ' · Downloads: ' + esc(f.downloads || 0) + ' (visitor numbers are added day by day, so one teacher on 3 days counts 3 times)</p>';
+    var d7 = s.days.slice(0, 7), sum = function(k){ return d7.reduce(function(t, d){ return t + (d[k] || 0); }, 0); };
+    var opens = sum('aiOpens'), made = sum('aiMade'), errs = sum('aiErrors'), off = sum('aiOff');
+    var msg;
+    if (errs > 0 && made === 0) msg = '🔴 The server tried to write AI drafts but every attempt failed (' + errs + ' errors). Check the OpenAI key and credit, then run: sudo journalctl -u guroprep-ai -n 50';
+    else if (off > 0) msg = '🔴 Teachers saw "AI drafting is not available" ' + off + ' times. The OpenAI key is missing on the server or the AI service is not running.';
+    else if (errs > 0) msg = '🟠 AI works, but ' + errs + ' of ' + (made + errs) + ' attempts failed this week. Check the logs if this keeps happening.';
+    else if (made > 0) msg = '🟢 AI works: ' + made + ' drafts made this week (AI box opened ' + opens + ' times).';
+    else if (opens > 0) msg = '🟡 Teachers opened the AI box ' + opens + ' times but did not press "Write the steps". The AI works only if they press it.';
+    else msg = '⚪ No teacher has opened ✨ Write with AI this week. The AI may be fine; teachers are just not finding the button.';
+    $('aiCheck').innerHTML = '<p style="margin-top:12px"><b>AI check (7 days):</b> ' + esc(msg) + '</p>';
+  }
+  function selfInit(){
+    var on = false; try { on = localStorage.getItem('gpNoTrack') === '1'; if (localStorage.getItem('gpNoTrackSet') !== '1') { localStorage.setItem('gpNoTrack', '1'); localStorage.setItem('gpNoTrackSet', '1'); on = true; } } catch (e) {}
+    $('selfOff').checked = on; $('selfWrap').style.display = 'inline';
+    $('selfOff').onchange = function(){ try { localStorage.setItem('gpNoTrack', this.checked ? '1' : '0'); } catch (e) {} };
+  }
   async function open(){
     $('loginErr').textContent = '';
-    try { await load(); $('login').style.display = 'none'; $('app').style.display = 'block'; $('refresh').style.display = $('logout').style.display = 'inline-block'; }
+    try { await load(); selfInit(); $('login').style.display = 'none'; $('app').style.display = 'block'; $('refresh').style.display = $('logout').style.display = 'inline-block'; }
     catch (e) { $('loginErr').textContent = e.message; $('login').style.display = 'block'; $('app').style.display = 'none'; }
   }
   $('loginForm').onsubmit = function(e){ e.preventDefault(); KEY = $('key').value.trim(); sessionStorage.setItem('gpAdmin', KEY); open(); };

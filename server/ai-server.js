@@ -158,8 +158,12 @@ const evByIp = new Map(); let evDay = '';
 const PAGES = new Set(['home', 'lesson', 'classroom-tools', 'about', 'careers', 'teacher-originals', 'admin']);
 // Device milestones, sent at most once by each browser (track.js keeps a small counter on the teacher's device, no ID):
 // dev_new = first-ever active use on this device, dev_month = first active use this month, dev_steady = steady use reached this month.
-const DEV_EVENTS = ['dev_new', 'dev_month', 'dev_steady'];
-const EVENTS = new Set(['quick_start', 'share', 'lesson_prepared', 'download', 'ai_draft', 'weekly_pack', 'test_made', 'workspace_prepare', 'apply_click', 'apply_submit', ...DEV_EVENTS]);
+// dev_back = this device was already used on an earlier day and is used again today (at most once per day).
+const DEV_EVENTS = ['dev_new', 'dev_month', 'dev_steady', 'dev_back'];
+// Where a visitor came from (first page of the day only): track.js sends one of these words, never the full address.
+const SOURCES = new Set(['facebook', 'messenger', 'google', 'search', 'viber', 'direct', 'other']);
+const SHARES_PER_VISITOR = 3; // one teacher tapping Share many times counts at most 3 times a day
+const EVENTS = new Set(['quick_start', 'share', 'ai_open', 'ai_fail', 'lesson_prepared', 'download', 'ai_draft', 'weekly_pack', 'test_made', 'workspace_prepare', 'apply_click', 'apply_submit', ...DEV_EVENTS]);
 function recordEvent(ip, ua, b) {
   const d = today(); if (d !== evDay) { evDay = d; evByIp.clear(); }
   const n = (evByIp.get(ip) || 0) + 1; evByIp.set(ip, n); if (n > 400) return;
@@ -173,9 +177,21 @@ function recordEvent(ip, ua, b) {
   } else if (type === 'view') {
     const page = str(b.page, 30); if (!PAGES.has(page)) return;
     rec.views[page] = (rec.views[page] || 0) + 1;
-    if (!rec.visitors.includes(h)) rec.visitors.push(h);
+    if (!rec.visitors.includes(h)) {
+      rec.visitors.push(h);
+      // First page of the day for this visitor: count where they came from and where they landed.
+      const src = SOURCES.has(b.src) ? b.src : 'direct';
+      rec.src = rec.src || {}; rec.src[src] = (rec.src[src] || 0) + 1;
+      rec.landing = rec.landing || {}; rec.landing[page] = (rec.landing[page] || 0) + 1;
+    }
+    if (page === 'classroom-tools') { rec.tools = rec.tools || []; if (!rec.tools.includes(h)) rec.tools.push(h); }
   } else if (EVENTS.has(type)) {
-    const key = type === 'download' ? 'download:' + str(b.detail, 20) : type;
+    if (type === 'share') {
+      rec.shareBy = rec.shareBy || {};
+      if ((rec.shareBy[h] || 0) >= SHARES_PER_VISITOR) return;
+      rec.shareBy[h] = (rec.shareBy[h] || 0) + 1;
+    }
+    const key = type === 'download' ? 'download:' + str(b.detail, 20) : type === 'ai_fail' ? 'ai_fail:' + (b.detail === 'off' ? 'off' : 'error') : type;
     rec.events[key] = (rec.events[key] || 0) + 1;
     if (type === 'lesson_prepared' || type === 'workspace_prepare' || type === 'ai_draft' || type === 'download' || type === 'test_made') {
       if (!rec.active.includes(h)) rec.active.push(h);
@@ -187,12 +203,19 @@ function recordEvent(ip, ua, b) {
   } else return;
   dirty = true;
 }
+// Counted by the server itself (not by the page): AI drafts really made and AI errors. If "AI made" stays 0
+// while teachers open the AI box, the problem is the OpenAI key, credit or connection, not the statistics.
+function serverEvent(type) { const e = dayRec(today()).events; e[type] = (e[type] || 0) + 1; dirty = true; }
 function summary() {
   const days = Object.keys(stats.days).sort();
   const last = days.slice(-30).reverse().map(d => {
     const r = stats.days[d], e = r.events, sum = o => Object.values(o).reduce((a, b) => a + b, 0);
     const downloads = Object.entries(e).filter(([k]) => k.startsWith('download:')).reduce((a, [, v]) => a + v, 0);
-    return {day: d, views: sum(r.views), visitors: r.visitors.length, activeTeachers: r.active.length,
+    const dv = r.dev || {}, fails = Object.entries(e).filter(([k]) => k.startsWith('ai_fail:'));
+    return {day: d, views: sum(r.views), visitors: r.visitors.length, openedTools: (r.tools || []).length, activeTeachers: r.active.length,
+      newDevices: dv.dev_new || 0, returning: dv.dev_back || 0,
+      aiOpens: e.ai_open || 0, aiMade: e.ai_ok || 0, aiErrors: (e.ai_err || 0), aiPageFails: fails.reduce((a, [, v]) => a + v, 0), aiOff: e['ai_fail:off'] || 0,
+      sharers: Object.keys(r.shareBy || {}).length,
       lessons: (e.lesson_prepared || 0) + (e.workspace_prepare || 0), aiDrafts: e.ai_draft || 0, downloads,
       weeklyPacks: e.weekly_pack || 0, tests: e.test_made || 0, quickStarts: e.quick_start || 0, shares: e.share || 0, applyClicks: e.apply_click || 0, applications: e.apply_submit || 0};
   });
@@ -208,8 +231,16 @@ function summary() {
   const subj = {};
   for (const d of days.slice(-30)) for (const [k, v] of Object.entries(stats.days[d].subjects)) subj[k] = (subj[k] || 0) + v;
   const topSubjects = Object.entries(subj).sort((a, b) => b[1] - a[1]).slice(0, 15).map(([name, lessons]) => ({name, lessons}));
-  const pages = {};
-  for (const d of days.slice(-30)) for (const [k, v] of Object.entries(stats.days[d].views)) pages[k] = (pages[k] || 0) + v;
+  const pages = {}, sources = {}, landing = {};
+  for (const d of days.slice(-30)) {
+    const r = stats.days[d];
+    for (const [k, v] of Object.entries(r.views)) pages[k] = (pages[k] || 0) + v;
+    for (const [k, v] of Object.entries(r.src || {})) sources[k] = (sources[k] || 0) + v;
+    for (const [k, v] of Object.entries(r.landing || {})) landing[k] = (landing[k] || 0) + v;
+  }
+  // Last 7 days as a funnel: visitors -> opened Classroom tools -> active (prepared / downloaded / AI) -> came back on another day.
+  const f7 = {visitors: 0, openedTools: 0, active: 0, returning: 0, lessons: 0, downloads: 0};
+  for (const x of last.slice(0, 7)) { f7.visitors += x.visitors; f7.openedTools += x.openedTools; f7.active += x.activeTeachers; f7.returning += x.returning; f7.lessons += x.lessons; f7.downloads += x.downloads; }
   // Devices per calendar month (Philippine time): tried = first active use this month, new = first-ever active use, steady = active in 2+ weeks and 3+ lessons.
   const devMonths = {};
   for (const d of days) {
@@ -219,7 +250,7 @@ function summary() {
   }
   const devices = {since: stats.deviceSince, goal: {month: '2026-12', tried: 300, steady: 60},
     months: Object.values(devMonths).sort((a, b) => (a.month < b.month ? 1 : -1)).slice(0, 4)};
-  return {generated: new Date().toISOString(), days: last, weekly, topSubjects, pages30: pages, applicationsTotal: readApps().length, devices};
+  return {generated: new Date().toISOString(), days: last, weekly, topSubjects, pages30: pages, sources30: sources, landing30: landing, funnel7: f7, applicationsTotal: readApps().length, devices};
 }
 
 /* ---------------- AI learning loop ---------------- */
@@ -530,7 +561,7 @@ const server = http.createServer(async (req, res) => {
       return send(res, 404, {error: 'Not found'});
     }
     if (req.method !== 'POST' || url !== '/api/ai/lesson-steps') return send(res, 404, {error: 'Not found'});
-    if (!KEY) return send(res, 503, {error: 'AI is not set up on this server yet.'});
+    if (!KEY) { serverEvent('ai_err'); return send(res, 503, {error: 'AI is not set up on this server yet.'}); }
     if (left(ip, tkey) <= 0) return send(res, 429, {error: used >= TOTAL ? 'GuroPrep has reached today\'s AI limit. Please try again tomorrow.' : (byIp.get(tkey) || 0) >= PER_IP ? `You have used today's ${PER_IP} AI drafts. Please try again tomorrow.` : 'Teachers on this internet connection have used today\'s AI drafts. Please try again tomorrow.', remaining: 0});
     let b;
     try { b = JSON.parse(await readBody(req, 16000)); } catch (e) { return send(res, e.code === 413 ? 413 : 400, {error: 'Bad request'}); }
@@ -547,8 +578,10 @@ const server = http.createServer(async (req, res) => {
     const out = await draft(clean, examples, rules);
     const saved = saveDraft(clean, out, examples);
     console.log(`${new Date().toISOString()} ok ${clean.grade}/${clean.subject} used=${used} examples=${examples.length}`);
+    serverEvent('ai_ok');
     send(res, 200, Object.assign(out, saved, {remaining: left(ip, tkey), learned: examples.length}));
   } catch (e) {
+    if (counted) serverEvent('ai_err');
     if (counted) { used = Math.max(0, used - 1); count(ip, tkey, -1); } // failed drafts don't count
     console.error(`${new Date().toISOString()} error ${e.message} ${e.detail || ''}`);
     send(res, 502, {error: 'The AI draft could not be made right now. Please try again in a minute.'});
