@@ -163,7 +163,7 @@ const DEV_EVENTS = ['dev_new', 'dev_month', 'dev_steady', 'dev_back'];
 // Where a visitor came from (first page of the day only): track.js sends one of these words, never the full address.
 const SOURCES = new Set(['facebook', 'messenger', 'google', 'search', 'viber', 'direct', 'other']);
 const SHARES_PER_VISITOR = 3; // one teacher tapping Share many times counts at most 3 times a day
-const EVENTS = new Set(['quick_start', 'share', 'ai_open', 'ai_fail', 'lesson_prepared', 'download', 'ai_draft', 'weekly_pack', 'test_made', 'workspace_prepare', 'apply_click', 'apply_submit', ...DEV_EVENTS]);
+const EVENTS = new Set(['quick_start', 'share', 'ai_open', 'ai_fail', 'ai_banner', 'lesson_prepared', 'download', 'ai_draft', 'weekly_pack', 'test_made', 'workspace_prepare', 'apply_click', 'apply_submit', ...DEV_EVENTS]);
 function recordEvent(ip, ua, b) {
   const d = today(); if (d !== evDay) { evDay = d; evByIp.clear(); }
   const n = (evByIp.get(ip) || 0) + 1; evByIp.set(ip, n); if (n > 400) return;
@@ -214,7 +214,7 @@ function summary() {
     const dv = r.dev || {}, fails = Object.entries(e).filter(([k]) => k.startsWith('ai_fail:'));
     return {day: d, views: sum(r.views), visitors: r.visitors.length, openedTools: (r.tools || []).length, activeTeachers: r.active.length,
       newDevices: dv.dev_new || 0, returning: dv.dev_back || 0,
-      aiOpens: e.ai_open || 0, aiMade: e.ai_ok || 0, aiErrors: (e.ai_err || 0), aiPageFails: fails.reduce((a, [, v]) => a + v, 0), aiOff: e['ai_fail:off'] || 0,
+      aiOpens: e.ai_open || 0, aiBanner: e.ai_banner || 0, aiMade: e.ai_ok || 0, aiErrors: (e.ai_err || 0), aiPageFails: fails.reduce((a, [, v]) => a + v, 0), aiOff: e['ai_fail:off'] || 0,
       sharers: Object.keys(r.shareBy || {}).length,
       lessons: (e.lesson_prepared || 0) + (e.workspace_prepare || 0), aiDrafts: e.ai_draft || 0, downloads,
       weeklyPacks: e.weekly_pack || 0, tests: e.test_made || 0, quickStarts: e.quick_start || 0, shares: e.share || 0, applyClicks: e.apply_click || 0, applications: e.apply_submit || 0};
