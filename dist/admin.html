@@ -22,6 +22,13 @@ table{width:100%;border-collapse:collapse;font-size:.92rem;font-variant-numeric:
 th,td{text-align:left;padding:7px 8px;border-bottom:1px solid #e6ebe5;vertical-align:top}th{color:#5b6f66;font-weight:600;white-space:nowrap}
 td.n,th.n{text-align:right}
 .wrap{overflow-x:auto}
+/* Compact table: fits the page width, no sideways scrolling */
+table.fit{font-size:.8rem}
+table.fit th,table.fit td{padding:6px 3px}
+table.fit th{white-space:normal;line-height:1.2;vertical-align:bottom;font-size:.74rem}
+table.fit td:first-child,table.fit th:first-child{white-space:nowrap;padding-left:2px}
+table.fit td.z{color:#c3ccc6}
+table.fit tbody tr:hover td{background:#f3f7f1}
 input{font:inherit;padding:9px 11px;border:1px solid #c5d1c8;border-radius:10px;min-width:260px}
 button{font:inherit;font-weight:600;background:#1d745c;color:#fff;border:0;border-radius:10px;padding:9px 16px;cursor:pointer}
 button.ghost{background:#fff;color:#1d745c;border:1px solid #b9d9c6}
@@ -73,7 +80,7 @@ button.small{padding:5px 10px;font-size:.85rem;border-radius:8px}
     <div class="two"><div class="wrap"><table id="sources"></table></div><div class="wrap"><table id="landing"></table></div></div>
     <p class="muted">Counted once per visitor per day, from the first page they opened. Only a word is kept (Facebook, Google…), never the address. Facebook's app often hides where a visit came from, so some Facebook visits appear as "Direct".</p></section>
 
-  <section class="card"><h2>Daily (last 30 days)</h2><div class="wrap"><table id="daily"></table></div>
+  <section class="card"><h2>Daily (last 30 days)</h2><div class="wrap"><table id="daily" class="fit"></table></div>
     <p class="muted">Shares: one visitor counts at most 3 a day (tapping Share many times no longer inflates it). <b>AI made</b> and <b>AI errors</b> are counted by the server itself; <b>AI box opened</b> and <b>AI failed on page</b> come from the teacher's page.</p></section>
 
   <section class="card"><h2>Most-prepared grades and subjects (last 30 days)</h2><div class="wrap"><table id="subjects"></table></div></section>
@@ -114,8 +121,8 @@ button.small{padding:5px 10px;font-size:.85rem;border-radius:8px}
     return r;
   }
   function table(el, cols, rows){
-    $(el).innerHTML = '<thead><tr>' + cols.map(function(c){ return '<th class="' + (c[2] ? 'n' : '') + '">' + esc(c[1]) + '</th>'; }).join('') + '</tr></thead><tbody>' +
-      (rows.length ? rows.map(function(r){ return '<tr>' + cols.map(function(c){ return '<td class="' + (c[2] ? 'n' : '') + '">' + (c[3] ? c[3](r) : esc(r[c[0]])) + '</td>'; }).join('') + '</tr>'; }).join('') : '<tr><td colspan="' + cols.length + '" class="muted">No data yet.</td></tr>') + '</tbody>';
+    $(el).innerHTML = '<thead><tr>' + cols.map(function(c){ return '<th class="' + (c[2] ? 'n' : '') + '"' + (c[4] ? ' title="' + esc(c[4]) + '"' : '') + '>' + esc(c[1]) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+      (rows.length ? rows.map(function(r){ return '<tr>' + cols.map(function(c){ return '<td class="' + (c[2] ? 'n' : '') + (c[2] && r[c[0]] === 0 ? ' z' : '') + '"' + (c[4] ? ' title="' + esc(c[4]) + '"' : '') + '>' + (c[3] ? c[3](r) : esc(r[c[0]])) + '</td>'; }).join('') + '</tr>'; }).join('') : '<tr><td colspan="' + cols.length + '" class="muted">No data yet.</td></tr>') + '</tbody>';
   }
   function kpi(label, value, goal){ return '<div class="kpi"><b>' + esc(value) + '</b><span>' + esc(label) + '</span>' + (goal ? '<div class="goal">' + esc(goal) + '</div>' : '') + '</div>'; }
   function drawDevices(dv){
@@ -150,7 +157,7 @@ button.small{padding:5px 10px;font-size:.85rem;border-radius:8px}
     var rows = function(o, names){ var t = 0, k; for (k in o) t += o[k]; return Object.keys(o).sort(function(a, b){ return o[b] - o[a]; }).map(function(k){ return {name: names[k] || k, n: o[k], pct: t ? Math.round(100 * o[k] / t) + '%' : ''}; }); };
     table('sources', [['name','Came from'],['n','Visitors',1],['pct','Share',1]], rows(s.sources30 || {}, NAMES));
     table('landing', [['name','First page'],['n','Visitors',1],['pct','Share',1]], rows(s.landing30 || {}, PAGEN));
-    table('daily', [['day','Day'],['visitors','Visitors',1],['openedTools','Opened tools',1],['activeTeachers','Active teachers',1],['newDevices','New devices',1],['returning','Came back',1],['lessons','Lessons',1],['downloads','Downloads',1],['aiBanner','AI button (top) clicks',1],['aiOpens','AI box opened',1],['aiMade','AI made',1],['aiErrors','AI errors',1],['aiPageFails','AI failed on page',1],['quickStarts','Quick starts',1],['sharers','Sharers',1],['shares','Shares',1],['views','Page views',1],['weeklyPacks','Weekly packs',1],['tests','Tests made',1],['applyClicks','"Teach online" clicks',1],['applications','Applications',1]], s.days);
+    table('daily', [['day','Day',0,function(r){ return '<span title="' + esc(r.day) + '">' + esc(String(r.day).slice(5)) + '</span>'; }],['visitors','Visitors',1],['openedTools','Opened tools',1],['activeTeachers','Active teachers',1],['newDevices','New devices',1],['returning','Came back',1],['lessons','Lessons',1],['downloads','Downloads',1],['aiBanner','AI top button',1,null,'AI button (top) clicks'],['aiOpens','AI box opened',1],['aiMade','AI made',1],['aiErrors','AI errors',1],['aiPageFails','AI page fails',1,null,'AI failed on page'],['quickStarts','Quick starts',1],['sharers','Sharers',1],['shares','Shares',1],['views','Page views',1],['weeklyPacks','Weekly packs',1],['tests','Tests made',1],['applyClicks','Teach online',1,null,'"Teach online" clicks'],['applications','Apply forms',1,null,'Applications']], s.days);
     var max = Math.max.apply(null, s.topSubjects.map(function(x){ return x.lessons; }).concat([1]));
     table('subjects', [['name','Grade · subject'],['lessons','Lessons',1],['bar','',0,function(r){ return '<div class="bar" style="width:' + Math.round(240 * r.lessons / max) + 'px"></div>'; }]], s.topSubjects);
     $('appCount').textContent = a.applications.length + ' application(s)';
