@@ -11,6 +11,8 @@ One small service (`guroprep-ai`) that does four things:
 
 5. **Anonymous teacher feedback.** `feedback.js` (loaded on every page by `track.js`) adds a Feedback button → `/api/feedback`. Messages are saved in `feedback.jsonl` without names or IPs (5 per visitor per day) and shown at the top of admin.html, where you mark them Planned or Done, add a note, or download a CSV.
 
+6. **Report card remarks** (`remarks.html` → `/api/ai/remarks`). The page sends at most 15 learners per request, with only fixed keys (level, strengths, things to work on) and an optional short note; learners' names stay in the browser and the AI writes `[NAME]`. Nothing is saved except the day's count (`rm_ok`, shown as "AI remarks" in admin.html; "Remark lists" counts classes finished on the page, with or without AI). Separate daily limits, counted in learners: `REMARKS_PER_TEACHER` (default 200), `REMARKS_PER_NETWORK` (5 × that), `REMARKS_TOTAL` (6000). "Write without AI" uses a phrase bank in the page and needs no server.
+
 4. **AI learning loop.** The OpenAI model does not learn by itself, so GuroPrep does the learning:
    every AI draft is saved, teachers rate it (👍 / 👎 + reason), and downloads and the teacher's final edited steps are recorded.
    Each draft gets a score (👍 +2 · downloaded +1 · edited and kept +3 · 👎 −3 · removed −2). Drafts with score 3 or more become

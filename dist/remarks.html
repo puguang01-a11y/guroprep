@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en" data-page="remarks">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Report card remarks for your whole class · GuroPrep</title>
+<meta name="description" content="Free report card remarks generator for Filipino teachers. Write a different, honest remark for every learner in English or Filipino in 2 minutes. Learners' names stay on your device.">
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://guroprep.com/remarks.html">
+<meta property="og:title" content="Report card remarks for your whole class in 2 minutes · GuroPrep">
+<meta property="og:description" content="Free for teachers. A different remark for every learner, in English or Filipino. Names never leave your device.">
+<meta property="og:url" content="https://guroprep.com/remarks.html">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://guroprep.com/og/guroprep.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script async src="./track.js"></script>
+<script defer src="./share.js"></script>
+<script defer src="./vendor/jszip.min.js"></script>
+<script defer src="./office-export.js"></script>
+<style>
+:root{font-family:system-ui,sans-serif;color:#20352e;background:#f4f5ed;line-height:1.5}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0}
+header{background:#153d32;color:#fff;padding:18px max(5vw,20px)}header strong{font-size:1.3rem}header span{margin-left:12px;color:#c1d7c9;font-size:.88rem}header a{color:inherit}
+main{max-width:1000px;margin:auto;padding:26px 18px 80px}
+h1{font-family:Georgia,serif;font-size:clamp(1.8rem,5.5vw,2.8rem);line-height:1.12;margin:0}
+.sub{color:#456154;margin:10px 0 0;font-size:1.05rem}
+.safe{display:inline-block;margin-top:12px;background:#e9f3ed;border:1px solid #b9d9c6;border-radius:999px;padding:6px 14px;font-size:.92rem;font-weight:600;color:#175f48}
+.card{background:#fff;border:1px solid #d7dfd3;border-radius:16px;padding:18px;margin-top:18px}
+.step{font-weight:700;font-size:1.08rem;margin:0 0 12px;display:flex;align-items:center;gap:8px}
+.n{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#20604c;color:#fff;font-size:.9rem;flex:none}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+label.f{display:block;font-weight:650;font-size:.92rem;margin-bottom:4px}
+select,input,textarea,button{font:inherit}
+select,input[type=text],textarea{width:100%;padding:9px 10px;border:1px solid #aebfb4;border-radius:9px;background:#fff;color:inherit}
+textarea{resize:vertical}
+.seg{display:flex;border:1px solid #aebfb4;border-radius:10px;overflow:hidden}
+.seg button{flex:1;border:0;background:#fff;color:#153d32;padding:9px 6px;font-weight:650;cursor:pointer;min-height:42px}
+.seg button+button{border-left:1px solid #aebfb4}.seg button.on{background:#20604c;color:#fff}
+button.b{border:1px solid #b6c9bb;background:#fff;color:#153d32;border-radius:10px;padding:9px 14px;font-weight:650;cursor:pointer;min-height:42px}
+button.p{background:#20604c;border-color:#20604c;color:#fff}button.big{font-size:1.08rem;padding:13px 20px;width:100%}
+button:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.muted{color:#5b6f66;font-size:.9rem}
+.bulk{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:4px 0 12px;font-size:.92rem}
+.bulk select{width:auto;padding:6px 8px}
+.l{border:1px solid #e1e8df;border-radius:12px;padding:10px 12px;margin-top:10px;background:#fbfcf9}
+.lt{display:grid;grid-template-columns:28px minmax(0,2fr) minmax(0,1fr) minmax(0,1.4fr) 36px;gap:8px;align-items:center}
+.lt .num{color:#5b6f66;font-weight:650;text-align:right}
+.lt input,.lt select{padding:7px 8px}
+.x{border:0;background:none;color:#8a9a92;font-size:1.2rem;cursor:pointer;width:36px;height:36px;border-radius:8px}.x:hover{background:#f1e7e5;color:#b3261e}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;align-items:center}
+.chips i{font-style:normal;font-size:.78rem;font-weight:700;color:#5b6f66;margin-right:2px;min-width:58px}
+.c{border:1px solid #c9d6cd;background:#fff;color:#2c463c;border-radius:999px;padding:4px 10px;font-size:.82rem;cursor:pointer;min-height:30px}
+.c.g.on{background:#20604c;border-color:#20604c;color:#fff}.c.w.on{background:#b5651d;border-color:#b5651d;color:#fff}
+.tg{margin-top:6px;border:0;background:none;color:#175f48;font-weight:650;font-size:.88rem;cursor:pointer;padding:4px 0;text-align:left}.tg em{font-style:normal;font-weight:400;color:#456154}
+.l:not(.open) .more{display:none}.note{margin-top:8px}.note input{font-size:.9rem;padding:7px 8px}
+@media(max-width:700px){.lt{grid-template-columns:20px minmax(0,1fr) minmax(0,1.5fr) 32px;gap:6px}.lt .num{grid-row:1}.lt .nm{grid-column:2/4;grid-row:1}.lt .x{grid-column:4;grid-row:1}.lt .called{grid-column:2;grid-row:2}.lt .lvl{grid-column:3;grid-row:2}.chips i{min-width:100%}}
+.prog{height:10px;background:#e6ebe5;border-radius:6px;overflow:hidden;margin-top:12px}.prog div{height:100%;width:0;background:#20604c;transition:width .3s}
+.err{color:#b3261e;margin-top:10px}
+.r{border:1px solid #e1e8df;border-radius:12px;padding:10px 12px;margin-top:10px}
+.r b{display:block;margin-bottom:6px}.r textarea{min-height:78px;font-size:.96rem;line-height:1.45}
+.r .row{margin-top:6px}.r .b{min-height:34px;padding:5px 12px;font-size:.88rem}
+.done{color:#175f48;font-weight:650}
+.sticky{position:sticky;bottom:0;background:#f4f5ed;padding:10px 0 6px;margin-top:14px}
+footer{text-align:center;color:#456154;font-size:.9rem;padding:24px 20px 36px}footer a{color:#175f48}
+</style>
+</head>
+<body>
+<header><strong>GuroPrep</strong><span>by GuroWorks</span> <a href="./">Lesson plans</a> · <a href="./classroom-tools.html">Classroom tools</a> · <a href="./classroom-tools.html#testPrep">Test &amp; TOS maker</a> · <a href="./about.html">About</a></header>
+<main>
+<h1>Report card remarks for your whole class in 2 minutes.</h1>
+<p class="sub">A different, honest remark for every learner — in English or Filipino. Free, no sign-up. Edit anything, then copy or download.</p>
+<span class="safe">🔒 Learners' names stay on your device. They are never sent to GuroPrep or the AI.</span>
+
+<section class="card">
+  <div class="step"><span class="n">1</span>Your class</div>
+  <div class="opts">
+    <div><label class="f" for="grade">Grade</label><select id="grade"></select></div>
+    <div><label class="f" for="quarter">Quarter</label><select id="quarter"><option value="1">Quarter 1</option><option value="2">Quarter 2</option><option value="3">Quarter 3</option><option value="4">Quarter 4</option></select></div>
+    <div><span class="f" style="display:block;font-weight:650;font-size:.92rem;margin-bottom:4px">Language</span><div class="seg" data-k="lang"><button data-v="en">English</button><button data-v="fil">Filipino</button></div></div>
+    <div><span class="f" style="display:block;font-weight:650;font-size:.92rem;margin-bottom:4px">Written to</span><div class="seg" data-k="to"><button data-v="parent">Parents</button><button data-v="learner">Learner</button></div></div>
+    <div><span class="f" style="display:block;font-weight:650;font-size:.92rem;margin-bottom:4px">Length</span><div class="seg" data-k="length"><button data-v="short">Short</button><button data-v="medium">Medium</button></div></div>
+    <div><span class="f" style="display:block;font-weight:650;font-size:.92rem;margin-bottom:4px">Tone</span><div class="seg" data-k="tone"><button data-v="warm">Warm</button><button data-v="formal">Formal</button></div></div>
+  </div>
+</section>
+
+<section class="card">
+  <div class="step"><span class="n">2</span>Paste your class list</div>
+  <textarea id="paste" rows="5" placeholder="One learner per line. You can copy two columns from Excel or your class record: name and grade.&#10;Dela Cruz, Juan P.	91&#10;Santos, Maria Clara	84&#10;Reyes, Jose	77"></textarea>
+  <div class="row" style="margin-top:8px"><button class="b p" id="addPaste">Add to my list</button><button class="b" id="addOne">+ Add one learner</button><span class="muted" id="pasteMsg"></span></div>
+  <p class="muted">A grade after the name (like 91) sets the level for you: Outstanding 90–100, Very Satisfactory 85–89, Satisfactory 80–84, Fairly Satisfactory 75–79, Did Not Meet Expectations below 75.</p>
+</section>
+
+<section class="card" id="listCard" hidden>
+  <div class="step"><span class="n">3</span>Tap what fits each learner <span class="muted" style="font-weight:400" id="listCount"></span></div>
+  <p class="muted" style="margin-top:-4px">Optional, but it makes each remark true to the learner. <b style="color:#20604c">Green</b> = strengths, <b style="color:#b5651d">orange</b> = to work on. The short note is sent to the AI: do not type names or private family matters there.</p>
+  <div class="bulk">Name in the remark: <select id="nameMode"><option value="first">First name</option><option value="full">Full name</option></select>
+    · Set level for everyone: <select id="allLevel"><option value="">—</option></select>
+    · <button class="b" id="clearList" style="min-height:32px;padding:4px 10px">Clear list</button></div>
+  <div id="list"></div>
+</section>
+
+<section class="card" id="goCard" hidden>
+  <div class="step"><span class="n">4</span>Write the remarks</div>
+  <button class="b p big" id="goAI">✨ Write remarks with AI</button>
+  <div class="row" style="margin-top:8px"><button class="b" id="goTpl">Write without AI (instant, simpler)</button><span class="muted" id="aiLeft"></span></div>
+  <div class="prog" id="prog" hidden><div></div></div>
+  <p class="muted" id="status"></p>
+  <p class="err" id="err" hidden></p>
+</section>
+
+<section class="card" id="outCard" hidden>
+  <div class="step"><span class="n">5</span>Check, edit and copy</div>
+  <p class="muted" style="margin-top:-4px">Read each remark before you use it — you know your learners best. Edits are saved on this device.</p>
+  <div id="out"></div>
+  <div class="sticky row"><button class="b p" id="copyAll">📋 Copy all</button><button class="b" id="dlWord">⬇ Word</button><button class="b" id="dlCsv">⬇ Excel (CSV)</button><button class="b" id="print">🖨 Print</button><span class="muted" id="outMsg"></span></div>
+  <div data-share data-share-url="https://guroprep.com/remarks.html" data-share-title="📤 Save a co-teacher's weekend — share this" data-share-text="Free report card remarks for the whole class in 2 minutes (English or Filipino). Names stay on your device:"></div>
+</section>
+</main>
+<footer>GuroPrep is free for teachers · <strong>not an official DepEd product</strong> · <a href="./">Free lesson plans</a> · <a href="./about.html#privacy">Privacy</a></footer>
+
+<script>
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id)};
+var GOOD=[['active','Active in class'],['improved','Improved a lot'],['reader','Good reader'],['math','Good in math'],['helpful','Helps classmates'],['creative','Creative'],['respect','Respectful'],['indep','Works on own'],['neat','Neat work'],['leader','Leader'],['present','Good attendance'],['effort','Hardworking']];
+var NEED=[['homework','Late/missing homework'],['focus','Easily distracted'],['reading','Needs reading help'],['mathneed','Needs math practice'],['shy','Shy / quiet'],['absent','Many absences'],['rules','Class rules'],['rushes','Rushes work'],['talk','Talks in class'],['incomplete','Incomplete outputs']];
+var LEVELS=[['O','Outstanding'],['VS','Very Satisfactory'],['S','Satisfactory'],['FS','Fairly Satisf.'],['DNME','Not Met (below 75)']];
+var KEY='gpRemarks.v1', st=null; try{st=window.localStorage}catch(e){}
+var S={set:{grade:'4',quarter:'2',lang:'en',to:'parent',length:'medium',tone:'warm',nameMode:'first'},rows:[],uid:1};
+try{var saved=JSON.parse(st&&st.getItem(KEY)||'null');if(saved&&saved.rows){S=saved;S.set=Object.assign({grade:'4',quarter:'2',lang:'en',to:'parent',length:'medium',tone:'warm',nameMode:'first'},saved.set||{})}}catch(e){}
+function save(){try{st&&st.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function track(t,x){try{window.gpTrack&&gpTrack(t,x)}catch(e){}}
+
+/* ---------- settings ---------- */
+var g=$('grade');g.innerHTML='<option value="K">Kindergarten</option>'+[1,2,3,4,5,6,7,8,9,10,11,12].map(function(n){return '<option value="'+n+'">Grade '+n+'</option>'}).join('');
+g.value=S.set.grade;$('quarter').value=S.set.quarter;$('nameMode').value=S.set.nameMode;
+g.onchange=function(){S.set.grade=g.value;save()};$('quarter').onchange=function(){S.set.quarter=this.value;save()};
+$('nameMode').onchange=function(){S.set.nameMode=this.value;save();drawOut()};
+[].forEach.call(document.querySelectorAll('.seg'),function(seg){var k=seg.dataset.k;
+  function mark(){[].forEach.call(seg.children,function(b){b.classList.toggle('on',b.dataset.v===S.set[k])})}
+  seg.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;S.set[k]=b.dataset.v;save();mark()});mark()});
+$('allLevel').innerHTML+=LEVELS.map(function(l){return '<option value="'+l[0]+'">'+l[1]+'</option>'}).join('');
+$('allLevel').onchange=function(){var v=this.value;if(!v)return;S.rows.forEach(function(r){r.level=v});this.value='';save();drawList()};
+
+/* ---------- class list ---------- */
+function levelOf(n){n=+n;return n>=90?'O':n>=85?'VS':n>=80?'S':n>=75?'FS':'DNME'}
+function firstName(full){
+  full=String(full||'').trim();var f=full;
+  if(full.indexOf(',')>=0)f=full.split(',').slice(1).join(' ').trim();
+  var parts=f.split(/\s+/).filter(function(w){return w&&!/^[A-Z]\.?$/.test(w)});
+  if(!parts.length)return full;
+  /* Keep common two-word first names together (Maria Clara, John Paul, Ma. Theresa) */
+  if(parts.length>=2&&/^(ma\.?|maria|mary|john|juan|jose|ana|anna|mark|jan|kim|joy|rose|mae|ann|king|prince|princess)$/i.test(parts[0]))return parts[0]+' '+parts[1];
+  return parts[0];
+}
+function cap(s){return s.toLowerCase()===s||s.toUpperCase()===s?s.toLowerCase().replace(/(^|[\s\-'.])(\p{L})/gu,function(m,a,b){return a+b.toUpperCase()}):s}
+function addRow(name,level){var r={id:S.uid++,name:name||'',called:name?firstName(name):'',level:level||'',good:[],need:[],note:''};S.rows.push(r);return r}
+$('addPaste').onclick=function(){
+  var lines=$('paste').value.split(/\r?\n/),n=0;
+  lines.forEach(function(line){
+    line=line.replace(/^\s*\d+[.)]\s+/,'').trim();if(!line)return;
+    var cells=line.split('\t').map(function(c){return c.trim()}).filter(Boolean),name=cells[0],lvl='';
+    var last=cells.length>1?cells[cells.length-1]:'';
+    if(cells.length===1){var m=line.match(/^(.*?)[\s,;]+(\d{2,3}(?:\.\d+)?)$/);if(m){name=m[1];last=m[2]}}
+    if(/^\d{2,3}(\.\d+)?$/.test(last)&&+last>=50&&+last<=100)lvl=levelOf(last);
+    name=cap(name.replace(/\s+/g,' ').trim());if(!name||/^\d+$/.test(name))return;
+    addRow(name,lvl);n++;
+  });
+  $('pasteMsg').textContent=n?('Added '+n+' learner'+(n>1?'s':'')+'.'):'Nothing to add — paste one name per line.';
+  if(n){$('paste').value='';save();drawList();$('listCard').scrollIntoView({behavior:'smooth',block:'start'})}
+};
+$('addOne').onclick=function(){addRow('','');save();drawList();var ins=$('list').querySelectorAll('input.nm');ins[ins.length-1].focus()};
+$('clearList').onclick=function(){if(!confirm('Remove all '+S.rows.length+' learners and their remarks from this device?'))return;S.rows=[];save();drawList();drawOut()};
+function chips(r,list,cls,field){return list.map(function(c){return '<button type="button" class="c '+cls+(r[field].indexOf(c[0])>=0?' on':'')+'" data-f="'+field+'" data-v="'+c[0]+'">'+esc(c[1])+'</button>'}).join('')}
+function drawList(){
+  $('listCard').hidden=$('goCard').hidden=!S.rows.length;
+  $('listCount').textContent='('+S.rows.length+' learner'+(S.rows.length===1?'':'s')+')';
+  $('goAI').textContent='✨ Write remarks with AI ('+S.rows.length+' learner'+(S.rows.length===1?'':'s')+')';
+  $('list').innerHTML=S.rows.map(function(r,i){return '<div class="l" data-id="'+r.id+'"><div class="lt"><span class="num">'+(i+1)+'</span>'+
+    '<input type="text" class="nm" data-f="name" value="'+esc(r.name)+'" placeholder="Full name" aria-label="Full name">'+
+    '<input type="text" class="called" data-f="called" value="'+esc(r.called)+'" placeholder="Called" aria-label="First name used in the remark" title="First name used in the remark">'+
+    '<select class="lvl" data-f="level" aria-label="Level"><option value="">Level —</option>'+LEVELS.map(function(l){return '<option value="'+l[0]+'"'+(r.level===l[0]?' selected':'')+'>'+l[1]+'</option>'}).join('')+'</select>'+
+    '<button type="button" class="x" title="Remove" aria-label="Remove">✕</button></div>'+
+    '<button type="button" class="tg">'+tgText(r)+'</button><div class="more">'+
+    '<div class="chips"><i>Strengths</i>'+chips(r,GOOD,'g','good')+'</div>'+
+    '<div class="chips"><i>Work on</i>'+chips(r,NEED,'w','need')+'</div>'+
+    '<div class="note"><input type="text" data-f="note" maxlength="120" value="'+esc(r.note)+'" placeholder="Short note (optional), e.g. won 2nd place in the science quiz bee"></div></div></div>'}).join('');
+}
+function label(list,k){for(var i=0;i<list.length;i++)if(list[i][0]===k)return list[i][1];return k}
+function tgText(r){var a=r.good.map(function(k){return label(GOOD,k)}).concat(r.need.map(function(k){return label(NEED,k)}));if(r.note)a.push('note');
+  return a.length?'✎ <em>'+esc(a.join(' · '))+'</em>':'＋ Add strengths / things to work on'}
+function rowOf(el){var box=el.closest('.l');if(!box)return null;var id=+box.dataset.id;for(var i=0;i<S.rows.length;i++)if(S.rows[i].id===id)return S.rows[i];return null}
+$('list').addEventListener('click',function(e){var r=rowOf(e.target);if(!r)return;
+  if(e.target.classList.contains('x')){S.rows.splice(S.rows.indexOf(r),1);save();drawList();drawOut();return}
+  var tg=e.target.closest('.tg');if(tg){var box=tg.closest('.l'),open=box.classList.toggle('open');tg.innerHTML=open?'▴ Done':tgText(r);return}
+  var c=e.target.closest('.c');if(!c)return;var f=c.dataset.f,v=c.dataset.v,a=r[f],k=a.indexOf(v);
+  if(k>=0)a.splice(k,1);else a.push(v);c.classList.toggle('on',k<0);save()});
+$('list').addEventListener('input',function(e){var r=rowOf(e.target),f=e.target.dataset.f;if(!r||!f)return;
+  if(f==='name'){var old=firstName(r.name);r.name=e.target.value;if(!r.called||r.called===old){r.called=firstName(r.name);var c=e.target.parentNode.querySelector('.called');if(c)c.value=r.called}}
+  else r[f]=e.target.value;save()});
+$('list').addEventListener('change',function(e){var r=rowOf(e.target);if(r&&e.target.dataset.f==='level'){r.level=e.target.value;save()}});
+
+/* ---------- writing without AI (phrase bank, parent style) ---------- */
+var T={
+ en:{open:{O:['[NAME] had an outstanding quarter.','[NAME] showed excellent performance this quarter.'],VS:['[NAME] did very well this quarter.','[NAME] showed very good work this quarter.'],S:['[NAME] did a good job this quarter.','[NAME] performed well this quarter.'],FS:['[NAME] is making progress this quarter.','[NAME] is slowly building skills this quarter.'],DNME:['[NAME] is still working to meet the expectations of this quarter.','[NAME] needs more support to reach the goals of this quarter.'],'':['[NAME] worked through this quarter with us.','This quarter, [NAME] kept learning every day.']},
+  good:{active:'participates actively in class',improved:'has improved a lot',reader:'reads well',math:'is strong in math',helpful:'helps classmates',creative:'shows creative ideas',respect:'is respectful and kind',indep:'works independently',neat:'submits neat and complete work',leader:'shows leadership',present:'has good attendance',effort:'works hard'},
+  gs:['Your child ',''],
+  need:{homework:'Please help your child set a regular time for homework at home.',focus:'A quiet place to study at home will help your child focus.',reading:'Reading together at home for 15 minutes a day will help a lot.',mathneed:'Daily practice of basic math at home will help your child catch up.',shy:'We encourage your child to share ideas more often in class.',absent:'Coming to school every day will help your child keep up with the lessons.',rules:'Your child is learning to follow class rules; please remind your child at home too.',rushes:'Your child can do even better by working slowly and checking answers.',talk:'Your child needs to listen quietly during lessons.',incomplete:'Please help your child finish and submit all outputs on time.'},
+  close:['Keep it up!','We are proud of your child.','Thank you for your support at home.','Let us keep working together.']},
+ fil:{open:{O:['Napakahusay ng ipinakita ni [NAME] ngayong markahan.','Natatangi ang ipinakitang galing ni [NAME] ngayong markahan.'],VS:['Napakagaling ni [NAME] ngayong markahan.','Lubhang kasiya-siya ang ginawa ni [NAME] ngayong markahan.'],S:['Mahusay ang ginawa ni [NAME] ngayong markahan.','Kasiya-siya ang ipinakita ni [NAME] ngayong markahan.'],FS:['Unti-unting umuunlad si [NAME] ngayong markahan.','Patuloy na natututo si [NAME] ngayong markahan.'],DNME:['Kailangan pa ni [NAME] ng tulong upang maabot ang inaasahan ngayong markahan.','Nangangailangan pa si [NAME] ng dagdag na gabay ngayong markahan.'],'':['Patuloy na natututo si [NAME] ngayong markahan.','Masaya kaming kasama si [NAME] ngayong markahan.']},
+  good:{active:'aktibo sa talakayan',improved:'nagpakita ng malaking pag-unlad',reader:'mahusay magbasa',math:'magaling sa matematika',helpful:'matulungin sa mga kaklase',creative:'malikhain',respect:'magalang at mabait',indep:'kayang gumawa nang mag-isa',neat:'maayos at kumpleto ang mga gawain',leader:'may kakayahang mamuno',present:'laging pumapasok at nasa oras',effort:'masipag'},
+  gs:['Siya ay ',''],
+  need:{homework:'Mainam po na magkaroon siya ng takdang oras sa bahay para sa takdang-aralin.',focus:'Makatutulong po ang tahimik na lugar sa bahay para mas makapag-pokus siya.',reading:'Makatutulong po ang sabay na pagbabasa sa bahay kahit 15 minuto araw-araw.',mathneed:'Makatutulong po ang araw-araw na pagsasanay sa batayang matematika sa bahay.',shy:'Hinihikayat po namin siyang magbahagi ng kanyang mga ideya sa klase.',absent:'Mahalaga po ang araw-araw na pagpasok upang hindi siya mahuli sa mga aralin.',rules:'Kailangan pa po niyang sanayin ang pagsunod sa mga patakaran ng klase.',rushes:'Mas gagaling pa po siya kung dahan-dahan niyang gagawin at susuriin ang mga sagot.',talk:'Kailangan pa po niyang matutong makinig nang tahimik habang may aralin.',incomplete:'Hinihikayat po namin siyang tapusin at ipasa ang lahat ng gawain sa takdang oras.'},
+  close:['Ipagpatuloy lamang!','Ipinagmamalaki namin siya.','Salamat po sa inyong suporta sa bahay.','Sama-sama po nating gabayan ang bata.']}};
+function joinAnd(a,lang){var and=lang==='fil'?' at ':' and ';return a.length<2?a.join(''):a.slice(0,-1).join(', ')+and+a[a.length-1]}
+function template(r,i){var t=T[S.set.lang],out=[],o=t.open[r.level||''];out.push(o[i%o.length]);
+  var good=r.good.slice(0,S.set.length==='short'?2:3).map(function(k){return t.good[k]});
+  if(good.length)out.push(t.gs[0]+joinAnd(good,S.set.lang)+'.');
+  r.need.slice(0,S.set.length==='short'?1:2).forEach(function(k){out.push(t.need[k])});
+  if(S.set.length!=='short'||!r.need.length)out.push(t.close[(i+r.good.length)%t.close.length]);
+  return out.join(' ')}
+
+/* ---------- writing with AI ---------- */
+function aiClient(){try{var id=st&&st.getItem('gpAiClient');if(!id){id=Array.from(crypto.getRandomValues(new Uint8Array(12)),function(b){return b.toString(16).padStart(2,'0')}).join('');st&&st.setItem('gpAiClient',id)}return id}catch(e){return''}}
+function aiLeft(){fetch('/api/ai/status',{cache:'no-store',headers:{'X-GP-Client':aiClient()}}).then(function(r){return r.json()}).then(function(j){
+  if(!j.enabled){$('aiLeft').textContent='AI is not available right now — use "Write without AI".';$('goAI').disabled=true}
+  else if(typeof j.remarksLeft==='number')$('aiLeft').textContent=j.remarksLeft+' AI remarks left today on this device.'}).catch(function(){})}
+function body(rows,seed){return JSON.stringify({grade:S.set.grade,quarter:S.set.quarter,lang:S.set.lang,to:S.set.to,length:S.set.length,tone:S.set.tone,seed:seed,
+  learners:rows.map(function(r){return{level:r.level,good:r.good,need:r.need,note:r.note}})})}
+async function ask(rows,seed){
+  var res=await fetch('/api/ai/remarks',{method:'POST',headers:{'Content-Type':'application/json','X-GP-Client':aiClient()},body:body(rows,seed)});
+  var j=await res.json().catch(function(){return{}});
+  if(!res.ok){var e=new Error(j.error||'The AI could not write the remarks right now.');e.stop=res.status===429||res.status===503;throw e}
+  if(typeof j.remaining==='number')$('aiLeft').textContent=j.remaining+' AI remarks left today on this device.';
+  return j.remarks}
+var busy=false;
+function prog(done,total){$('prog').hidden=false;$('prog').firstChild.style.width=Math.round(100*done/Math.max(1,total))+'%';$('status').textContent='Writing… '+done+' of '+total+' learners done.'}
+$('goAI').onclick=async function(){
+  if(busy||!S.rows.length)return;busy=true;$('err').hidden=true;this.disabled=$('goTpl').disabled=true;
+  var rows=S.rows.slice(),chunks=[],done=0,failed=null,base=Math.floor(Math.random()*50);
+  for(var i=0;i<rows.length;i+=10)chunks.push(rows.slice(i,i+10));
+  prog(0,rows.length);$('outCard').hidden=false;
+  var next=0;async function worker(){while(next<chunks.length&&!failed){var k=next++,ch=chunks[k];
+    try{var list=await ask(ch,base+k);ch.forEach(function(r,j){r.raw=list[j];r.edited=null;r.how='ai'});done+=ch.length;prog(done,rows.length);save();drawOut()}
+    catch(e){failed=e}}}
+  await Promise.all([worker(),worker(),worker()]);
+  busy=false;this.disabled=$('goTpl').disabled=false;
+  if(failed){$('err').hidden=false;$('err').textContent=failed.message+(done?' '+done+' remarks were written; press the button again for the rest, or use "Write without AI".':'');
+    var miss=rows.filter(function(r){return!r.raw});if(done&&miss.length){}}
+  if(done){$('status').innerHTML='<span class="done">✓ '+done+' remarks ready.</span> Check them below.';track('remarks_made',{detail:'ai'})}
+  else $('status').textContent='';
+  $('prog').hidden=true;if(done)$('outCard').scrollIntoView({behavior:'smooth',block:'start'})};
+$('goTpl').onclick=function(){if(!S.rows.length)return;S.rows.forEach(function(r,i){r.raw=template(r,i);r.edited=null;r.how='tpl'});save();drawOut();
+  $('status').innerHTML='<span class="done">✓ '+S.rows.length+' remarks ready</span> (simple version, written to parents). For more natural remarks, use the AI button.';
+  track('remarks_made',{detail:'template'});$('outCard').scrollIntoView({behavior:'smooth',block:'start'})};
+
+/* ---------- results ---------- */
+function nameFor(r){return (S.set.nameMode==='full'?r.name:(r.called||firstName(r.name)))||'your child'}
+function textOf(r){if(r.edited!=null)return r.edited;var n=nameFor(r);
+  return String(r.raw||'').replace(/\[NAME\]/gi,n).replace(/(^|[.!?]\s+)your child/g,function(m,a){return a+'Your child'})}
+function drawOut(){var rs=S.rows.filter(function(r){return r.raw});$('outCard').hidden=!rs.length&&!busy;
+  $('out').innerHTML=rs.map(function(r){return '<div class="r" data-id="'+r.id+'"><b>'+(S.rows.indexOf(r)+1)+'. '+esc(r.name||'(no name)')+'</b>'+
+   '<textarea aria-label="Remark for '+esc(r.name)+'">'+esc(textOf(r))+'</textarea><div class="row"><button class="b" data-a="copy">Copy</button>'+
+   (r.how==='ai'?'<button class="b" data-a="again">↻ New version</button>':'')+(r.edited!=null?'<button class="b" data-a="undo">Undo my edits</button>':'')+'<span class="muted"></span></div></div>'}).join('')}
+function rOf(el){var b=el.closest('.r');if(!b)return null;var id=+b.dataset.id;return S.rows.filter(function(r){return r.id===id})[0]}
+$('out').addEventListener('input',function(e){var r=rOf(e.target);if(r&&e.target.tagName==='TEXTAREA'){r.edited=e.target.value;save()}});
+$('out').addEventListener('click',async function(e){var b=e.target.closest('[data-a]'),r=b&&rOf(b);if(!r)return;var a=b.dataset.a,msg=b.parentNode.querySelector('.muted');
+  if(a==='copy'){copy(textOf(r));msg.textContent='Copied ✓'}
+  if(a==='undo'){r.edited=null;save();drawOut()}
+  if(a==='again'){b.disabled=true;msg.textContent='Writing…';try{var l=await ask([r],Math.floor(Math.random()*99));r.raw=l[0];r.edited=null;save();drawOut()}catch(err){msg.textContent=err.message;b.disabled=false}}});
+function copy(t){if(navigator.clipboard&&window.isSecureContext)return navigator.clipboard.writeText(t);var ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy')}catch(e){}ta.remove()}
+function done(){return S.rows.filter(function(r){return r.raw})}
+function title(){return 'Report card remarks · '+(S.set.grade==='K'?'Kindergarten':'Grade '+S.set.grade)+' · Quarter '+S.set.quarter}
+$('copyAll').onclick=function(){copy(done().map(function(r){return r.name+': '+textOf(r)}).join('\n\n'));$('outMsg').textContent='All remarks copied ✓';track('download',{detail:'remarks-copy'})};
+$('dlCsv').onclick=function(){var q=function(v){v=String(v==null?'':v);if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
+  var csv='﻿'+'No.,Name,Remark\r\n'+done().map(function(r){return [S.rows.indexOf(r)+1,q(r.name),q(textOf(r))].join(',')}).join('\r\n');
+  dl(new Blob([csv],{type:'text/csv;charset=utf-8'}),title()+'.csv');track('download',{detail:'remarks-csv'})};
+$('dlWord').onclick=async function(){if(!window.GuroOffice){$('outMsg').textContent='Still loading — try again in a moment.';return}
+  var t=title()+'\n\n'+done().map(function(r){return (S.rows.indexOf(r)+1)+'. '+r.name+'\n'+textOf(r)+'\n'}).join('\n');
+  try{var blob=await GuroOffice.docx([t],'short');GuroOffice.download(blob,GuroOffice.filename(title())+'.docx');track('download',{detail:'remarks-docx'})}catch(e){$('outMsg').textContent='Could not make the Word file.'}};
+$('print').onclick=function(){var w=window.open('','_blank');if(!w)return;
+  w.document.write('<title>'+esc(title())+'</title><body style="font:12pt/1.5 Arial,sans-serif;margin:24px"><h2>'+esc(title())+'</h2>'+done().map(function(r){return '<p><b>'+(S.rows.indexOf(r)+1)+'. '+esc(r.name)+'</b><br>'+esc(textOf(r))+'</p>'}).join('')+'<p style="color:#777;font-size:9pt">Made with GuroPrep · guroprep.com</p></body>');
+  w.document.close();w.focus();w.print();track('download',{detail:'remarks-print'})};
+function dl(blob,name){var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500)}
+
+drawList();drawOut();aiLeft();
+})();
+</script>
+</body>
+</html>
