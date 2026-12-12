@@ -169,7 +169,7 @@ def main(src):
     groups = OrderedDict()
     for x in sorted(data, key=lambda x: (x['g'], ORDER.index(x['subj']), x['t'])):
         groups.setdefault((x['g'], x['subj']), []).append(x)
-    urls = ['/', '/classroom-tools.html', '/about.html', '/lessons/']
+    urls = ['/', '/classroom-tools.html', '/remarks.html', '/about.html', '/lessons/']
     for (g, subj), xs in groups.items():
         base = f'/lessons/grade-{g}/{subj_slug(subj)}/'
         used = set()
