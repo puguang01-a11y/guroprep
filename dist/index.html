@@ -43,28 +43,29 @@ fieldset{border:1px solid #d7dfd3;border-radius:8px;margin:0 0 14px;padding:10px
 .qnote{color:#456154;font-size:.9rem;margin:10px 0 0}.more-ways{font-weight:700;color:#456154;margin:0 0 10px}
 @media(max-width:740px){header{padding:16px 20px}main{padding:18px 14px}.quick{padding:18px 14px}}
 </style>
-<link rel="stylesheet" href="./english-files.css"><script defer src="./english-files.js"></script></head>
-<body>
-<header><strong>GuroPrep</strong><span>by GuroWorks</span> <a href="./classroom-tools.html" style="color:inherit">Classroom tools</a> · <a href="./classroom-tools.html#weeklyPrep" style="color:inherit">Weekly prep pack</a> · <a href="./classroom-tools.html#testPrep" style="color:inherit">Test &amp; TOS maker</a> · <a href="./remarks.html" style="color:inherit">Report card remarks</a> · <a style="color:inherit" href="./about.html">About</a> · <a style="color:inherit" href="./careers.html">Teach online</a></header>
+<link rel="stylesheet" href="./english-files.css"><script defer src="./english-files.js"></script><link rel="stylesheet" href="./desk.css" media="screen"></head>
+<body class="workspace">
+<header><strong>GuroPrep</strong><span>by GuroWorks</span> <a href="./classroom-tools.html" style="color:inherit">Classroom tools</a> <a href="./classroom-tools.html#weeklyPrep" style="color:inherit">Weekly prep pack</a> <a href="./classroom-tools.html#testPrep" style="color:inherit">Test &amp; TOS maker</a> <a href="./remarks.html" style="color:inherit">Report card remarks</a> <a style="color:inherit" href="./about.html">About</a> <a style="color:inherit" href="./careers.html">Teach online</a></header>
 <main>
 <section class="quick" id="quick" aria-labelledby="quickTitle">
-<h1 id="quickTitle">Get a free lesson plan in 1 minute.</h1>
-<p class="qsub">No sign-up. ILAW lesson plan, worksheets and answer key, aligned with DepEd.</p>
+<div class="mast"><div><div class="eyebrow">Philippines / Lesson planning</div><h1 id="quickTitle">What are you<br>teaching <em>today?</em></h1>
+<p class="qsub">Free DepEd-aligned ILAW lesson plans, worksheets and answer keys. No sign-up required.</p></div><img src="./school.svg" alt="" width="460" height="208"></div>
 <div class="qlbl"><span class="qn">1</span>Choose your grade</div>
 <div class="qchips" id="qGrades"></div>
 <div class="qlbl" id="qSubjLbl" hidden><span class="qn">2</span>Choose your subject</div>
 <div class="qchips" id="qSubjects" hidden></div>
 <p class="qnote" id="qNote" hidden></p>
-<div data-share data-share-url="https://guroprep.com/" data-share-title="📤 Know a teacher who needs this? Share GuroPrep"></div>
+
 <p class="qnote"><a href="./lessons/">Browse all lesson plans by grade and week →</a></p>
 </section>
-<p class="more-ways">More ways to prepare</p>
+<p class="more-ways">Teaching tools</p>
 <section class="start" aria-label="More ways to prepare">
-<a class="startcard main" href="./classroom-tools.html"><b>✨ Get a ready-made lesson</b><span>Choose grade and competency → ILAW lesson plan, leveled worksheets and answer key. Mathematics (Grades 1–11), English (2–11), Science (3–11), Filipino (Grades 2–10), Araling Panlipunan (Grades 4–10), GMRC (Grades 1–6), Values Education (Grades 7–10), Makabansa (Grades 1–3), MAPEH (Grades 4–10), EPP (Grades 4–5), TLE (Grades 6–8), Mabisang Komunikasyon, Life and Career Skills and Pag-aaral ng Kasaysayan at Lipunang Pilipino (Grade 11), Language and Reading and Literacy (Grade 1). AI can write the steps for you.</span><em>Start in 3 steps →</em></a>
-<a class="startcard" href="./classroom-tools.html#weeklyPrep"><b>📅 Plan my whole week</b><span>One pack for a class: daily plans, worksheets and slides.</span><em>Open Weekly prep pack →</em></a> <a class="startcard" href="./classroom-tools.html#testPrep"><b>📝 Make a test with TOS</b><span>Quiz, summative test or term exam: Table of Specifications, test paper (Set A and B) and answer key, from the competencies you taught.</span><em>Open Test &amp; TOS maker →</em></a>
-<a class="startcard" href="./remarks.html"><b>🗒️ Report card remarks</b><span>A different remark for every learner in your class, in English or Filipino, in 2 minutes. Names stay on your device.</span><em>Write my remarks →</em></a>
-<a class="startcard" href="#settings"><b>✏️ Write my own lesson</b><span>Other subjects, Kindergarten, Senior High, or your own materials. Use the workspace below.</span><em>Go to the workspace ↓</em></a>
+<a class="startcard main" href="./classroom-tools.html"><b>Lesson planner</b><span>Choose a competency and adapt a prepared lesson with leveled activities.</span><em aria-hidden="true"></em></a>
+<a class="startcard" href="./classroom-tools.html#weeklyPrep"><b>Weekly prep pack</b><span>Collect daily plans, worksheets and slides for one class.</span><em aria-hidden="true"></em></a> <a class="startcard" href="./classroom-tools.html#testPrep"><b>Test &amp; TOS maker</b><span>Build two test versions, a table of specifications and a key.</span><em aria-hidden="true"></em></a>
+<a class="startcard" href="./remarks.html"><b>Report card remarks</b><span>Draft feedback in English or Filipino. Names stay on this device.</span><em aria-hidden="true"></em></a>
+<a class="startcard" href="#settings"><b>Blank workspace</b><span>Write your own lesson with materials you already have.</span><em aria-hidden="true"></em></a>
 </section>
+<div data-share data-share-url="https://guroprep.com/" data-share-title="Share with a co-teacher"></div>
 <script>
 /* Quick start: grade -> subject -> straight to that grade's competency list in Classroom tools. No sign-up. */
 (function(){
@@ -72,7 +73,7 @@ fieldset{border:1px solid #d7dfd3;border-radius:8px;margin:0 0 14px;padding:10px
   var LABEL11={Mathematics:'General Mathematics',English:'Effective Communication',Science:'General Science'};
   var gBox=document.getElementById('qGrades'),sBox=document.getElementById('qSubjects'),sLbl=document.getElementById('qSubjLbl'),note=document.getElementById('qNote');
   function pick(g){
-    [].forEach.call(gBox.children,function(b){b.classList.toggle('on',b.dataset.g===String(g))});
+    [].forEach.call(gBox.children,function(b){b.classList.toggle('on',b.dataset.g===String(g));b.setAttribute('aria-pressed',String(b.dataset.g===String(g)))});
     sBox.innerHTML='';
     Object.keys(READY).forEach(function(subj){var r=READY[subj];if(g<r[0]||g>r[1])return;
       var a=document.createElement('a');a.className='qchip subj';
@@ -85,7 +86,7 @@ fieldset{border:1px solid #d7dfd3;border-radius:8px;margin:0 0 14px;padding:10px
     note.textContent='Next: this week\u2019s lesson is marked for you (DepEd calendar). Tap your competency and press "Prepare lesson". You can download a Word file or PDF.';
     if(window.innerWidth<740)sLbl.scrollIntoView({behavior:'smooth',block:'start'});
   }
-  for(var g=1;g<=11;g++)(function(g){var b=document.createElement('button');b.type='button';b.className='qchip';b.dataset.g=g;b.textContent='Grade '+g;b.onclick=function(){pick(g)};gBox.appendChild(b)})(g);
+  for(var g=1;g<=11;g++)(function(g){var b=document.createElement('button');b.type='button';b.className='qchip';b.dataset.g=g;b.textContent='Grade '+g;b.setAttribute('aria-pressed','false');b.onclick=function(){pick(g)};gBox.appendChild(b)})(g);
 })();
 </script>
 <p class="intro" style="margin-top:28px">Your lesson workspace: organize your teaching notes and prepare printable classroom materials.</p>
