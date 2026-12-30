@@ -24,8 +24,8 @@
   function send(type, place) { if (window.gpTrack) gpTrack(type, {detail: place}); }
   function card(place, pop) {
     var d = document.createElement('aside'); d.className = 'gpjob' + (pop ? ' pop' : ''); d.setAttribute('aria-label', 'Hiring: online English teachers');
-    d.innerHTML = '<div><small>💼 Hiring · Move Up Academy</small><b>' + (pop ? 'Earn ₱80–₱120 per 25-minute English class' : 'Teach English online: ₱80–₱120 per 25-minute class') + '</b><span>' +
-      (pop ? 'One-on-one, online from home, evenings and weekends, outside your school hours.' : 'Teach one-on-one from home, with learners in China in the same time zone. Many classes are in the evening and on weekends, outside your school hours. Lesson materials are provided.') +
+    d.innerHTML = '<div><small>💼 Hiring · Move Up Academy</small><b>' + (pop ? 'Teach English online: ₱80–₱180 per class' : 'Teach English online: ₱80–₱180 per class') + '</b><span>' +
+      (pop ? 'One-on-one, 25 or 40 minutes, from home. Evenings and weekends, outside your school hours.' : 'One-on-one classes of 25 or 40 minutes from home, with learners in China in the same time zone. Many classes are in the evening and on weekends, outside your school hours. Lesson materials are provided.') +
       '</span></div><a href="/careers.html?from=' + place + '">See the job and apply</a>' + (pop ? '<button type="button">Not now</button>' : '');
     return d;
   }
