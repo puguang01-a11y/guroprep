@@ -44,16 +44,38 @@
     else if ((at = document.querySelector('main'))) at.appendChild(d); else return;
     watch(d, PLACE);
   }
+  /* ---- "Join our Facebook group" (GuroPrep Teachers). One line on the main pages, and the small card after a download
+     takes turns with the hiring card: group first, hiring the next time, so a teacher never sees both at once. ---- */
+  var GROUP = 'https://www.facebook.com/groups/1133676079672084/';
+  css.textContent += '.gpgrp{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:16px 0;padding:12px 18px;border:1px solid #b9cfe8;border-radius:14px;background:#eff5fc;color:#17324d;font:15.5px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:left}.gpgrp span{flex:1 1 260px}.gpgrp a,.gpgrp a:visited,.gpjob.grp a,.gpjob.grp a:visited{display:inline-flex;align-items:center;min-height:44px;padding:8px 18px;border-radius:999px;background:#1557b0;color:#fff!important;font-weight:700;text-decoration:none!important}.gpjob.grp{border-color:#b9cfe8;border-left-color:#1557b0;background:#eff5fc}.gpjob.grp small{background:#d5e5f8;color:#123f7a}@media print{.gpgrp{display:none!important}}';
+  function groupLink(a, place) { a.href = GROUP; a.target = '_blank'; a.rel = 'noopener'; a.addEventListener('click', function () { keep('grp', Date.now()); send('group_click', place); }); }
+  function groupLine() {
+    if (navigator.onLine === false) return;
+    var d = document.createElement('div'); d.className = 'gpgrp';
+    d.innerHTML = '<span>👥 <b>GuroPrep Teachers</b> on Facebook: ask for help, share ideas and request features.</span><a>Join the group</a>';
+    groupLink(d.querySelector('a'), PLACE);
+    var at = document.querySelector('aside.gpjob:not(.pop)');
+    if (PLACE === 'home') at = document.querySelector('[data-share]') || at;
+    if (at) at.insertAdjacentElement('afterend', d);
+  }
+  function groupCard() {
+    var d = document.createElement('aside'); d.className = 'gpjob pop grp'; d.setAttribute('aria-label', 'GuroPrep Teachers Facebook group');
+    d.innerHTML = '<div><small>👥 Facebook group</small><b>Join GuroPrep Teachers</b><span>Ask for help, share ideas, and tell us what to add next. Free for all teachers.</span></div><a>Join the group</a><button type="button">Not now</button>';
+    groupLink(d.querySelector('a'), 'download'); return d;
+  }
   var open = null;
   window.gpJobAfterDownload = function () {
     var o = mem(), now = Date.now();
-    if (open || navigator.onLine === false || (o.no && now - o.no < 14 * DAY) || (o.go && now - o.go < 14 * DAY) || (o.pop && now - o.pop < DAY)) return;
+    if (open || navigator.onLine === false || (o.pop && now - o.pop < DAY)) return;
+    var jobOk = !(o.no && now - o.no < 14 * DAY) && !(o.go && now - o.go < 14 * DAY), grpOk = !o.grp && !(o.gno && now - o.gno < 30 * DAY);
+    if (!jobOk && !grpOk) return;
+    var grp = grpOk && (!jobOk || o.lastPop !== 'grp');
     setTimeout(function () {
-      if (open) return; keep('pop', Date.now()); open = card('download', true);
-      open.querySelector('button').onclick = function () { keep('no', Date.now()); open.remove(); open = null; };
-      document.body.appendChild(open); watch(open, 'download');
+      if (open) return; keep('pop', Date.now()); keep('lastPop', grp ? 'grp' : 'job'); open = grp ? groupCard() : card('download', true);
+      open.querySelector('button').onclick = function () { keep(grp ? 'gno' : 'no', Date.now()); open.remove(); open = null; };
+      document.body.appendChild(open); if (!grp) watch(open, 'download');
     }, 2500);
   };
   document.addEventListener('click', function (e) { var a = e.target && e.target.closest ? e.target.closest('a[href*="careers.html"]') : null; if (a) keep('go', Date.now()); });
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', inline); else inline();
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { inline(); groupLine(); }); else { inline(); groupLine(); }
 })();
