@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Teach English online with Move Up Academy · GuroPrep</title>
-<meta name="description" content="Filipino teachers: earn ₱80 to ₱180 per one-on-one online English class (25 or 40 minutes) with Move Up Academy, outside your school hours.">
+<meta name="description" content="Filipino teachers: earn ₱80 to ₱180 per one-on-one online English class (25 or 40 minutes), or ₱200 to ₱300 for IELTS and TOEFL classes, with Move Up Academy, outside your school hours.">
 <link rel="icon" href="./favicon.svg" type="image/svg+xml">
 <style>
 :root{font-family:system-ui,sans-serif;color:#20352e;background:#f4f5ed;line-height:1.55}
@@ -27,6 +27,7 @@ button:disabled{opacity:.6;cursor:wait}
 .msg{margin-top:14px;padding:12px 14px;border-radius:10px;display:none}.msg.ok{display:block;background:#e3f3ea;border:1px solid #a9d6bb}.msg.err{display:block;background:#fdecea;border:1px solid #f1b8b2}
 .trap{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 .pay{border-left:6px solid #e0a526;background:#fffaeb;border-color:#e3c77a}.rates{width:100%;border-collapse:collapse;margin:10px 0 14px;background:#fff}.rates th,.rates td{border:1px solid #e3c77a;padding:10px 12px;text-align:center}.rates th:first-child,.rates td:first-child{text-align:left}.rates th{background:#fbeec6;font-size:.92rem}.rates td+td{font-size:1.35rem;font-weight:700;color:#153d32;white-space:nowrap}
+h3{font-size:1.02rem;margin:14px 0 0}
 .go{display:inline-block;background:#1d745c;color:#fff;border-radius:12px;padding:12px 22px;font-weight:700;text-decoration:none;margin-top:6px}
 details{margin-top:18px;border:1px solid #d7dfd3;border-radius:12px;padding:12px 16px}summary{font-weight:700;cursor:pointer}
 footer{text-align:center;color:#456154;font-size:.9rem;padding:20px}a{color:#175f48}
@@ -40,13 +41,20 @@ footer{text-align:center;color:#456154;font-size:.9rem;padding:20px}a{color:#175
 <p>GuroPrep is made by the team behind <strong>Move Up Academy</strong>, an English school with a campus in Cebu and online learners in China. We are looking for Filipino teachers who enjoy teaching and want extra income from home.</p>
 
 <section class="pay">
-<h2>💰 Pay: ₱80 to ₱180 per class</h2>
+<h2>💰 Pay: ₱80 to ₱180 per class · IELTS and TOEFL: ₱200 to ₱300</h2>
+<h3>General English classes</h3>
 <table class="rates"><thead><tr><th>Your level</th><th>25 minutes</th><th>40 minutes</th></tr></thead><tbody>
 <tr><td>Starting rate</td><td>₱80</td><td>₱120</td></tr>
 <tr><td>1 year or more of teaching experience (school or online), or after 3 months of teaching with us</td><td>₱100</td><td>₱150</td></tr>
 <tr><td>When you reach our Excellent level</td><td>₱120</td><td>₱180</td></tr>
 </tbody></table>
-<p style="margin:0">Example: in one evening, 4 classes of 25 minutes = <strong>₱320 to ₱480</strong>, or 3 classes of 40 minutes = <strong>₱360 to ₱540</strong>. The number of classes depends on your free time and the open schedules.</p>
+<p style="margin:0">Example (general English): in one evening, 4 classes of 25 minutes = <strong>₱320 to ₱480</strong>, or 3 classes of 40 minutes = <strong>₱360 to ₱540</strong>. The number of classes depends on your free time and the open schedules.</p>
+<h3>IELTS and TOEFL classes (40 minutes)</h3>
+<table class="rates"><thead><tr><th>Your level</th><th>40 minutes</th></tr></thead><tbody>
+<tr><td>With experience in teaching IELTS or TOEFL (starting rate)</td><td>₱200</td></tr>
+<tr><td>IELTS classes, if you hold an IELTS certificate of 8.0 or higher</td><td>₱250</td></tr>
+<tr><td>Outstanding teachers, based on learners' ratings after real classes with us</td><td>₱300</td></tr>
+</tbody></table>
 <p class="hint" style="margin:8px 0 0">Your starting rate is confirmed after the interview and demo class.</p>
 <p style="margin:10px 0 0"><strong>Trial classes</strong> (a new learner's first class) are paid at <strong>half of your rate</strong>. If the learner enrolls, you also get a <strong>bonus equal to one full class</strong>. Example at the ₱80 rate: ₱40 for the trial, plus ₱80 if the learner enrolls.</p>
 <a class="go" href="#apply">Apply now</a>
@@ -68,6 +76,7 @@ footer{text-align:center;color:#456154;font-size:.9rem;padding:20px}a{color:#175
 <ul>
 <li>Clear, friendly spoken English and patience with learners</li>
 <li>Teaching experience (school or online) is a plus, but not required. Public and private school teaching counts as experience. New to teaching? You are welcome too: you begin at the starting rate and move up after 3 months.</li>
+<li><strong>IELTS and TOEFL teachers:</strong> experience in teaching IELTS or TOEFL. For the ₱250 IELTS rate, please have your certificate (8.0 or higher) ready to show at the interview.</li>
 <li>A computer or laptop, headset, and stable internet at home</li>
 </ul>
 </section>
@@ -84,6 +93,11 @@ footer{text-align:center;color:#456154;font-size:.9rem;padding:20px}a{color:#175
   <div class="row">
     <div><label for="email">Email *</label><input id="email" name="email" type="email" required maxlength="120" autocomplete="email"></div>
     <div><label for="mobile">Mobile number *</label><input id="mobile" name="mobile" required maxlength="20" inputmode="tel" placeholder="09XX XXX XXXX" autocomplete="tel"></div>
+  </div>
+  <div class="row">
+    <div><label for="courses">Classes you want to teach <span class="hint">(optional)</span></label>
+      <select id="courses" name="courses"><option value="">Choose one</option><option>General English</option><option>IELTS</option><option>TOEFL</option><option>IELTS and TOEFL</option><option>General English, IELTS and TOEFL</option></select></div>
+    <div><label for="testScore">Your IELTS or TOEFL score <span class="hint">(if you have one)</span></label><input id="testScore" name="testScore" maxlength="40" placeholder="e.g. IELTS 8.0 (2025)"></div>
   </div>
   <details><summary>Tell us more (optional, helps us find you a schedule faster)</summary>
   <div class="row">
