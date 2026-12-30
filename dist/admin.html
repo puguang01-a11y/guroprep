@@ -55,6 +55,10 @@ button.small{padding:5px 10px;font-size:.85rem;border-radius:8px}
 </section>
 
 <div id="app">
+  <section class="card" id="aiCard"><h2>🤖 AI status · AI 状态</h2>
+    <div id="aiStatus" class="muted">…</div>
+    <p style="margin:10px 0 0"><button id="aiTest">Test AI now · 立即测试</button></p></section>
+
   <div class="kpis" id="kpis"></div>
 
   <section class="card" id="devices"><h2>🎯 Teachers' devices this month (December goal)</h2>
@@ -161,7 +165,7 @@ button.small{padding:5px 10px;font-size:.85rem;border-radius:8px}
     var max = Math.max.apply(null, s.topSubjects.map(function(x){ return x.lessons; }).concat([1]));
     table('subjects', [['name','Grade · subject'],['lessons','Lessons',1],['bar','',0,function(r){ return '<div class="bar" style="width:' + Math.round(240 * r.lessons / max) + 'px"></div>'; }]], s.topSubjects);
     $('appCount').textContent = a.applications.length + ' application(s)';
-    loadLearning(); loadFeedback();
+    loadAi(); loadLearning(); loadFeedback();
     table('apps', [['submitted','Date',0,function(r){ return esc(String(r.submitted).slice(0, 10)); }],['name','Name'],['email','Email'],['mobile','Mobile'],['location','Location'],['currentWork','Current work'],['onlineExperience','Online exp.'],['availability','Availability'],['equipment','Equipment'],['internet','Internet']], a.applications);
   }
   var FB = [], FBT = {problem: '⚠️ Problem', suggestion: '💡 Suggestion', feature: '➕ New feature', other: '💬 Other'};
@@ -250,6 +254,35 @@ button.small{padding:5px 10px;font-size:.85rem;border-radius:8px}
       };
     } catch (e) { $('rulesMsg').textContent = e.message; }
   };
+  var AI_FIX = {
+    quota: ['No OpenAI credit left, or the monthly limit was reached', '余额用完或到了每月上限：到 OpenAI 后台的 Billing 充值，或提高 Limits。'],
+    key: ['OpenAI refused the key', 'API key 无效或没有权限：在 OpenAI 后台新建一个 key，写进服务器的 ai.env，再重启服务。'],
+    model: ['The model is not available to this account', '这个账号用不了当前模型：检查 ai.env 里的 OPENAI_MODEL，以及 OpenAI 项目允许的模型。'],
+    region: ['OpenAI does not serve the server\'s location', 'OpenAI 不支持服务器所在的地区。'],
+    busy: ['Too many requests at once', '请求太密集，过一两分钟再试；经常出现就要提高 OpenAI 的用量等级。'],
+    request: ['OpenAI did not accept the request settings', '请求参数不被接受：把下面的英文错误发给开发人员。'],
+    openai: ['OpenAI has a problem on its side', 'OpenAI 那边出故障，稍后再试。'],
+    timeout: ['OpenAI did not answer in time', 'OpenAI 超时没有回应：稍后再试；一直这样就检查服务器网络。'],
+    network: ['The server cannot reach OpenAI', '服务器连不上 OpenAI：检查服务器的网络。'],
+    format: ['The answer came back incomplete', 'AI 返回的内容不完整：偶尔一次没关系，经常出现就告诉开发人员。'],
+    other: ['Unknown error', '未知错误：把下面的英文错误发给开发人员。']
+  };
+  function when(t){ return t ? new Date(t).toLocaleString('en-GB', {timeZone: 'Asia/Manila', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit'}) + ' (Manila)' : ''; }
+  function drawAi(h){
+    var head, f = h.last && (AI_FIX[h.last.reason] || AI_FIX.other), bad = !h.keySet || h.failsInRow > 0;
+    if (!h.keySet) head = '🔴 <b>No OpenAI key on the server.</b> 服务器上没有 OpenAI key。';
+    else if (h.failsInRow > 0) head = (h.failsInRow > 1 ? '🔴' : '🟠') + ' <b>AI failed ' + esc(h.failsInRow) + ' time(s) in a row: ' + esc(f[0]) + '.</b><br>' + esc(f[1]) + '<br><span class="muted">' + esc(when(h.last.at)) + ' · ' + esc(h.last.detail) + '</span>';
+    else if (h.lastOk) head = '🟢 <b>AI works.</b> AI 正常。Last success: ' + esc(when(h.lastOk));
+    else head = '⚪ Not used since the service last started. 服务启动后还没用过，点下面的按钮测试。';
+    $('aiStatus').innerHTML = head + '<br><span class="muted">Model: ' + esc(h.model) + (h.setModel && h.setModel !== h.model ? ' (ai.env still says ' + esc(h.setModel) + ', which OpenAI removes on 14 Jan 2027; replaced automatically)' : '') + '</span>';
+    $('aiStatus').className = ''; $('aiCard').style.borderColor = bad ? '#b3261e' : ''; document.title = (bad ? '🔴 ' : '') + 'GuroPrep admin';
+  }
+  async function loadAi(){ try { drawAi(await (await api('ai-health')).json()); } catch (e) { $('aiStatus').textContent = 'Update the server to see this (sudo systemctl restart guroprep-ai).'; } }
+  $('aiTest').onclick = async function(){
+    this.disabled = true; $('aiStatus').textContent = 'Testing… 测试中…';
+    try { drawAi(await post('ai-test')); } catch (e) { $('aiStatus').textContent = e.message; }
+    this.disabled = false;
+  };
   function drawFunnel(s){
     var f = s.funnel7 || {}, v = f.visitors || 0;
     var step = function(label, n, note){ var w = v ? Math.max(2, Math.round(100 * n / v)) : 0;
@@ -259,7 +292,7 @@ button.small{padding:5px 10px;font-size:.85rem;border-radius:8px}
     var d7 = s.days.slice(0, 7), sum = function(k){ return d7.reduce(function(t, d){ return t + (d[k] || 0); }, 0); };
     var opens = sum('aiOpens'), made = sum('aiMade'), errs = sum('aiErrors'), off = sum('aiOff');
     var msg;
-    if (errs > 0 && made === 0) msg = '🔴 The server tried to write AI drafts but every attempt failed (' + errs + ' errors). Check the OpenAI key and credit, then run: sudo journalctl -u guroprep-ai -n 50';
+    if (errs > 0 && made === 0) msg = '🔴 The server tried to write AI drafts but every attempt failed (' + errs + ' errors). See AI status at the top of this page and press Test AI now.';
     else if (off > 0) msg = '🔴 Teachers saw "AI drafting is not available" ' + off + ' times. The OpenAI key is missing on the server or the AI service is not running.';
     else if (errs > 0) msg = '🟠 AI works, but ' + errs + ' of ' + (made + errs) + ' attempts failed this week. Check the logs if this keeps happening.';
     else if (made > 0) msg = '🟢 AI works: ' + made + ' drafts made this week (AI box opened ' + opens + ' times).';
