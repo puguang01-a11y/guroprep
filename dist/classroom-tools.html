@@ -143,7 +143,7 @@ footer{font-size:12px;color:var(--muted);margin-top:24px}
 <div class="wrap">
   <header class="top">
     <h1>GuroPrep</h1><span class="by">by GuroWorks · Prepare your next lesson</span>
-    <a class="btn small ghost" href="#weeklyPrep">Weekly prep pack</a> <a class="btn small ghost" href="#testPrep">Test &amp; TOS</a> <a class="btn small ghost" href="./remarks.html">Report card remarks</a> <a style="color:inherit" href="./index.html">Lesson workspace</a> <a style="color:inherit" href="./careers.html">Teach online</a>
+    <a class="btn small ghost" href="#weeklyPrep">Weekly prep pack</a> <a class="btn small ghost" href="#testPrep">Test &amp; TOS</a> <a class="btn small ghost" href="#wordPrep">Word games</a> <a class="btn small ghost" href="./remarks.html">Report card remarks</a> <a style="color:inherit" href="./index.html">Lesson workspace</a> <a style="color:inherit" href="./careers.html">Teach online</a>
   </header>
 
   <details class="card whatsnew">
@@ -249,6 +249,10 @@ footer{font-size:12px;color:var(--muted);margin-top:24px}
   <details class="card" id="testPrep">
     <summary><strong>📝 Test &amp; TOS maker</strong> <span class="note">· quiz, summative test or term exam with a Table of Specifications and answer key (tap to open)</span></summary>
     <div id="tpBody"><p class="note">Loading…</p></div>
+  </details>
+  <details class="card" id="wordPrep">
+    <summary><strong>🧩 Word search &amp; crossword maker</strong> <span class="note">· printable word games from your lesson, with answer key (tap to open)</span></summary>
+    <div id="wgBody"><p class="note">Loading…</p></div>
   </details>
   <div id="schoolHold"></div>
 
@@ -6027,7 +6031,7 @@ const csvq=v=>'"'+String(v).replace(/"/g,'""')+'"';
 /* ---------- Flow ---------- */
 function jumpUI(){const j=$('#jumpDl'),s2=$('#step2'),s3=$('#step3');if(!j||s2.classList.contains('hidden')){j&&j.classList.add('hidden');return}
   const r2=s2.getBoundingClientRect(),r3=s3.getBoundingClientRect(),h=window.innerHeight;j.classList.toggle('hidden',!(r2.top<h*0.6&&r3.top>h-40))}
-function openWeekly(){const h=location.hash;if(h==='#weeklyPrep'||h==='#testPrep'){const w=$(h);if(w){w.open=true;w.scrollIntoView()}}else if(h==='#mySchool')showSchoolForm()}
+function openWeekly(){const h=location.hash;if(h==='#weeklyPrep'||h==='#testPrep'||h==='#wordPrep'){const w=$(h);if(w){w.open=true;w.scrollIntoView()}}else if(h==='#mySchool')showSchoolForm()}
 /* My school details live above the lesson plan. Before a lesson is open (link from the home page or the Test & TOS maker) the form is shown under step 1, and goes back when a lesson opens. */
 function showSchoolForm(){const det=$('#mySchool'),hold=$('#schoolHold'),s2=$('#step2');if(!det)return;
   if(s2&&s2.classList.contains('hidden')&&hold&&det.parentNode!==hold){hold.classList.add('card');hold.appendChild(det)}
@@ -6079,5 +6083,6 @@ document.addEventListener('DOMContentLoaded',()=>{
 <script src="./weekly-prep.js"></script>
 <script src="./science-extra.js"></script>
 <script src="./test-builder.js"></script>
+<script src="./word-games.js"></script>
 </body>
 </html>
