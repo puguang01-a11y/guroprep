@@ -73,6 +73,7 @@
     if (extra) for (var k in extra) d[k] = extra[k];
     send(d);
     countUse(type);
+    if (type === 'download' && window.gpJobAfterDownload) gpJobAfterDownload();
   };
   var page = document.documentElement.getAttribute('data-page') ||
     (location.pathname.replace(/^.*\//, '').replace(/\.html$/, '') || 'home');
@@ -94,9 +95,10 @@
   }
   send({type: 'view', page: page, src: source()});
   /* Anonymous feedback button on every page (see feedback.js). */
-  if (location.protocol !== 'file:' && !window.gpFeedbackLoaded) { var fb = document.createElement('script'); fb.src = '/feedback.js'; fb.defer = true; document.head.appendChild(fb); }
+  if (location.protocol !== 'file:' && !window.gpFeedbackLoaded) { var fb = document.createElement('script'); fb.src = '/feedback.js'; fb.defer = true; document.head.appendChild(fb);
+    var jb = document.createElement('script'); jb.src = '/job-card.js'; jb.defer = true; document.head.appendChild(jb); }   /* hiring card, see job-card.js */
   document.addEventListener('click', function (e) {
     var a = e.target && e.target.closest ? e.target.closest('a[href*="careers.html"]') : null;
-    if (a && page !== 'careers') send({type: 'apply_click'});
+    if (a && page !== 'careers') { var from = /[?&]from=([a-z]+)/.exec(a.getAttribute('href')); send({type: 'apply_click', detail: from ? from[1] : 'text'}); }
   });
 })();

@@ -295,7 +295,9 @@ const DEV_EVENTS = ['dev_new', 'dev_month', 'dev_steady', 'dev_back'];
 // Where a visitor came from (first page of the day only): track.js sends one of these words, never the full address.
 const SOURCES = new Set(['facebook', 'messenger', 'google', 'search', 'viber', 'direct', 'other']);
 const SHARES_PER_VISITOR = 3; // one teacher tapping Share many times counts at most 3 times a day
-const EVENTS = new Set(['quick_start', 'offline_ready', 'share', 'ai_open', 'ai_fail', 'ai_banner', 'lesson_prepared', 'download', 'ai_draft', 'weekly_pack', 'test_made', 'game_made', 'items_analyzed', 'remarks_made', 'workspace_prepare', 'apply_click', 'apply_submit', ...DEV_EVENTS]);
+const EVENTS = new Set(['quick_start', 'offline_ready', 'share', 'ai_open', 'ai_fail', 'ai_banner', 'lesson_prepared', 'download', 'ai_draft', 'weekly_pack', 'test_made', 'game_made', 'items_analyzed', 'remarks_made', 'workspace_prepare', 'job_view', 'apply_click', 'apply_submit', ...DEV_EVENTS]);
+// Where the Move Up Academy hiring card or link was seen and clicked (job-card.js, menu links).
+const JOB_PLACES = ['home', 'tools', 'lesson', 'remarks', 'download', 'menu', 'text'];
 function recordEvent(ip, ua, b) {
   const d = today(); if (d !== evDay) { evDay = d; evByIp.clear(); }
   const n = (evByIp.get(ip) || 0) + 1; evByIp.set(ip, n); if (n > 400) return;
@@ -325,6 +327,7 @@ function recordEvent(ip, ua, b) {
     }
     const key = type === 'download' ? 'download:' + str(b.detail, 20) : type === 'ai_fail' ? 'ai_fail:' + (b.detail === 'off' ? 'off' : 'error') : type;
     rec.events[key] = (rec.events[key] || 0) + 1;
+    if (type === 'job_view' || type === 'apply_click') { const j = type + '@' + (JOB_PLACES.includes(b.detail) ? b.detail : 'text'); rec.events[j] = (rec.events[j] || 0) + 1; }
     if (type === 'lesson_prepared' || type === 'workspace_prepare' || type === 'ai_draft' || type === 'download' || type === 'test_made' || type === 'game_made' || type === 'items_analyzed' || type === 'remarks_made') {
       if (!rec.active.includes(h)) rec.active.push(h);
       if (!rec.visitors.includes(h)) rec.visitors.push(h);
@@ -349,7 +352,7 @@ function summary() {
       aiOpens: e.ai_open || 0, aiBanner: e.ai_banner || 0, aiMade: e.ai_ok || 0, aiErrors: (e.ai_err || 0), aiPageFails: fails.reduce((a, [, v]) => a + v, 0), aiOff: e['ai_fail:off'] || 0,
       sharers: Object.keys(r.shareBy || {}).length,
       lessons: (e.lesson_prepared || 0) + (e.workspace_prepare || 0), aiDrafts: e.ai_draft || 0, downloads,
-      weeklyPacks: e.weekly_pack || 0, tests: e.test_made || 0, games: e.game_made || 0, analyses: e.items_analyzed || 0, offline: e.offline_ready || 0, remarkClasses: e.remarks_made || 0, remarks: e.rm_ok || 0, quickStarts: e.quick_start || 0, shares: e.share || 0, applyClicks: e.apply_click || 0, applications: e.apply_submit || 0};
+      weeklyPacks: e.weekly_pack || 0, tests: e.test_made || 0, games: e.game_made || 0, analyses: e.items_analyzed || 0, offline: e.offline_ready || 0, remarkClasses: e.remarks_made || 0, remarks: e.rm_ok || 0, quickStarts: e.quick_start || 0, shares: e.share || 0, jobViews: e.job_view || 0, applyClicks: e.apply_click || 0, applications: e.apply_submit || 0};
   });
   const weeks = {};
   for (const d of days) {
@@ -382,7 +385,8 @@ function summary() {
   }
   const devices = {since: stats.deviceSince, goal: {month: '2026-12', tried: 300, steady: 60},
     months: Object.values(devMonths).sort((a, b) => (a.month < b.month ? 1 : -1)).slice(0, 4)};
-  return {generated: new Date().toISOString(), days: last, weekly, topSubjects, pages30: pages, sources30: sources, landing30: landing, funnel7: f7, applicationsTotal: readApps().length, devices};
+  const jobs = JOB_PLACES.map(p => { const o = {place: p, views: 0, clicks: 0}; for (const d of days.slice(-30)) { const e = stats.days[d].events; o.views += e['job_view@' + p] || 0; o.clicks += e['apply_click@' + p] || 0; } return o; });
+  return {generated: new Date().toISOString(), jobs, days: last, weekly, topSubjects, pages30: pages, sources30: sources, landing30: landing, funnel7: f7, applicationsTotal: readApps().length, devices};
 }
 
 /* ---------------- AI learning loop ---------------- */

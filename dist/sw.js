@@ -10,7 +10,7 @@
 const OFF = false;
 const CACHE = 'guroprep-offline-v1';
 const PAGES = ['/classroom-tools.html', '/index.html', '/remarks.html', '/offline.html'];
-const EXTRA = ['/feedback.js', '/office-export.js', '/manifest.json', '/vendor/fonts/gp-sans-regular.ttf', '/vendor/fonts/gp-sans-bold.ttf', '/vendor/fonts/gp-sans-italic.ttf'];
+const EXTRA = ['/feedback.js', '/job-card.js', '/office-export.js', '/manifest.json', '/vendor/fonts/gp-sans-regular.ttf', '/vendor/fonts/gp-sans-bold.ttf', '/vendor/fonts/gp-sans-italic.ttf'];
 const DAY = 864e5, WAIT = 12000;
 const savedClients = new Set();          /* pages opened from the saved copy: their scripts come from the copy too */
 
