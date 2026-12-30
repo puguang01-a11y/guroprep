@@ -58,6 +58,8 @@
   function hash(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0) % 1e9; }
   /* Items of one competency and level, distinct, without items that need something not printed.
      One reading text per competency: pid fixes it (null = take the first one found). */
+  /* Same question and same answer with the choices in another order = the same item. */
+  function same(c, it, q) { if (it.p && it.p.alt) return q; let a = ''; try { a = String((itemAns(c, it) || {}).a || ''); } catch (e) {} return q.replace(/\s*\(a\)[\s\S]*$/, '') + '\u0002' + a.replace(/^\([a-z]\)\s*/, ''); }
   function pool(c, lv, seed, pid) {
     let its = [];
     try { its = makeItems(c, lv, 30, (seed + hash(c.id + lv)) % 1e9); } catch (e) { its = []; }
@@ -66,10 +68,10 @@
       let q = ''; try { q = itemText(c, it); } catch (e) { continue; }
       if (!q || NEEDS_MORE.test(q) || (it.p && it.p.hands)) continue;
       if (it.p && it.p.alt) q = q.replace(/  \(a\)[\s\S]*$/, '') + '\u0001' + it.p.alt;   /* figure items: same words, different figure (options left out) */
-      if (seen.has(q)) continue;
+      const id = same(c, it, q); if (seen.has(id)) continue;
       const ip = it.p && it.p.pid;
       if (ip) { if (typeof PASS === 'undefined' || !PASS.find(x => x.id === ip)) continue; if (pid && ip !== pid) continue; pid = pid || ip; }
-      seen.add(q); out.push({p: it.p, q});
+      seen.add(id); out.push({p: it.p, q, id});
     }
     return {items: out, pid: pid || null};
   }
@@ -83,16 +85,16 @@
       LV.forEach(l => {
         const k = pt.k[l]; if (!k) return;
         let src = P[l].concat(P2 ? P2[l] : []);
-        const fresh = src.filter(x => !seen.has(x.q) && !(avoid && avoid.has(x.q))), old = src.filter(x => !seen.has(x.q) && avoid && avoid.has(x.q));
-        const take = []; const add = x => { if (take.length < k && !seen.has(x.q)) { take.push(x); seen.add(x.q); } };
+        const fresh = src.filter(x => !seen.has(x.id) && !(avoid && avoid.has(x.id))), old = src.filter(x => !seen.has(x.id) && avoid && avoid.has(x.id));
+        const take = []; const add = x => { if (take.length < k && !seen.has(x.id)) { take.push(x); seen.add(x.id); } };
         fresh.forEach(add); old.forEach(add);
-        if (take.length < k && backup) backup.filter(it => it.cid === pt.cid && it.lv === l).forEach(it => { try { const q = itemText(c, it); add({p: it.p, q: it.p && it.p.alt ? q.replace(/  \(a\)[\s\S]*$/, '') + '\u0001' + it.p.alt : q}); } catch (e) {} });
+        if (take.length < k && backup) backup.filter(it => it.cid === pt.cid && it.lv === l).forEach(it => { try { const q0 = itemText(c, it), q = it.p && it.p.alt ? q0.replace(/  \(a\)[\s\S]*$/, '') + '\u0001' + it.p.alt : q0; add({p: it.p, q, id: same(c, it, q)}); } catch (e) {} });
         take.forEach(x => out.push({cid: pt.cid, lv: l, p: x.p}));
       });
     });
     return out;
   }
-  const texts = list => new Set(list.map(it => { try { const q = itemText(comp(it.cid), it); return it.p && it.p.alt ? q.replace(/  \(a\)[\s\S]*$/, '') + '\u0001' + it.p.alt : q; } catch (e) { return ''; } }));
+  const texts = list => new Set(list.map(it => { try { const c = comp(it.cid), q = itemText(c, it); return same(c, it, it.p && it.p.alt ? q.replace(/  \(a\)[\s\S]*$/, '') + '\u0001' + it.p.alt : q); } catch (e) { return ''; } }));
   /* The counts per competency and level that a set actually has (Set B and new items follow Set A). */
   function countsOf(T) { return T.parts.map(pt => { const k = {F: 0, C: 0, E: 0}; T.items.A.forEach(it => { if (it.cid === pt.cid) k[it.lv]++; }); return Object.assign({}, pt, {k}); }); }
   function makeSets(T, seed) {
@@ -160,7 +162,7 @@
   function swap(set, idx) {
     const T = st.test, it = T.items[set][idx], c = comp(it.cid); if (!c) return;
     const have = texts(T.items[set]), pt = T.parts.find(p => p.cid === it.cid);
-    const cand = pool(c, it.lv, (Date.now() % 1e9) | 0, pt && pt.pid).items.filter(x => !have.has(x.q));
+    const cand = pool(c, it.lv, (Date.now() % 1e9) | 0, pt && pt.pid).items.filter(x => !have.has(x.id));
     if (!cand.length) { toast('No other item of this kind. Edit it in the Word file.'); return; }
     T.items[set][idx] = {cid: it.cid, lv: it.lv, p: cand[0].p}; persist(); render();
   }
@@ -274,11 +276,13 @@
     }
     out.innerHTML = `<div class="tabs" role="tablist">${tabs}</div>${body}
       <div class="tp-dl"><button type="button" class="btn" data-dl="docx">⬇ Word: TOS, test and answer key</button> <button type="button" class="btn ghost" data-dl="paper">⬇ PDF: test paper</button> <button type="button" class="btn ghost" data-dl="teacher">⬇ PDF: TOS and answer key</button> <button type="button" class="btn small ghost" id="tpAgain">↻ New items, same TOS</button></div>
+      <p class="hint" id="tpAfter" hidden>📊 <b>Saved for after the test.</b> When you have checked the papers, come back to <button type="button" class="linkbtn" id="tpItems">Item analysis &amp; MPS</button>: type how many got each item right and see what to reteach. Use the same phone or computer.</p>
       <p class="note">Name, school and "Prepared by / Checked by" come from <a href="#mySchool" data-school>My school details</a> (saved on this device only).</p>`;
     out.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { view = b.dataset.v; renderOut(); });
     out.querySelectorAll('[data-swap]').forEach(b => b.onclick = () => swap(view, +b.dataset.swap));
     out.querySelectorAll('[data-dl]').forEach(b => b.onclick = () => download(b.dataset.dl));
     out.querySelector('[data-school]').onclick = e => { e.preventDefault(); if (typeof showSchoolForm === 'function') showSchoolForm(); };
+    $t('#tpItems').onclick = () => { if (window.gpItems) gpItems.open(gpItems.remember(st.test)); };
     $t('#tpAgain').onclick = () => {
       const T2 = st.test, before = T2.parts.map(p => LV.map(l => p.k[l]).join()).join('|');
       T2.sets = Object.keys(T2.items).length; makeSets(T2, (Date.now() % 1e9) | 0);
@@ -373,6 +377,7 @@
         });
       });
     }
+    if (what === 'practice') { newSection(); put(W.key, 13, 'bold'); y += 4; paper(T, 'A').forEach(p => p.rows.forEach(r => put(`${r.n}.  ${r.a}`, 10.5, 'normal', {before: 2}))); }
     return pdfStamp(doc).output('blob');
   }
   function fileBase(T) { return `G${T.g}-${T.subj}-Term${T.t}-${T.title}`.replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 70); }
@@ -380,6 +385,7 @@
   async function download(kind) {
     const T = st.test; if (!T) return;
     window.gpTrack && gpTrack('download', {detail: 'test-' + kind});
+    if (window.gpItems) { gpItems.remember(T); const n = $t('#tpAfter'); if (n) n.hidden = false; }
     try {
       if (kind === 'docx') { const b = await docx(T); if (b) giveFile(fileBase(T) + '.docx', b); return; }
       if (window.GP_PDF) await GP_PDF.load();
@@ -398,6 +404,20 @@
     const s1 = $t('#step1'); if (s1) { s1.addEventListener('click', later); s1.addEventListener('change', later); }
     if (d.open) render();
   }
-  window.gpTestBuilder = {render, allocate, tos: () => st.test && tos(st.test)};
+  /* Practice sheet for the competencies to reteach (called by item-analysis.js): easier items first, none from the last test, key on its own page. */
+  function practicePdf(o) {
+    const J = pdfLib(); if (!J) return null;
+    const used = new Set(); if (st.test) Object.keys(st.test.items).forEach(k => texts(st.test.items[k]).forEach(q => used.add(q)));
+    const seed = (Date.now() % 1e9) | 0, parts = [], items = [];
+    o.cids.forEach(cid => {
+      const c = comp(cid); if (!c) return; const r = pools(c, seed, null), got = [], add = (l, n) => { for (const fresh of [true, false]) for (const x of r.pools[l]) { if (n <= 0) return; if (used.has(x.id) === fresh || got.some(y => y.id === x.id)) continue; got.push({id: x.id, cid, lv: l, p: x.p}); n--; } };
+      const f = Math.ceil(o.per * .6); add('F', f); add('C', o.per - got.length); if (got.length < o.per) add('F', o.per - got.length);
+      if (got.length) { parts.push({cid, d: 1, pid: r.pid, k: {}}); got.forEach(x => items.push({cid, lv: x.lv, p: x.p})); }
+    });
+    if (!items.length) return null;
+    const c0 = comp(parts[0].cid);
+    return pdf({g: o.g, subj: o.subj, t: o.t, title: filOf(c0) ? 'Karagdagang Pagsasanay' : 'Reteaching Practice', items: {A: items}, parts}, 'practice');
+  }
+  window.gpTestBuilder = {render, practicePdf, allocate, tos: () => st.test && tos(st.test)};
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
