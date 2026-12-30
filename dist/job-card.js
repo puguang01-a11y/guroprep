@@ -25,7 +25,7 @@
   function card(place, pop) {
     var d = document.createElement('aside'); d.className = 'gpjob' + (pop ? ' pop' : ''); d.setAttribute('aria-label', 'Hiring: online English teachers');
     d.innerHTML = '<div><small>💼 Hiring · Move Up Academy</small><b>' + (pop ? 'Teach English online: ₱80–₱180 per class' : 'Teach English online: ₱80–₱180 per class') + '</b><span>' +
-      (pop ? 'One-on-one, 25 or 40 minutes, from home. Evenings and weekends, outside your school hours.' : 'One-on-one classes of 25 or 40 minutes from home, with learners in China in the same time zone. Many classes are in the evening and on weekends, outside your school hours. Lesson materials are provided.') +
+      (pop ? 'One-on-one, 25 or 40 minutes, from home. Evenings and weekends, outside your school hours. <strong>IELTS/TOEFL: ₱200–₱300.</strong>' : 'One-on-one classes of 25 or 40 minutes from home, with learners in China in the same time zone. Many classes are in the evening and on weekends, outside your school hours. Lesson materials are provided. <strong>IELTS and TOEFL teachers: ₱200–₱300 per 40-minute class.</strong>') +
       '</span></div><a href="/careers.html?from=' + place + '">See the job and apply</a>' + (pop ? '<button type="button">Not now</button>' : '');
     return d;
   }
