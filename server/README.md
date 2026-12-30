@@ -13,6 +13,8 @@ One small service (`guroprep-ai`) that does four things:
 
 6. **Report card remarks** (`remarks.html` → `/api/ai/remarks`). The page sends at most 15 learners per request, with only fixed keys (level, strengths, things to work on) and an optional short note; learners' names stay in the browser and the AI writes `[NAME]`. Nothing is saved except the day's count (`rm_ok`, shown as "AI remarks" in admin.html; "Remark lists" counts classes finished on the page, with or without AI). Separate daily limits, counted in learners: `REMARKS_PER_TEACHER` (default 200), `REMARKS_PER_NETWORK` (5 × that), `REMARKS_TOTAL` (6000). "Write without AI" uses a phrase bank in the page and needs no server.
 
+7. **AI status (December 2026).** The card at the top of admin.html shows the model in use, the last success, and, if AI is failing, the reason (credit, key, model, network…) and how to fix it. *Test AI now* sends one tiny real request to OpenAI. The status is kept in memory only (no teacher text) and starts empty after a restart. All OpenAI calls go through `callAI()` in `ai-server.js`.
+
 4. **AI learning loop.** The OpenAI model does not learn by itself, so GuroPrep does the learning:
    every AI draft is saved, teachers rate it (👍 / 👎 + reason), and downloads and the teacher's final edited steps are recorded.
    Each draft gets a score (👍 +2 · downloaded +1 · edited and kept +3 · 👎 −3 · removed −2). Drafts with score 3 or more become
@@ -31,7 +33,7 @@ See everything at **https://guroprep.com/admin.html** (needs `ADMIN_KEY`). Data 
 | Setting | Default | Meaning |
 |---|---|---|
 | `OPENAI_API_KEY` | (empty) | OpenAI key for GuroPrep |
-| `OPENAI_MODEL` | `gpt-4.1-mini` | Model used for drafts |
+| `OPENAI_MODEL` | `gpt-6-luna` | Model used for drafts. OpenAI removes GPT-4o and GPT-4.1 models on 14 January 2027, so if this still names one of them the server uses `gpt-6-luna` instead. |
 | `DAILY_LIMIT_PER_TEACHER` | `20` | Drafts per teacher per day (Philippine time). A teacher is one browser on one internet connection: the page sends an anonymous random id, so teachers who share school Wi-Fi each get their own drafts. The older name `DAILY_LIMIT_PER_IP` still works. |
 | `DAILY_LIMIT_PER_NETWORK` | 5 × the teacher limit | Drafts for one internet connection in total, so clearing the browser cannot give unlimited drafts |
 | `DAILY_LIMIT_TOTAL` | `500` | Drafts for the whole site per day |
