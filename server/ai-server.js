@@ -555,7 +555,8 @@ loadLearn();
 /* ---------------- Teacher applications ---------------- */
 const APPLY_FIELDS = {
   name: 100, email: 120, mobile: 30, location: 100, currentWork: 60, school: 120, subjects: 120, yearsTeaching: 10,
-  onlineExperience: 20, onlineYears: 10, availability: 200, internet: 60, equipment: 120, facebook: 120, about: 1200
+  onlineExperience: 20, onlineYears: 10, availability: 200, internet: 60, equipment: 120, facebook: 120, about: 1200,
+  courses: 60, testScore: 40
 };
 const applyByIp = new Map(); let applyDay = '';
 function readApps() {

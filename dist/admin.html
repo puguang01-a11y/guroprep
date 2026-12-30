@@ -169,7 +169,7 @@ button.small{padding:5px 10px;font-size:.85rem;border-radius:8px}
     table('subjects', [['name','Grade · subject'],['lessons','Lessons',1],['bar','',0,function(r){ return '<div class="bar" style="width:' + Math.round(240 * r.lessons / max) + 'px"></div>'; }]], s.topSubjects);
     $('appCount').textContent = a.applications.length + ' application(s)';
     loadAi(); loadLearning(); loadFeedback();
-    table('apps', [['submitted','Date',0,function(r){ return esc(String(r.submitted).slice(0, 10)); }],['name','Name'],['email','Email'],['mobile','Mobile'],['location','Location'],['currentWork','Current work'],['onlineExperience','Online exp.'],['availability','Availability'],['equipment','Equipment'],['internet','Internet']], a.applications);
+    table('apps', [['submitted','Date',0,function(r){ return esc(String(r.submitted).slice(0, 10)); }],['name','Name'],['email','Email'],['mobile','Mobile'],['location','Location'],['courses','Wants to teach'],['testScore','IELTS / TOEFL score'],['currentWork','Current work'],['onlineExperience','Online exp.'],['availability','Availability'],['equipment','Equipment'],['internet','Internet']], a.applications);
   }
   var FB = [], FBT = {problem: '⚠️ Problem', suggestion: '💡 Suggestion', feature: '➕ New feature', other: '💬 Other'};
   function drawFeedback(){
