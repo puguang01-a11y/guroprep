@@ -1,0 +1,59 @@
+/* Move Up Academy hiring card (loaded on every page by track.js, like feedback.js).
+   Places: "home" (between the grade picker and the tools), "tools" (end of Classroom tools), "lesson" (end of each Google lesson page),
+   "remarks" (end of the page) and "download" (small card after a file was downloaded).
+   Rules, so that it stays welcome: always marked "Hiring", one card per page, never on worksheets or in files,
+   the download card shows at most once a day, and "Not now" hides it for 14 days on this device. Hidden without internet.
+   Counted by place in admin.html: job_view (seen) and apply_click (clicked). Every sentence below is also on careers.html:
+   change both together. To switch the cards off, set ON = false. */
+(function () {
+  var ON = true, KEY = 'gpJob.v1', DAY = 864e5;
+  if (!ON || window.gpJobLoaded || location.protocol === 'file:') return; window.gpJobLoaded = true;
+  var page = document.documentElement.getAttribute('data-page') || (location.pathname.replace(/^.*\//, '').replace(/\.html$/, '') || 'home');
+  if (page === 'index') page = 'home';
+  var PLACE = {home: 'home', 'classroom-tools': 'tools', lesson: 'lesson', remarks: 'remarks'}[page]; if (!PLACE) return;
+  function mem() { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return {}; } }
+  function keep(k, v) { try { var o = mem(); o[k] = v; localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
+  var css = document.createElement('style');
+  css.textContent = '.gpjob{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;margin:22px 0;padding:18px 20px;border:1px solid #e3c77a;border-left:6px solid #e0a526;border-radius:14px;background:#fffaeb;color:#2b2a20;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:left}' +
+    '.gpjob>div{flex:1 1 300px}.gpjob small{display:inline-block;font-weight:700;font-size:.8rem;color:#6b4a00;background:#fbe7b2;border-radius:6px;padding:2px 8px;margin-bottom:5px}.gpjob b{display:block;font-size:1.12rem;line-height:1.3;margin-bottom:3px}.gpjob span{font-size:.95rem;color:#4d4a3a}' +
+    '.gpjob a,.gpjob a:visited{flex:0 0 auto;display:inline-flex;align-items:center;min-height:44px;padding:8px 20px;border-radius:999px;background:#1d5c49;color:#fff!important;font-weight:700;text-decoration:none!important}.gpjob a:hover{background:#174a3b}' +
+    '.gpjob button{border:0;background:none;color:#4d4a3a;font:inherit;font-size:.92rem;text-decoration:underline;cursor:pointer;min-height:44px;padding:0 8px}.gpjob :focus-visible{outline:3px solid #f2b705;outline-offset:2px}' +
+    '.gpjob.pop{position:fixed;right:16px;bottom:76px;z-index:8000;width:min(370px,calc(100vw - 32px));box-sizing:border-box;margin:0;box-shadow:0 10px 34px rgba(27,36,51,.28)}.gpjob.pop>div{flex-basis:100%}' +
+    '@media(max-width:520px){.gpjob.pop{padding:14px 16px}}@media print{.gpjob{display:none!important}}';
+  document.head.appendChild(css);
+  function send(type, place) { if (window.gpTrack) gpTrack(type, {detail: place}); }
+  function card(place, pop) {
+    var d = document.createElement('aside'); d.className = 'gpjob' + (pop ? ' pop' : ''); d.setAttribute('aria-label', 'Hiring: online English teachers');
+    d.innerHTML = '<div><small>💼 Hiring · Move Up Academy</small><b>' + (pop ? 'Like teaching English? Earn extra from home.' : 'Teach English online and earn extra from home') + '</b><span>' +
+      (pop ? 'One-on-one online classes, evenings and weekends, outside your school hours.' : 'One-on-one classes with learners in China, in the same time zone. Many are in the evening and on weekends, outside your school hours. Lesson materials are provided.') +
+      '</span></div><a href="/careers.html?from=' + place + '">See the job and apply</a>' + (pop ? '<button type="button">Not now</button>' : '');
+    return d;
+  }
+  /* "Seen" = at least half of the card was on the screen; once per place, device and day. */
+  function watch(d, place) {
+    function seen() { var t = Math.floor(Date.now() / DAY), o = mem(); if (o['v_' + place] === t) return; keep('v_' + place, t); send('job_view', place); }
+    if (!('IntersectionObserver' in window)) return seen();
+    var io = new IntersectionObserver(function (es) { if (es.some(function (e) { return e.isIntersecting; })) { io.disconnect(); seen(); } }, {threshold: .5}); io.observe(d);
+  }
+  function inline() {
+    if (navigator.onLine === false) return;
+    var d = card(PLACE), at;
+    if (PLACE === 'home' && (at = document.querySelector('.more-ways') || document.querySelector('section.start'))) at.insertAdjacentElement('beforebegin', d);
+    else if (PLACE === 'tools' && (at = document.querySelector('.wrap > footer'))) at.insertAdjacentElement('beforebegin', d);
+    else if (PLACE === 'lesson' && (at = document.querySelector('main .nav'))) at.insertAdjacentElement('beforebegin', d);
+    else if ((at = document.querySelector('main'))) at.appendChild(d); else return;
+    watch(d, PLACE);
+  }
+  var open = null;
+  window.gpJobAfterDownload = function () {
+    var o = mem(), now = Date.now();
+    if (open || navigator.onLine === false || (o.no && now - o.no < 14 * DAY) || (o.go && now - o.go < 14 * DAY) || (o.pop && now - o.pop < DAY)) return;
+    setTimeout(function () {
+      if (open) return; keep('pop', Date.now()); open = card('download', true);
+      open.querySelector('button').onclick = function () { keep('no', Date.now()); open.remove(); open = null; };
+      document.body.appendChild(open); watch(open, 'download');
+    }, 2500);
+  };
+  document.addEventListener('click', function (e) { var a = e.target && e.target.closest ? e.target.closest('a[href*="careers.html"]') : null; if (a) keep('go', Date.now()); });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', inline); else inline();
+})();
