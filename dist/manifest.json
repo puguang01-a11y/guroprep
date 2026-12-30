@@ -1,0 +1,16 @@
+{
+  "name": "GuroPrep",
+  "short_name": "GuroPrep",
+  "description": "Free lesson plans, tests and worksheets for Filipino teachers. Works without internet.",
+  "id": "/classroom-tools.html",
+  "start_url": "/classroom-tools.html",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f4f5ee",
+  "theme_color": "#153d32",
+  "icons": [
+    {"src": "/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "/icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "/icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
