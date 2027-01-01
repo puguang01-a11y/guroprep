@@ -1,6 +1,6 @@
 /* Move Up Academy hiring card (loaded on every page by track.js, like feedback.js).
    Places: "home" (between the grade picker and the tools), "tools" (end of Classroom tools), "lesson" (end of each Google lesson page),
-   "remarks" (end of the page) and "download" (small card after a file was downloaded).
+   "remarks", "grades", "aral" (end of the page) and "download" (small card after a file was downloaded).
    Rules, so that it stays welcome: always marked "Hiring", one card per page, never on worksheets or in files,
    the download card shows at most once a day, and "Not now" hides it for 14 days on this device. Hidden without internet.
    Counted by place in admin.html: job_view (seen) and apply_click (clicked). Every sentence below is also on careers.html:
@@ -10,7 +10,7 @@
   if (!ON || window.gpJobLoaded || location.protocol === 'file:') return; window.gpJobLoaded = true;
   var page = document.documentElement.getAttribute('data-page') || (location.pathname.replace(/^.*\//, '').replace(/\.html$/, '') || 'home');
   if (page === 'index') page = 'home';
-  var PLACE = {home: 'home', 'classroom-tools': 'tools', lesson: 'lesson', remarks: 'remarks'}[page]; if (!PLACE) return;
+  var PLACE = {home: 'home', 'classroom-tools': 'tools', lesson: 'lesson', remarks: 'remarks', grades: 'grades', aral: 'aral'}[page]; if (!PLACE) return;
   function mem() { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return {}; } }
   function keep(k, v) { try { var o = mem(); o[k] = v; localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
   var css = document.createElement('style');

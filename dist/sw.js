@@ -9,8 +9,10 @@
 'use strict';
 const OFF = false;
 const CACHE = 'guroprep-offline-v1';
-const PAGES = ['/classroom-tools.html', '/index.html', '/remarks.html', '/offline.html'];
-const EXTRA = ['/feedback.js', '/job-card.js', '/office-export.js', '/manifest.json', '/vendor/fonts/gp-sans-regular.ttf', '/vendor/fonts/gp-sans-bold.ttf', '/vendor/fonts/gp-sans-italic.ttf'];
+const PAGES = ['/classroom-tools.html', '/index.html', '/remarks.html', '/grades.html', '/aral.html', '/offline.html'];
+const EXTRA = ['/feedback.js', '/job-card.js', '/office-export.js', '/manifest.json', '/vendor/fonts/gp-sans-regular.ttf', '/vendor/fonts/gp-sans-bold.ttf', '/vendor/fonts/gp-sans-italic.ttf']
+  /* item banks, one file per grade (bank-loader.js); tools/bank-split.js checks that this list is complete */
+  .concat('fil-1 fil-2 fil-3 fil-4 fil-5 fil-6 fil-7 fil-8 fil-9 fil-10 fil-11 mapeh-4 mapeh-5 mapeh-6 mapeh-7 mapeh-8 mapeh-9 mapeh-10 tle-6 tle-7 tle-8'.split(' ').map(f => '/banks/' + f + '.js'));
 const DAY = 864e5, WAIT = 12000;
 const savedClients = new Set();          /* pages opened from the saved copy: their scripts come from the copy too */
 
