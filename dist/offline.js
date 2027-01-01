@@ -6,7 +6,7 @@
   function draw() {
     var h = '';
     if (navigator.onLine === false) h = state === 'ready' || navigator.serviceWorker.controller
-      ? '📴 <b>No internet.</b> You can still prepare lessons, tests, word games and item analysis, and download files. Only the AI and sending feedback need internet.'
+      ? '📴 <b>No internet.</b> You can still use lessons, tests, word games, item analysis, the class record and ARAL reading, and download files. Only the AI and sending feedback need internet.'
       : '📴 <b>No internet.</b> Some parts may not open.';
     else if (state === 'saving') h = '⏳ Saving GuroPrep on this device…';
     else if (state === 'ready') h = '✅ Saved on this device. GuroPrep also opens without internet.';

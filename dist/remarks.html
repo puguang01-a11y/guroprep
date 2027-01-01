@@ -69,7 +69,7 @@ footer{text-align:center;color:#456154;font-size:.9rem;padding:24px 20px 36px}fo
 </style>
 <link rel="stylesheet" href="./desk.css" media="screen"></head>
 <body>
-<header><strong>GuroPrep</strong><span>by GuroWorks</span> <a href="./">Lesson plans</a> <a href="./classroom-tools.html">Classroom tools</a> <a href="./classroom-tools.html#testPrep">Test &amp; TOS maker</a> <a href="./about.html">About</a></header>
+<header><strong>GuroPrep</strong><span>by GuroWorks</span> <a href="./">Lesson plans</a> <a href="./classroom-tools.html">Classroom tools</a> <a href="./grades.html">Class record</a> <a href="./aral.html">ARAL reading</a> <a href="./classroom-tools.html#testPrep">Test &amp; TOS maker</a> <a href="./about.html">About</a></header>
 <main><div data-offline hidden></div>
 <h1>Report card remarks</h1>
 <p class="sub">A different, honest remark for every learner — in English or Filipino. Free, no sign-up. Edit anything, then copy or download.</p>
@@ -79,7 +79,7 @@ footer{text-align:center;color:#456154;font-size:.9rem;padding:24px 20px 36px}fo
   <div class="step"><span class="n">1</span>Your class</div>
   <div class="opts">
     <div><label class="f" for="grade">Grade</label><select id="grade"></select></div>
-    <div><label class="f" for="quarter">Quarter</label><select id="quarter"><option value="1">Quarter 1</option><option value="2">Quarter 2</option><option value="3">Quarter 3</option><option value="4">Quarter 4</option></select></div>
+    <div><label class="f" for="term">Term</label><select id="term"><option value="1">Term 1</option><option value="2">Term 2</option><option value="3">Term 3</option></select></div>
     <div><span class="f" style="display:block;font-weight:650;font-size:.92rem;margin-bottom:4px">Language</span><div class="seg" data-k="lang"><button data-v="en">English</button><button data-v="fil">Filipino</button></div></div>
     <div><span class="f" style="display:block;font-weight:650;font-size:.92rem;margin-bottom:4px">Written to</span><div class="seg" data-k="to"><button data-v="parent">Parents</button><button data-v="learner">Learner</button></div></div>
     <div><span class="f" style="display:block;font-weight:650;font-size:.92rem;margin-bottom:4px">Length</span><div class="seg" data-k="length"><button data-v="short">Short</button><button data-v="medium">Medium</button></div></div>
@@ -91,7 +91,8 @@ footer{text-align:center;color:#456154;font-size:.9rem;padding:24px 20px 36px}fo
   <div class="step"><span class="n">2</span>Paste your class list</div>
   <textarea id="paste" rows="5" placeholder="One learner per line. You can copy two columns from Excel or your class record: name and grade.&#10;Dela Cruz, Juan P.	91&#10;Santos, Maria Clara	84&#10;Reyes, Jose	77"></textarea>
   <div class="row" style="margin-top:8px"><button class="b p" id="addPaste">Add to my list</button><button class="b" id="addOne">+ Add one learner</button><span class="muted" id="pasteMsg"></span></div>
-  <p class="muted">A grade after the name (like 91) sets the level for you: Outstanding 90–100, Very Satisfactory 85–89, Satisfactory 80–84, Fairly Satisfactory 75–79, Did Not Meet Expectations below 75.</p>
+  <p class="muted" id="scaleNote"></p>
+  <p class="muted">Grades already in the <a href="./grades.html">Class record</a>? Open the class there and tap “Write remarks for this class”.</p>
 </section>
 
 <section class="card" id="listCard" hidden>
@@ -128,27 +129,36 @@ footer{text-align:center;color:#456154;font-size:.9rem;padding:24px 20px 36px}fo
 var $=function(id){return document.getElementById(id)};
 var GOOD=[['active','Active in class'],['improved','Improved a lot'],['reader','Good reader'],['math','Good in math'],['helpful','Helps classmates'],['creative','Creative'],['respect','Respectful'],['indep','Works on own'],['neat','Neat work'],['leader','Leader'],['present','Good attendance'],['effort','Hardworking']];
 var NEED=[['homework','Late/missing homework'],['focus','Easily distracted'],['reading','Needs reading help'],['mathneed','Needs math practice'],['shy','Shy / quiet'],['absent','Many absences'],['rules','Class rules'],['rushes','Rushes work'],['talk','Talks in class'],['incomplete','Incomplete outputs']];
-var LEVELS=[['O','Outstanding'],['VS','Very Satisfactory'],['S','Satisfactory'],['FS','Fairly Satisf.'],['DNME','Not Met (below 75)']];
+/* Descriptors of DepEd Order No. 015, s. 2026 (from SY 2026–2027). Kindergarten has its own three. */
+var LEVELS=[['ADV','Advancing (90–100)'],['BEN','Benchmarking (80–89)'],['CON','Connecting (75–79)'],['DEV','Developing (65–74)'],['EME','Emerging (64 and below)']];
+var KLEVELS=[['KCO','Consistent'],['KDE','Developing'],['KBE','Beginning']];
+var OLD={O:'ADV',VS:'BEN',S:'BEN',FS:'CON',DNME:'DEV'};   /* class lists saved before January 2027 */
+function termNow(){var d=new Date(),k=d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();return k<20260916?'1':k<20261219?'2':'3'}
+function levels(){return S.set.grade==='K'?KLEVELS:LEVELS}
 var KEY='gpRemarks.v1', st=null; try{st=window.localStorage}catch(e){}
-var S={set:{grade:'4',quarter:'2',lang:'en',to:'parent',length:'medium',tone:'warm',nameMode:'first'},rows:[],uid:1};
-try{var saved=JSON.parse(st&&st.getItem(KEY)||'null');if(saved&&saved.rows){S=saved;S.set=Object.assign({grade:'4',quarter:'2',lang:'en',to:'parent',length:'medium',tone:'warm',nameMode:'first'},saved.set||{})}}catch(e){}
+var DEF={grade:'4',term:termNow(),lang:'en',to:'parent',length:'medium',tone:'warm',nameMode:'first'};
+var S={set:Object.assign({},DEF),rows:[],uid:1};
+try{var saved=JSON.parse(st&&st.getItem(KEY)||'null');if(saved&&saved.rows){S=saved;S.set=Object.assign({},DEF,saved.set||{});delete S.set.quarter;S.rows.forEach(function(r){if(OLD[r.level])r.level=OLD[r.level]})}}catch(e){}
 function save(){try{st&&st.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function track(t,x){try{window.gpTrack&&gpTrack(t,x)}catch(e){}}
 
 /* ---------- settings ---------- */
 var g=$('grade');g.innerHTML='<option value="K">Kindergarten</option>'+[1,2,3,4,5,6,7,8,9,10,11,12].map(function(n){return '<option value="'+n+'">Grade '+n+'</option>'}).join('');
-g.value=S.set.grade;$('quarter').value=S.set.quarter;$('nameMode').value=S.set.nameMode;
-g.onchange=function(){S.set.grade=g.value;save()};$('quarter').onchange=function(){S.set.quarter=this.value;save()};
+g.value=S.set.grade;$('term').value=S.set.term;$('nameMode').value=S.set.nameMode;
+function scale(){$('allLevel').innerHTML='<option value="">—</option>'+levels().map(function(l){return '<option value="'+l[0]+'">'+l[1]+'</option>'}).join('');
+  $('scaleNote').textContent=S.set.grade==='K'?'Kindergarten: choose Consistent, Developing or Beginning for each learner.':'A grade after the name (like 91) sets the level for you: Advancing 90–100, Benchmarking 80–89, Connecting 75–79, Developing 65–74, Emerging 64 and below (DepEd Order No. 015, s. 2026).'}
+/* Kindergarten and Grades 1–12 use different levels: levels that do not fit the new grade are cleared. */
+g.onchange=function(){S.set.grade=g.value;var ok=levels().map(function(l){return l[0]});S.rows.forEach(function(r){if(ok.indexOf(r.level)<0)r.level=''});scale();save();drawList()};$('term').onchange=function(){S.set.term=this.value;save()};
 $('nameMode').onchange=function(){S.set.nameMode=this.value;save();drawOut()};
 [].forEach.call(document.querySelectorAll('.seg'),function(seg){var k=seg.dataset.k;
   function mark(){[].forEach.call(seg.children,function(b){b.classList.toggle('on',b.dataset.v===S.set[k])})}
   seg.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;S.set[k]=b.dataset.v;save();mark()});mark()});
-$('allLevel').innerHTML+=LEVELS.map(function(l){return '<option value="'+l[0]+'">'+l[1]+'</option>'}).join('');
+scale();
 $('allLevel').onchange=function(){var v=this.value;if(!v)return;S.rows.forEach(function(r){r.level=v});this.value='';save();drawList()};
 
 /* ---------- class list ---------- */
-function levelOf(n){n=+n;return n>=90?'O':n>=85?'VS':n>=80?'S':n>=75?'FS':'DNME'}
+function levelOf(n){if(S.set.grade==='K')return'';n=Math.round(+n);return n>=90?'ADV':n>=80?'BEN':n>=75?'CON':n>=65?'DEV':'EME'}
 function firstName(full){
   full=String(full||'').trim();var f=full;
   if(full.indexOf(',')>=0)f=full.split(',').slice(1).join(' ').trim();
@@ -184,7 +194,7 @@ function drawList(){
   $('list').innerHTML=S.rows.map(function(r,i){return '<div class="l" data-id="'+r.id+'"><div class="lt"><span class="num">'+(i+1)+'</span>'+
     '<input type="text" class="nm" data-f="name" value="'+esc(r.name)+'" placeholder="Full name" aria-label="Full name">'+
     '<input type="text" class="called" data-f="called" value="'+esc(r.called)+'" placeholder="Called" aria-label="First name used in the remark" title="First name used in the remark">'+
-    '<select class="lvl" data-f="level" aria-label="Level"><option value="">Level —</option>'+LEVELS.map(function(l){return '<option value="'+l[0]+'"'+(r.level===l[0]?' selected':'')+'>'+l[1]+'</option>'}).join('')+'</select>'+
+    '<select class="lvl" data-f="level" aria-label="Level"><option value="">Level —</option>'+levels().map(function(l){return '<option value="'+l[0]+'"'+(r.level===l[0]?' selected':'')+'>'+l[1]+'</option>'}).join('')+'</select>'+
     '<button type="button" class="x" title="Remove" aria-label="Remove">✕</button></div>'+
     '<button type="button" class="tg">'+tgText(r)+'</button><div class="more">'+
     '<div class="chips"><i>Strengths</i>'+chips(r,GOOD,'g','good')+'</div>'+
@@ -207,12 +217,12 @@ $('list').addEventListener('change',function(e){var r=rowOf(e.target);if(r&&e.ta
 
 /* ---------- writing without AI (phrase bank, parent style) ---------- */
 var T={
- en:{open:{O:['[NAME] had an outstanding quarter.','[NAME] showed excellent performance this quarter.'],VS:['[NAME] did very well this quarter.','[NAME] showed very good work this quarter.'],S:['[NAME] did a good job this quarter.','[NAME] performed well this quarter.'],FS:['[NAME] is making progress this quarter.','[NAME] is slowly building skills this quarter.'],DNME:['[NAME] is still working to meet the expectations of this quarter.','[NAME] needs more support to reach the goals of this quarter.'],'':['[NAME] worked through this quarter with us.','This quarter, [NAME] kept learning every day.']},
+ en:{open:{ADV:['[NAME] had an outstanding term.','[NAME] showed excellent performance this term.'],BEN:['[NAME] did very well this term.','[NAME] showed good, steady work this term.'],CON:['[NAME] met the goals of this term and is ready to grow further.','[NAME] is building skills and making progress this term.'],DEV:['[NAME] is still working to meet the goals of this term.','[NAME] is learning, and needs more practice to reach the goals of this term.'],EME:['[NAME] is just beginning to build the skills of this term.','[NAME] needs close support to reach the goals of this term.'],KCO:['[NAME] shows the skills of this term on a regular basis.','[NAME] did very well this term.'],KDE:['[NAME] is learning the skills of this term with some help.','[NAME] is making progress this term.'],KBE:['[NAME] is just beginning to learn the skills of this term.','[NAME] needs more time and help with the skills of this term.'],'':['[NAME] worked through this term with us.','This term, [NAME] kept learning every day.']},
   good:{active:'participates actively in class',improved:'has improved a lot',reader:'reads well',math:'is strong in math',helpful:'helps classmates',creative:'shows creative ideas',respect:'is respectful and kind',indep:'works independently',neat:'submits neat and complete work',leader:'shows leadership',present:'has good attendance',effort:'works hard'},
   gs:['Your child ',''],
   need:{homework:'Please help your child set a regular time for homework at home.',focus:'A quiet place to study at home will help your child focus.',reading:'Reading together at home for 15 minutes a day will help a lot.',mathneed:'Daily practice of basic math at home will help your child catch up.',shy:'We encourage your child to share ideas more often in class.',absent:'Coming to school every day will help your child keep up with the lessons.',rules:'Your child is learning to follow class rules; please remind your child at home too.',rushes:'Your child can do even better by working slowly and checking answers.',talk:'Your child needs to listen quietly during lessons.',incomplete:'Please help your child finish and submit all outputs on time.'},
   close:['Keep it up!','We are proud of your child.','Thank you for your support at home.','Let us keep working together.']},
- fil:{open:{O:['Napakahusay ng ipinakita ni [NAME] ngayong markahan.','Natatangi ang ipinakitang galing ni [NAME] ngayong markahan.'],VS:['Napakagaling ni [NAME] ngayong markahan.','Lubhang kasiya-siya ang ginawa ni [NAME] ngayong markahan.'],S:['Mahusay ang ginawa ni [NAME] ngayong markahan.','Kasiya-siya ang ipinakita ni [NAME] ngayong markahan.'],FS:['Unti-unting umuunlad si [NAME] ngayong markahan.','Patuloy na natututo si [NAME] ngayong markahan.'],DNME:['Kailangan pa ni [NAME] ng tulong upang maabot ang inaasahan ngayong markahan.','Nangangailangan pa si [NAME] ng dagdag na gabay ngayong markahan.'],'':['Patuloy na natututo si [NAME] ngayong markahan.','Masaya kaming kasama si [NAME] ngayong markahan.']},
+ fil:{open:{ADV:['Napakahusay ng ipinakita ni [NAME] ngayong termino.','Natatangi ang ipinakitang galing ni [NAME] ngayong termino.'],BEN:['Mahusay ang ginawa ni [NAME] ngayong termino.','Kasiya-siya ang ipinakita ni [NAME] ngayong termino.'],CON:['Naabot ni [NAME] ang inaasahan ngayong termino at patuloy siyang umuunlad.','Patuloy na natututo si [NAME] ngayong termino.'],DEV:['Kailangan pa ni [NAME] ng dagdag na pagsasanay upang maabot ang inaasahan ngayong termino.','Unti-unting natututo si [NAME] ngunit nangangailangan pa ng dagdag na gabay ngayong termino.'],EME:['Nagsisimula pa lamang si [NAME] sa mga kasanayan ngayong termino.','Kailangan ni [NAME] ng masusing gabay upang maabot ang inaasahan ngayong termino.'],KCO:['Palaging naipakikita ni [NAME] ang mga kasanayan ngayong termino.','Mahusay ang ipinakita ni [NAME] ngayong termino.'],KDE:['Natututuhan na ni [NAME] ang mga kasanayan ngayong termino nang may kaunting tulong.','Patuloy na umuunlad si [NAME] ngayong termino.'],KBE:['Nagsisimula pa lamang si [NAME] sa mga kasanayan ngayong termino.','Kailangan pa ni [NAME] ng dagdag na panahon at tulong ngayong termino.'],'':['Patuloy na natututo si [NAME] ngayong termino.','Masaya kaming kasama si [NAME] ngayong termino.']},
   good:{active:'aktibo sa talakayan',improved:'nagpakita ng malaking pag-unlad',reader:'mahusay magbasa',math:'magaling sa matematika',helpful:'matulungin sa mga kaklase',creative:'malikhain',respect:'magalang at mabait',indep:'kayang gumawa nang mag-isa',neat:'maayos at kumpleto ang mga gawain',leader:'may kakayahang mamuno',present:'laging pumapasok at nasa oras',effort:'masipag'},
   gs:['Siya ay ',''],
   need:{homework:'Mainam po na magkaroon siya ng takdang oras sa bahay para sa takdang-aralin.',focus:'Makatutulong po ang tahimik na lugar sa bahay para mas makapag-pokus siya.',reading:'Makatutulong po ang sabay na pagbabasa sa bahay kahit 15 minuto araw-araw.',mathneed:'Makatutulong po ang araw-araw na pagsasanay sa batayang matematika sa bahay.',shy:'Hinihikayat po namin siyang magbahagi ng kanyang mga ideya sa klase.',absent:'Mahalaga po ang araw-araw na pagpasok upang hindi siya mahuli sa mga aralin.',rules:'Kailangan pa po niyang sanayin ang pagsunod sa mga patakaran ng klase.',rushes:'Mas gagaling pa po siya kung dahan-dahan niyang gagawin at susuriin ang mga sagot.',talk:'Kailangan pa po niyang matutong makinig nang tahimik habang may aralin.',incomplete:'Hinihikayat po namin siyang tapusin at ipasa ang lahat ng gawain sa takdang oras.'},
@@ -230,7 +240,7 @@ function aiClient(){try{var id=st&&st.getItem('gpAiClient');if(!id){id=Array.fro
 function aiLeft(){fetch('/api/ai/status',{cache:'no-store',headers:{'X-GP-Client':aiClient()}}).then(function(r){return r.json()}).then(function(j){
   if(!j.enabled){$('aiLeft').textContent='AI is not available right now — use "Write without AI".';$('goAI').disabled=true}
   else if(typeof j.remarksLeft==='number')$('aiLeft').textContent=j.remarksLeft+' AI remarks left today on this device.'}).catch(function(){})}
-function body(rows,seed){return JSON.stringify({grade:S.set.grade,quarter:S.set.quarter,lang:S.set.lang,to:S.set.to,length:S.set.length,tone:S.set.tone,seed:seed,
+function body(rows,seed){return JSON.stringify({grade:S.set.grade,term:S.set.term,lang:S.set.lang,to:S.set.to,length:S.set.length,tone:S.set.tone,seed:seed,
   learners:rows.map(function(r){return{level:r.level,good:r.good,need:r.need,note:r.note}})})}
 async function ask(rows,seed){
   var res=await fetch('/api/ai/remarks',{method:'POST',headers:{'Content-Type':'application/json','X-GP-Client':aiClient()},body:body(rows,seed)});
@@ -275,7 +285,7 @@ $('out').addEventListener('click',async function(e){var b=e.target.closest('[dat
   if(a==='again'){b.disabled=true;msg.textContent='Writing…';try{var l=await ask([r],Math.floor(Math.random()*99));r.raw=l[0];r.edited=null;save();drawOut()}catch(err){msg.textContent=err.message;b.disabled=false}}});
 function copy(t){if(navigator.clipboard&&window.isSecureContext)return navigator.clipboard.writeText(t);var ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy')}catch(e){}ta.remove()}
 function done(){return S.rows.filter(function(r){return r.raw})}
-function title(){return 'Report card remarks · '+(S.set.grade==='K'?'Kindergarten':'Grade '+S.set.grade)+' · Quarter '+S.set.quarter}
+function title(){return 'Report card remarks · '+(S.set.grade==='K'?'Kindergarten':'Grade '+S.set.grade)+' · Term '+S.set.term}
 $('copyAll').onclick=function(){copy(done().map(function(r){return r.name+': '+textOf(r)}).join('\n\n'));$('outMsg').textContent='All remarks copied ✓';track('download',{detail:'remarks-copy'})};
 $('dlCsv').onclick=function(){var q=function(v){v=String(v==null?'':v);if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
   var csv='﻿'+'No.,Name,Remark\r\n'+done().map(function(r){return [S.rows.indexOf(r)+1,q(r.name),q(textOf(r))].join(',')}).join('\r\n');
@@ -288,6 +298,12 @@ $('print').onclick=function(){var w=window.open('','_blank');if(!w)return;
   w.document.close();w.focus();w.print();track('download',{detail:'remarks-print'})};
 function dl(blob,name){var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500)}
 
+/* A class sent from the Class record page (grades.html), on this device only. */
+try{var inc=JSON.parse(st&&st.getItem('gpToRemarks')||'null');if(inc&&Array.isArray(inc.rows)){st.removeItem('gpToRemarks');
+  if(!S.rows.length||confirm('Replace the '+S.rows.length+' learners now on this page with the class from your Class record?')){
+    S.rows=[];S.set.grade=String(inc.grade);S.set.term=String(inc.term);g.value=S.set.grade;$('term').value=S.set.term;scale();
+    inc.rows.forEach(function(x){addRow(String(x.name||''),x.grade==null?'':levelOf(x.grade))});save();
+    $('pasteMsg').textContent='Added '+S.rows.length+' learners from your Class record.'}}}catch(e){}
 drawList();drawOut();aiLeft();
 })();
 </script>
