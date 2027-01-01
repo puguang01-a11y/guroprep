@@ -15,7 +15,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="./favicon.svg" type="image/svg+xml">
-<link rel="manifest" href="./manifest.json"><link rel="apple-touch-icon" href="./apple-touch-icon.png"><meta name="theme-color" content="#153d32"><script defer src="./offline.js"></script>
+<link rel="manifest" href="./manifest.json"><link rel="apple-touch-icon" href="./apple-touch-icon.png"><meta name="theme-color" content="#c4502f"><script defer src="./offline.js"></script>
 <script async src="./track.js"></script>
 <script defer src="./share.js"></script>
 <script defer src="./vendor/jspdf.umd.min.js"></script><script defer src="./pdf-font.js"></script>
@@ -140,7 +140,7 @@ footer{font-size:12px;color:var(--muted);margin-top:24px}
 .ap-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:10px;margin:6px 0 12px}.ap-c{border:1px solid #c9d8d0;border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px;justify-content:space-between;background:#fff}.ap-c.on{border-color:#1b6b4b;box-shadow:0 0 0 1px #1b6b4b}.ap-t{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:3px;font-size:14px;line-height:1.4}.ap-t:focus-visible{outline:2px solid #1b6b4b;outline-offset:3px}.ap-l{padding-left:24px}.ap-l li{margin:5px 0}
 </style>
 <link rel="stylesheet" href="./weekly-prep.css">
-<link rel="stylesheet" href="./english-files.css"><script defer src="./english-files.js"></script><link rel="stylesheet" href="./desk.css" media="screen"></head>
+<link rel="stylesheet" href="./english-files.css"><script defer src="./english-files.js"></script><link rel="stylesheet" href="./desk.css" media="screen"><link rel="stylesheet" href="./warm.css" media="screen"></head>
 <body>
 <div class="wrap">
   <header class="top">
@@ -5706,7 +5706,7 @@ const SECNAMES={head:'Lesson details',I:'I — Intentions',L:'L — Learning exp
 function renderPlan(){
   const L=S.lesson;const box=$('#planSecs');box.innerHTML='';
   ['head','I','L','A','W'].forEach(s=>{
-    const d=document.createElement('div');d.className='sec';
+    const d=document.createElement('div');d.className='sec';d.dataset.s=s;
     const aiHead=s==='L'?`${L.prevL?'<button class="btn small ghost" data-undo>Undo AI</button> ':''}<button class="btn small" data-ai>✨ ${L.aiDraft?'Write again with AI':'Write with AI'}</button> `:'';
     const aiBox=s==='L'?`<div class="aibox"><label for="aiIdea"><b>Your idea for this lesson</b> (optional)</label><textarea id="aiIdea" maxlength="500" placeholder="e.g. Use a sari-sari store example. Lots of pair work. My class has 45 learners and no TV.">${esc(L.aiIdea||'')}</textarea><div class="ideas" aria-label="Quick ideas">${AI_IDEAS.map(t=>`<button type="button" data-idea="${esc(t)}">+ ${esc(t)}</button>`).join('')}</div><div class="ai-row"><button class="btn small" data-go>Write the steps</button><span class="ai-st"></span></div><p class="note">The competency, objectives, your idea and your "My class" choices are sent to OpenAI to make a draft (never your school details). The draft, your 👍/👎 and the final steps you keep are saved without your name, so that future drafts get better for all teachers. Do not type learners' names. Always check the draft before teaching.</p></div>`:'';
     const rateBox=s==='L'&&L.aiDraft&&L.ai?aiRateHtml(L):'';
