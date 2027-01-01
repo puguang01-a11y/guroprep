@@ -64,6 +64,7 @@ fieldset{border:1px solid #d7dfd3;border-radius:8px;margin:0 0 14px;padding:10px
 <a class="startcard main" href="./classroom-tools.html"><b>Lesson planner</b><span>Choose a competency and adapt a prepared lesson with leveled activities.</span><em aria-hidden="true"></em></a>
 <a class="startcard" href="./classroom-tools.html#weeklyPrep"><b>Weekly prep pack</b><span>Collect daily plans, worksheets and slides for one class.</span><em aria-hidden="true"></em></a> <a class="startcard" href="./classroom-tools.html#testPrep"><b>Test &amp; TOS maker</b><span>Build two test versions, a table of specifications and a key.</span><em aria-hidden="true"></em></a>
 <a class="startcard" href="./classroom-tools.html#itemPrep"><b>Item analysis &amp; MPS</b><span>After the test, see what to reteach and download the Excel report.</span><em aria-hidden="true"></em></a>
+<a class="startcard" href="./classroom-tools.html#actPrep"><b>Activity pages</b><span>Task cards, board game, matching, bingo and group sheets for your lesson.</span><em aria-hidden="true"></em></a>
 <a class="startcard" href="./classroom-tools.html#wordPrep"><b>Word search &amp; crossword</b><span>Make printable word games from your lesson, with an answer key.</span><em aria-hidden="true"></em></a>
 <a class="startcard" href="./grades.html"><b>Class record</b><span>Three terms, new DepEd weights and grades. Names stay on this device.</span><em aria-hidden="true"></em></a>
 <a class="startcard" href="./aral.html"><b>ARAL reading</b><span>Leveled texts in English and Filipino for reading tutorials.</span><em aria-hidden="true"></em></a>
@@ -576,8 +577,8 @@ function signLines(d) {
 function aiDeclaration() {
   const tool = value('aiTool');
   return Object.keys(variants).length && tool
-    ? 'Declaration of AI use: The lesson plan was written in GuroPrep\'s lesson workspace without a generative AI draft. An AI tool ('+tool+') was used to adapt the worksheet and answer key; I reviewed and revised that output before use.'
-    : 'Declaration of AI use: This plan was prepared in GuroPrep\'s lesson workspace with its curriculum materials (no generative AI draft was used). I reviewed it and adapted it to my class.';
+    ? 'Declaration of AI use: The lesson plan was written in GuroPrep\'s lesson workspace with its ready materials, which GuroPrep prepared with the help of AI tools. An AI tool ('+tool+') was used to adapt the worksheet and answer key; I reviewed and revised that output before use.'
+    : 'Declaration of AI use: This plan was prepared in GuroPrep\'s lesson workspace with its ready materials, which GuroPrep prepared with the help of AI tools. No new AI draft was made for this lesson. I reviewed it and adapted it to my class.';
 }
 function generate() {
   const math = value('mode') === 'math';

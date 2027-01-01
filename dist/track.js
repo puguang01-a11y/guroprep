@@ -18,7 +18,7 @@
   }
 
   /* ---- Usage counter on this device (localStorage 'gpUsage'). If storage is not available, nothing extra is sent. ---- */
-  var ACTIVE = {lesson_prepared: 1, workspace_prepare: 1, weekly_pack: 1, test_made: 1, game_made: 1, items_analyzed: 1, ai_draft: 1, download: 1, remarks_made: 1, grades_made: 1, aral_made: 1};
+  var ACTIVE = {lesson_prepared: 1, workspace_prepare: 1, weekly_pack: 1, test_made: 1, game_made: 1, items_analyzed: 1, ai_draft: 1, download: 1, remarks_made: 1, grades_made: 1, aral_made: 1, activity_made: 1};
   var LESSON = {lesson_prepared: 1, workspace_prepare: 1, weekly_pack: 1, test_made: 1, game_made: 1, items_analyzed: 1};
   var UKEY = 'gpUsage', st = null, usage = null, lessonThisVisit = false;
   function phNow() { return new Date(Date.now() + 8 * 3600000); } /* Philippine time (UTC+8), same as the server */
