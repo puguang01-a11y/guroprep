@@ -1,0 +1,58 @@
+/* Warm, colorful look for every page (screen only; printed pages stay black and white).
+   Colors come from the school picture on the home page: sun, roof, leaf, sea, bougainvillea, sky, ube.
+   Each color has a light tint for areas and a dark tone for text (at least 4.5:1 on its tint). */
+:root{--sun:#f4b942;--sun-t:#fff0c9;--sun-d:#7a4d00;--roof:#c4502f;--roof-t:#ffe5d9;--roof-d:#9a3719;--leaf:#5b9a45;--leaf-t:#e5f3da;--leaf-d:#336322;
+--sea:#1d7a74;--sea-t:#d9f0ec;--sea-d:#12514d;--bloom:#d0537f;--bloom-t:#fde3eb;--bloom-d:#99274f;--sky:#3e86b8;--sky-t:#dfeefa;--sky-d:#1f5680;--ube:#8260b5;--ube-t:#ece4f8;--ube-d:#573a87;
+--paper:#fffaf0;--bg:#fff6e6;--line:#ecdcc0;--muted:#5f5d52;--brand:#16625d;--brand-soft:#d9f0ec;--r:16px}
+html{background:#fffaf0}body{background:#fffaf0}
+body:before{content:"";display:block;height:7px;background:linear-gradient(90deg,var(--roof) 0 20%,var(--sun) 20% 40%,var(--leaf) 40% 60%,var(--sea) 60% 80%,var(--bloom) 80%)}
+/* header */
+body>header,header.top{border-bottom:2px solid var(--sun);color:#133c40;background:transparent}
+header strong:before,header.top h1:before{background-color:var(--roof);border-radius:9px}
+body>main h1{letter-spacing:-.025em}
+/* cards, fields, buttons */
+.card,body>main form,body>main article{border-radius:16px;border-color:var(--line);box-shadow:0 2px 10px rgba(150,100,30,.06)}
+.btn,body>main button,body>main input,body>main select,body>main textarea{border-radius:11px}
+h2>.step,h2.step>b,h2.step>span:first-child{background:var(--roof)}#step2 .step{background:#3f7a2d}#step3 .step{background:var(--ube)}
+.sec,.item,.comp,.passage{border-radius:13px;border-color:var(--line)}
+.chip{border-color:#dfcdaa}.chip:hover{background:var(--sun-t)}
+.chip.on{background:var(--brand);border-color:var(--brand)}
+.chips .chip.on,.comp.on{box-shadow:0 2px 0 rgba(22,98,93,.18)}
+.tab.on{border-bottom-color:var(--roof);color:var(--roof-d)}
+.btn.big{border-radius:14px;background:var(--roof-d);border-color:var(--roof-d)}.btn.big:hover{background:#7f2b12}
+.howto li:nth-child(1),.stat div:nth-child(4n+1){background:var(--roof-t);border-color:#f6c9b6}.howto li:nth-child(2),.stat div:nth-child(4n+2){background:var(--sun-t);border-color:#f0d793}.howto li:nth-child(3),.stat div:nth-child(4n+3){background:var(--leaf-t);border-color:#c5dfb2}
+/* lesson plan: one color for each part, so teachers find it at once */
+.sec{overflow:hidden}.sec-h{background:#fff6e2;border-color:var(--line);border-radius:0}
+.sec[data-s=I] .sec-h{background:var(--sky-t)}.sec[data-s=I] .sec-h b{color:var(--sky-d)}.sec[data-s=I]{border-left:5px solid var(--sky)}
+.sec[data-s=L] .sec-h{background:var(--leaf-t)}.sec[data-s=L] .sec-h b{color:var(--leaf-d)}.sec[data-s=L]{border-left:5px solid var(--leaf)}
+.sec[data-s=A] .sec-h{background:var(--sun-t)}.sec[data-s=A] .sec-h b{color:var(--sun-d)}.sec[data-s=A]{border-left:5px solid var(--sun)}
+.sec[data-s=W] .sec-h{background:var(--bloom-t)}.sec[data-s=W] .sec-h b{color:var(--bloom-d)}.sec[data-s=W]{border-left:5px solid var(--bloom)}
+.sec[data-s=head]{border-left:5px solid var(--roof)}
+.aiban,.aibox{background:var(--ube-t);border-color:#d3c3ec}.myclass{background:#fffdf7;border-color:var(--line)}
+/* tool panels in Classroom tools */
+details.card>summary{cursor:pointer}
+#weeklyPrep,#testPrep,#itemPrep,#actPrep,#wordPrep,.whatsnew{border-left-width:6px}
+#weeklyPrep{border-left-color:var(--sea)}#testPrep{border-left-color:var(--sky)}#itemPrep{border-left-color:var(--leaf)}#actPrep{border-left-color:var(--roof)}#wordPrep{border-left-color:var(--ube)}.whatsnew{border-left-color:var(--sun);background:#fffdf3}
+.ap-c{border-color:var(--line);border-radius:14px}.ap-c:nth-child(6n+1){background:var(--roof-t)}.ap-c:nth-child(6n+2){background:var(--sun-t)}.ap-c:nth-child(6n+3){background:var(--leaf-t)}.ap-c:nth-child(6n+4){background:var(--sky-t)}.ap-c:nth-child(6n+5){background:var(--bloom-t)}.ap-c:nth-child(6n){background:var(--ube-t)}
+.ap-c .note{color:#4d4a40}.ap-c.on{border-color:var(--brand);box-shadow:0 0 0 2px var(--brand)}
+/* home page */
+.mast{border:0;border-radius:26px;background:linear-gradient(115deg,#ffe9bf,#ffe1d0 62%,#fbdde4);padding:30px 34px;margin-top:20px}
+.mast em,.eyebrow,.qn{color:var(--roof-d)}.mast .qsub{color:#4a4b40}
+.quick .qchip{border-width:1.5px;border-radius:14px;padding:14px 6px}
+#qGrades .qchip:nth-child(6n+1),#qSubjects .qchip:nth-child(6n+1){background:var(--roof-t);border-color:#f2bda7;color:var(--roof-d)}
+#qGrades .qchip:nth-child(6n+2),#qSubjects .qchip:nth-child(6n+2){background:var(--sun-t);border-color:#edcd7c;color:var(--sun-d)}
+#qGrades .qchip:nth-child(6n+3),#qSubjects .qchip:nth-child(6n+3){background:var(--leaf-t);border-color:#b9d8a4;color:var(--leaf-d)}
+#qGrades .qchip:nth-child(6n+4),#qSubjects .qchip:nth-child(6n+4){background:var(--sea-t);border-color:#a5d6cf;color:var(--sea-d)}
+#qGrades .qchip:nth-child(6n+5),#qSubjects .qchip:nth-child(6n+5){background:var(--sky-t);border-color:#aacfe9;color:var(--sky-d)}
+#qGrades .qchip:nth-child(6n),#qSubjects .qchip:nth-child(6n){background:var(--bloom-t);border-color:#f2b6ca;color:var(--bloom-d)}
+#quick .qchips .qchip:hover,#quick .qchips .qchip.on,#quick .qchips .qchip:focus-visible{background:var(--brand);border-color:var(--brand);color:#fff}
+.start{gap:16px}
+.start .startcard,.start .startcard:nth-child(n){border:0;border-radius:18px;padding:18px 17px 14px;transition:transform .15s}
+.start .startcard span{color:#45463d}
+.start .startcard:nth-child(6n+1){background:var(--sea-t)}.start .startcard:nth-child(6n+2){background:var(--roof-t)}.start .startcard:nth-child(6n+3){background:var(--sun-t)}.start .startcard:nth-child(6n+4){background:var(--leaf-t)}.start .startcard:nth-child(6n+5){background:var(--bloom-t)}.start .startcard:nth-child(6n){background:var(--sky-t)}
+.start .startcard:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(150,100,30,.14)}
+/* text pages (About, Teach online) */
+body>main>section:not([class]){border-color:var(--line)}
+.workspace .gp-share{border-radius:16px;border-color:var(--line);background:#fffdf7}
+@media(prefers-reduced-motion:reduce){.start .startcard{transition:none}.start .startcard:hover{transform:none}}
+@media(max-width:740px){.mast{padding:18px 18px 20px;border-radius:20px;margin-top:14px}.mast img{right:14px;top:54px}.start{gap:10px}.start .startcard,.start .startcard:nth-child(n){padding:14px 15px}.quick .qchip{padding:12px 2px}}
