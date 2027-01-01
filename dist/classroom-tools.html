@@ -137,6 +137,7 @@ table.key td,table.key th{border-bottom:1px solid var(--line);padding:6px 8px;te
 .radio-row{display:flex;gap:10px;flex-wrap:wrap}
 .radio-row label{display:flex;gap:4px;align-items:center}
 footer{font-size:12px;color:var(--muted);margin-top:24px}
+.ap-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:10px;margin:6px 0 12px}.ap-c{border:1px solid #c9d8d0;border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px;justify-content:space-between;background:#fff}.ap-c.on{border-color:#1b6b4b;box-shadow:0 0 0 1px #1b6b4b}.ap-t{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:3px;font-size:14px;line-height:1.4}.ap-t:focus-visible{outline:2px solid #1b6b4b;outline-offset:3px}.ap-l{padding-left:24px}.ap-l li{margin:5px 0}
 </style>
 <link rel="stylesheet" href="./weekly-prep.css">
 <link rel="stylesheet" href="./english-files.css"><script defer src="./english-files.js"></script><link rel="stylesheet" href="./desk.css" media="screen"></head>
@@ -144,13 +145,16 @@ footer{font-size:12px;color:var(--muted);margin-top:24px}
 <div class="wrap">
   <header class="top">
     <h1>GuroPrep</h1><span class="by">by GuroWorks · Prepare your next lesson</span>
-    <a class="btn small ghost" href="#weeklyPrep">Weekly prep pack</a> <a class="btn small ghost" href="#testPrep">Test &amp; TOS</a> <a class="btn small ghost" href="#itemPrep">Item analysis &amp; MPS</a> <a class="btn small ghost" href="#wordPrep">Word games</a> <a class="btn small ghost" href="./grades.html">Class record</a> <a class="btn small ghost" href="./aral.html">ARAL reading</a> <a class="btn small ghost" href="./remarks.html">Report card remarks</a> <a style="color:inherit" href="./index.html">Lesson workspace</a> <a style="color:inherit" href="./careers.html?from=menu">💼 Teach online (hiring)</a>
+    <a class="btn small ghost" href="#weeklyPrep">Weekly prep pack</a> <a class="btn small ghost" href="#testPrep">Test &amp; TOS</a> <a class="btn small ghost" href="#itemPrep">Item analysis &amp; MPS</a> <a class="btn small ghost" href="#actPrep">Activity pages</a> <a class="btn small ghost" href="#wordPrep">Word games</a> <a class="btn small ghost" href="./grades.html">Class record</a> <a class="btn small ghost" href="./aral.html">ARAL reading</a> <a class="btn small ghost" href="./remarks.html">Report card remarks</a> <a style="color:inherit" href="./index.html">Lesson workspace</a> <a style="color:inherit" href="./careers.html?from=menu">💼 Teach online (hiring)</a>
   </header>
 
   <div data-offline hidden></div>
   <details class="card whatsnew">
     <summary>What's new on GuroPrep</summary>
     <ul>
+      <li><b>New: ✂️ <a href="#actPrep">Activity pages</a>.</b> Group activity sheets, task cards, a board game, matching cards, bingo, sorting cards and "Find someone who", made from your lesson with an answer key. Black and white, made for big classes.</li>
+      <li><b>Richer lesson plans.</b> Mathematics, English, Science and MAPEH lessons now have their own opening, modelling steps, class activity, common mistake, homework and closing question.</li>
+      <li><b>Classroom language is now English + Filipino at the start.</b> You can still choose Cebuano or English only under <i>More settings</i> in step 1.</li>
       <li><b>New: 📒 <a href="./grades.html">Class record</a>.</b> Type the scores and get term and final grades with the new DepEd weights and the adjusted transmutation table (DepEd Order No. 015, s. 2026). Download Excel with live formulas. Names stay on your device.</li>
       <li><b>New: 📖 <a href="./aral.html">ARAL reading</a>.</b> 48 short leveled texts in English and Filipino, with a tutor's page, answer key and progress record.</li>
       <li><b>Updated: <a href="./remarks.html">Report card remarks</a>.</b> Three terms and the new descriptors: Advancing, Benchmarking, Connecting, Developing, Emerging.</li>
@@ -264,6 +268,11 @@ footer{font-size:12px;color:var(--muted);margin-top:24px}
     <div id="iaBody"><p class="note">Loading…</p></div>
   </details>
 
+  <details class="card" id="actPrep">
+    <summary><strong>✂️ Activity pages</strong> <span class="note">· group sheet, task cards, board game, matching, bingo and sorting cards for your lesson (tap to open)</span></summary>
+    <div id="apBody"><p class="note">Loading…</p></div>
+  </details>
+
   <details class="card" id="wordPrep">
     <summary><strong>🧩 Word search &amp; crossword maker</strong> <span class="note">· printable word games from your lesson, with answer key (tap to open)</span></summary>
     <div id="wgBody"><p class="note">Loading…</p></div>
@@ -327,6 +336,7 @@ footer{font-size:12px;color:var(--muted);margin-top:24px}
     </div>
 
     <div class="dl">
+      <button class="btn ghost" type="button" id="openAct">✂️ Activity pages (PDF)<span>Task cards, games and group sheets for this lesson</span></button>
       <button class="btn ghost small" id="copyText">Copy all as text</button>
     </div>
     <div data-share id="lessonShare" data-share-url="https://guroprep.com/" data-share-title="📤 Did GuroPrep save you time? Share it with your co-teachers" data-share-text="I prepare my lesson plans, worksheets and answer keys free with GuroPrep. DepEd-aligned, no sign-up:"></div>
@@ -5424,6 +5434,7 @@ const JHS_COMPS=[{"id":"m7-1-0","g":7,"t":1,"w":"1","strand":"Measurement and Ge
 <script src="./mapeh.js"></script>
 <script src="./tle.js"></script>
 <script src="./filipino.js"></script>
+<script src="./lessons-index.js"></script>
 <script src="./math-practical.js"></script>
 <script src="./math-figures.js"></script>
 <script src="./jhs-literature.js"></script>
@@ -5437,11 +5448,12 @@ function store(){try{return window.localStorage}catch(e){return null}}
 function toast(t){const el=$('#toast');el.textContent=t;el.classList.remove('pop');void el.offsetWidth;el.classList.add('show','pop');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('show'),3600)}
 
 let S={grade:'4',subject:'Mathematics',subjectOther:'',term:termNow(new Date()),compId:'',customComp:'',
-  duration:45,nq:10,approach:'explicit',lang:'ceb',place:'',week:'',curOverride:'',
+  duration:45,nq:10,approach:'explicit',lang:'fil',langV:1,place:'',week:'',curOverride:'',
   lesson:null, paper:'short', twoUp:false, include:{F:true,C:true,E:true}};
 let P={activeMs:0,frozen:false,edits:{},items:0,redos:0,downloads:0,started:null};
 
-function load(){const st=store();if(!st)return;try{const raw=st.getItem(LS);if(!raw)return;const d=JSON.parse(raw);if(d.S)Object.assign(S,d.S);if(d.P)Object.assign(P,d.P)}catch(e){}}
+function load(){const st=store();if(!st)return;try{const raw=st.getItem(LS);if(!raw)return;const d=JSON.parse(raw);if(d.S)Object.assign(S,d.S);/* Until January 2027 Cebuano was the default, not a choice: change it once, except for schools in Cebuano-speaking regions. */
+  if(d.S&&!d.S.langV){if(S.lang==='ceb'&&!/\b(VII|VIII|IX|X|XI|XII|XIII)\b|region\s*(7|8|9|1[0-3])\b|caraga|cebu|bohol|negros|leyte|davao|mindanao|misamis|bukidnon|zamboanga|surigao|agusan|siquijor|cagayan de oro|iligan|cotabato|sarangani|general santos|butuan/i.test(Object.values(schoolGet()).join(' ')))S.lang='fil'}S.langV=1;if(d.P)Object.assign(P,d.P)}catch(e){}}
 let saveT;function save(){clearTimeout(saveT);saveT=setTimeout(()=>{const st=store();if(!st)return;try{st.setItem(LS,JSON.stringify({S,P}))}catch(e){}},300)}
 
 const ALL=COMPS.concat(JHS_COMPS,typeof G11_COMPS!=='undefined'?G11_COMPS:[]).map(c=>Object.assign({subj:'Mathematics'},c)).concat(ENG_COMPS,JENG_COMPS,SCI_COMPS,JSCI_COMPS,typeof G11_ENG_COMPS!=='undefined'?G11_ENG_COMPS:[],typeof G11_SCI_COMPS!=='undefined'?G11_SCI_COMPS:[],typeof MAPEH_COMPS!=='undefined'?MAPEH_COMPS:[],typeof TLE_COMPS!=='undefined'?TLE_COMPS:[],typeof FIL_COMPS!=='undefined'?FIL_COMPS:[]);
@@ -5624,8 +5636,8 @@ function adjHtml(L){const p=PROF.filter(x=>(L.prof||[]).includes(x.k));if(!p.len
 function declText(L){const fl=isFil(L);
   if(L.aiDraft)return fl?'Gumamit ako ng AI tool (ang AI drafting ng GuroPrep, na gumagamit ng modelo ng OpenAI) upang makabuo ng borador ng mga hakbang sa bahaging L — Learning experience. Sinuri at binago ko ang buong banghay-aralin, at ako ang may pananagutan sa nilalaman nito, alinsunod sa gabay ng DepEd sa responsableng paggamit ng AI.'
     :'I used an AI tool (GuroPrep\'s AI drafting, which uses an OpenAI model) to draft the steps in L — Learning experience. I reviewed and revised the whole plan and I am responsible for its content, in line with DepEd\'s guidance on responsible AI use.';
-  return fl?'Inihanda ang banghay-aralin na ito gamit ang mga handang kagamitang pangkurikulum ng GuroPrep (walang ginamit na borador mula sa generative AI). Sinuri ko ito at iniangkop sa aking klase.'
-    :'This plan was prepared with GuroPrep\'s ready curriculum materials (no generative AI draft was used). I reviewed it and adapted it to my class.'}
+  return fl?'Inihanda ang banghay-aralin na ito gamit ang mga handang kagamitan ng GuroPrep, na inihanda ng GuroPrep sa tulong ng mga AI tool. Walang bagong borador mula sa AI na ginawa para sa araling ito. Sinuri ko ito at iniangkop sa aking klase.'
+    :'This plan was prepared with GuroPrep\'s ready materials, which GuroPrep prepared with the help of AI tools. No new AI draft was made for this lesson. I reviewed it and adapted it to my class.'}
 function declHtml(L){return `<div data-gp="decl"><p><b>${isFil(L)?'Pahayag sa paggamit ng AI (Declaration of AI use)':'Declaration of AI use'}:</b> ${esc(declText(L))}</p></div>`}
 function signHtml(L){const d=schoolGet(),fl=isFil(L),line='______________________________';
   const one=(lab,name,pos,blankPos)=>name?`<p><b>${lab}:</b> ${line}</p><p>${esc(name)}${pos?', '+esc(pos):''}</p>`:`<p><b>${lab}:</b> ${line} ${esc(pos?'('+pos+')':blankPos)}</p>`;
@@ -5649,6 +5661,8 @@ const OLD_NOTE=/<p class="note">(?:Drafted with GuroPrep\. Objectives and activi
 function planUpgrade(L){if(!L||!L.secs||L.gpv>=2)return;L.gpv=2;
   if(L.edited.head){if(!/data-gp="school"/.test(L.secs.head||'')&&OLD_TEACHER.test(L.secs.head||''))L.secs.head=L.secs.head.replace(OLD_TEACHER,schoolHtml(L))}else L.secs.head=genSec(L,'head');
   if(L.edited.W){if(!/data-gp="decl"/.test(L.secs.W||'')){L.secs.W=String(L.secs.W||'').replace(OLD_NOTE,'');planSync(L,['decl','sign'])}}else L.secs.W=genSec(L,'W')}
+/* Notes of one lesson (src/lessons, or the older LESSONX sets). If the grade file cannot load, the plan is still made without them. */
+function notesOf(L){if(typeof LESSONX==='undefined'||!L||!L.comp)return null;try{return LESSONX[L.comp.id]||null}catch(e){return null}}
 function genSec(L,s){
   const F=famOf(L);const T=F||STRAND_TPL;const fl=isFil(L);const v=(L.variant[s]||0);const pick2=a=>Array.isArray(a)?a[v%a.length]:a;
   if(s==='head')return `<p><b>Grade ${esc(L.grade)} · ${esc(subjLabel(L.subject,L.grade))} · Term ${esc(L.term)}${L.week?' · '+esc(L.week):''} · ${esc(L.duration)} minutes</b></p><p>Curriculum: ${esc(L.cur)}</p>${schoolHtml(L)}${profHtml(L)}`;
@@ -5658,30 +5672,33 @@ function genSec(L,s){
   }
   if(s==='L'){
     const ph=phaseSplit(L.approach,+L.duration);
-    const ex=exampleLine(L);
+    const ex=exampleLine(L);const LX=notesOf(L);
+    /* Lessons with full notes use their own opening, modelling, activity and closing question. "Redo" shows the general version every second time. */
+    const N=LX&&LX.hook&&v%2===0?LX:null,nHook=()=>N?N.hook:fill(pick2(F.motivation)),nMod=()=>N?N.mod:fill(F.model),nAct=()=>N&&N.act?N.act:fill(pick2(F.guided));
+    const nKey=()=>N?N.dq:F.key,nRule=()=>N?'':F.rule+' ',nWrap=()=>N?`Ask 2–3 learners to answer in their own words: "${N.dq}" Then give the exit ticket.`:`Ask 2–3 learners to say the key idea in their own words: "${F.rule}" Then give the exit ticket.`;
     const body=F&&fl?{
       explicit:[fill(pick2(F.motivation)),fill(F.model)+ex,fill(pick2(F.guided)),isTaskComp(L.comp)?'Gagawin ng bawat mag-aaral o pangkat ang task card para sa kanilang antas. Markahan gamit ang rubrik.':'Ibigay sa bawat pangkat ang worksheet para sa kanilang antas (Foundation, Core o Extension). Unahing tulungan ang pangkat na Foundation.',`Tumawag ng 2–3 mag-aaral upang sabihin ang mahalagang idea sa sariling salita: "${F.rule}" Pagkatapos, ibigay ang exit ticket.`],
       '4a':[fill(pick2(F.guided)),`Itanong: "${F.key}" Ipapaliwanag sa mga mag-aaral ang kanilang ginawa.`,F.rule+' '+fill(F.model)+ex,'Sasagutan ng mga mag-aaral ang worksheet para sa kanilang antas, pagkatapos ay ang exit ticket.'],
       '5e':[fill(pick2(F.motivation)),fill(pick2(F.guided)),fill(F.model)+ex+' Mahalagang idea: '+F.rule,'Sasagutan ng mga mag-aaral ang worksheet para sa kanilang antas.','Exit ticket (3 aytem).']}[L.approach]:F?{
-      explicit:[fill(pick2(F.motivation)),fill(F.model)+ex,fill(pick2(F.guided)),isTaskComp(L.comp)?'Each learner or group does the task card for its level. Score with the rubric.':isReadyLesson(L)?'Give each group the worksheet for its level (Foundation, Core or Extension). Help the Foundation group first.':'[Independent practice]',`Ask 2–3 learners to say the key idea in their own words: "${F.rule}" Then give the exit ticket.`],
-      '4a':[fill(pick2(F.guided)),`Ask: "${F.key}" Let learners explain what they did.`,F.rule+' '+fill(F.model)+ex,'Learners answer the worksheet for their level, then the exit ticket.'],
-      '5e':[fill(pick2(F.motivation)),fill(pick2(F.guided)),fill(F.model)+ex+' Key idea: '+F.rule,'Learners answer the worksheet for their level.','Exit ticket (3 items).']}[L.approach]
+      explicit:[nHook(),nMod()+ex,nAct(),isTaskComp(L.comp)?'Each learner or group does the task card for its level. Score with the rubric.':isReadyLesson(L)?'Give each group the worksheet for its level (Foundation, Core or Extension). Help the Foundation group first.':'[Independent practice]',nWrap()],
+      '4a':[nAct(),`Ask: "${nKey()}" Let learners explain what they did.`,nRule()+nMod()+ex,'Learners answer the worksheet for their level, then the exit ticket.'],
+      '5e':[nHook(),nAct(),nMod()+ex+(N?'':' Key idea: '+F.rule),'Learners answer the worksheet for their level.','Exit ticket (3 items).']}[L.approach]
       :ph.map(([n])=>`[Write what you and the learners will do: ${n}]`);
     const lang=PHRASES[L.lang]||[];
-    const LX=typeof LESSONX!=='undefined'&&L.comp&&LESSONX[L.comp.id]||null;
-    const keyQ=`<p><b>${fl?'Susing tanong':'Key question'}:</b> ${esc(T.key)}</p>`+(LX?(LX.act?`<p><b>${fl?'Gawain sa klase':'Class activity'}:</b> ${esc(LX.act)}</p>`:'')+`<p><b>${fl?'Tanong sa talakayan':'Discussion question'}:</b> ${esc(LX.dq)}</p><p><b>${fl?'Bantayan (karaniwang pagkakamali)':'Watch for (common mistake)'}:</b> ${esc(LX.tip)}</p>`:'');
+    const keyQ=N?`<p><b>Key question:</b> ${esc(N.dq)}</p><p><b>Watch for (common mistake):</b> ${esc(N.tip)}</p>`:`<p><b>${fl?'Susing tanong':'Key question'}:</b> ${esc(T.key)}</p>`+(LX?(LX.act&&!LX.hook?`<p><b>${fl?'Gawain sa klase':'Class activity'}:</b> ${esc(LX.act)}</p>`:'')+`<p><b>${fl?'Tanong sa talakayan':'Discussion question'}:</b> ${esc(LX.dq)}</p><p><b>${fl?'Bantayan (karaniwang pagkakamali)':'Watch for (common mistake)'}:</b> ${esc(LX.tip)}</p>`:'');
     const langHtml=lang.length?`<p><b>Classroom language:</b> ${lang.map(([e,t])=>`${esc(e)} / <i>${esc(t)}</i>`).join(' · ')}</p>`:'';
     const tplNote=L.comp&&!isReadyLesson(L)?'<p class="note">This competency needs drawings, measuring or hands-on work, so GuroPrep gives a template. Add your own activity and items.</p>':'';
     const LT=litText(L);if(LT){const tt=`"${LT.title}"`;for(const k in body)if(typeof body[k]==='string')body[k]=body[k].replace('Read a short excerpt and think aloud',`Read aloud the first part of ${tt} and think aloud`).replace('analyze one excerpt using a chart: element → textual evidence → meaning → value shown',`reread ${tt} and complete the Character–Value Organizer (character → action or decision → value → individual or communal → evidence)`).replace('Pairs answer two questions on the worksheet',`Pairs answer two questions about ${tt} on the worksheet`)}
+    if(LT&&N)body[L.approach==='4a'?0:L.approach==='5e'?1:2]+=` Use "${LT.title}" on the worksheet.`;
     const mats=LT?`${'"'+LT.title+'"'} (an original ${LT.type==='drama'?'one-act scene':LT.type} printed on the worksheet), Character–Value Organizer (on the worksheet), chart paper, worksheet`:fill(T.materials);
     return `${tplNote}<p><b>${fl?'Mga kagamitan':'Materials'}:</b> ${esc(mats)}</p><ul>${ph.map(([n,m],i)=>`<li><b>${esc(fl&&FILPHASE[n]||n)} (${m} min):</b> ${esc(body[i]||'')}</li>`).join('')}</ul>${keyQ}${fl?'':langHtml}<p class="note">${fl?`Lokal na konteksto: ginamit sa mga halimbawa ang "${esc(filPlace())}". Palitan ang anumang halimbawa upang umangkop sa inyong klase.`:`Local context: examples use "${esc(place())}". Change any example to fit your class.`}</p>`;
   }
   if(s==='A'&&rubricOf(L)&&fl){const R=rubricOf(L);return `<p>Markahan ang gawain gamit ang rubrik na ito (${esc(R.title)}). Bigyan ang bawat pamantayan ng 4 (napakahusay), 3 (mahusay), 2 (katamtaman) o 1 (nangangailangan ng tulong).</p><ul>${R.rows.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p><b>Tagumpay:</b> hindi bababa sa 7 sa bawat 10 mag-aaral ang nakakuha ng 3 o 4 sa karamihan ng pamantayan.</p>`}
   if(s==='A'&&fl)return `<ul><li>Pagkatapos ng pagmomodelo, ipakikita ng mga mag-aaral ang sagot sa 2 mabilisang tanong gamit ang slate o daliri.</li><li>Habang may pangkatang gawain, umikot, makinig at iwasto agad ang mga mali.</li><li>Exit ticket (3 aytem, huling 5 minuto):</li></ul><div class="live" contenteditable="false" data-live="X"></div><p><b>Tagumpay:</b> hindi bababa sa 7 sa bawat 10 mag-aaral ang nakakuha ng 2 sa 3 tamang sagot.</p>`;
-  if(s==='W'&&fl)return `<p>Pagkatapos ng aralin, lagyan ng tsek ang isa:</p><ul><li>☐ Natutuhan ng karamihan. Tumuloy sa susunod na kasanayan.</li><li>☐ May ilang nangangailangan ng tulong. Muling pagtuturo sa maliit na pangkat: ${esc(fill(T.reteach))}</li><li>☐ Marami ang nangangailangan ng tulong. Ituro muli sa buong klase bukas gamit ang bagong halimbawa.</li></ul>${typeof LESSONX!=='undefined'&&L.comp&&LESSONX[L.comp.id]?`<p><b>Takdang-aralin:</b> ${esc(LESSONX[L.comp.id].hw)}</p>`:''}<p><b>Pagpapayaman (Enrichment):</b> ${esc(fill(T.enrich))}</p>${adjHtml(L)}<p><b>Mga tala:</b> ________________________________</p>${declHtml(L)}${signHtml(L)}`;
+  if(s==='W'&&fl)return `<p>Pagkatapos ng aralin, lagyan ng tsek ang isa:</p><ul><li>☐ Natutuhan ng karamihan. Tumuloy sa susunod na kasanayan.</li><li>☐ May ilang nangangailangan ng tulong. Muling pagtuturo sa maliit na pangkat: ${esc(fill(T.reteach))}</li><li>☐ Marami ang nangangailangan ng tulong. Ituro muli sa buong klase bukas gamit ang bagong halimbawa.</li></ul>${notesOf(L)?`<p><b>Takdang-aralin:</b> ${esc(notesOf(L).hw)}</p>`:''}<p><b>Pagpapayaman (Enrichment):</b> ${esc(fill(T.enrich))}</p>${adjHtml(L)}<p><b>Mga tala:</b> ________________________________</p>${declHtml(L)}${signHtml(L)}`;
   if(s==='A'&&rubricOf(L)){const R=rubricOf(L);return `<p>Score the task with this rubric (${esc(R.title)}). ${esc(RUBNOTE)}</p><ul>${R.rows.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p><b>Success:</b> at least 7 in 10 learners score 3 or 4 on most criteria.</p>`}
   if(s==='A')return `<ul><li>After modelling, learners show answers to 2 quick items on slates or fingers.</li><li>During group work, walk around, listen, and correct mistakes right away.</li><li>Exit ticket (3 items, last 5 minutes):</li></ul><div class="live" contenteditable="false" data-live="X"></div><p><b>Success:</b> at least 7 in 10 learners get 2 of 3 correct.</p>`;
-  if(s==='W')return `<p>After the lesson, tick one:</p><ul><li>☐ Most learners got it. Move to the next competency.</li><li>☐ Some need help. Small-group reteach: ${esc(fill(T.reteach))}</li><li>☐ Many need help. Reteach the whole class tomorrow with a new example.</li></ul>${typeof LESSONX!=='undefined'&&L.comp&&LESSONX[L.comp.id]?`<p><b>Homework (assignment):</b> ${esc(LESSONX[L.comp.id].hw)}</p>`:''}<p><b>Enrichment:</b> ${esc(fill(T.enrich))}</p>${adjHtml(L)}<p><b>Notes:</b> ________________________________</p>${declHtml(L)}${signHtml(L)}`;
+  if(s==='W')return `<p>After the lesson, tick one:</p><ul><li>☐ Most learners got it. Move to the next competency.</li><li>☐ Some need help. Small-group reteach: ${esc(fill(T.reteach))}</li><li>☐ Many need help. Reteach the whole class tomorrow with a new example.</li></ul>${notesOf(L)?`<p><b>Homework (assignment):</b> ${esc(notesOf(L).hw)}</p>`:''}<p><b>Enrichment:</b> ${esc(fill(T.enrich))}</p>${adjHtml(L)}<p><b>Notes:</b> ________________________________</p>${declHtml(L)}${signHtml(L)}`;
 }
 const SECNAMES={head:'Lesson details',I:'I — Intentions',L:'L — Learning experience',A:'A — Assessing learning',W:'W — Ways forward'};
 
@@ -5779,7 +5796,7 @@ function wireAI(d,L){
     go.disabled=true;st.textContent='Writing the steps… (about 10–30 seconds)';
     const ph=phaseSplit(L.approach,+L.duration),LT=litText(L);
     const ex=isReadyLesson(L)&&L.items&&L.items.C&&L.items.C[0];
-    const LXh=typeof LESSONX!=='undefined'&&L.comp&&LESSONX[L.comp.id]||null;
+    const LXh=notesOf(L);
     const body={grade:L.grade,subject:subjLabel(L.subject,L.grade),hint:LXh?((LXh.act?'Class activity idea: '+LXh.act+'\n':'')+'Common mistake to address: '+LXh.tip).slice(0,700):'',term:L.term,competency:L.title,objectives:htmlText(L.secs.I).slice(0,600),approach:L.approach,
       phases:ph.map(([n,m])=>({name:n,min:m})),local:place(),text:LT?LT.title:'',sample:ex?String(qOf(L.comp,ex)).slice(0,400):'',idea:idea.value.trim(),lang:aiLang(L),profile:profOk(L.prof)};/* class needs only (fixed keys); school details are never sent */
     try{
@@ -6047,7 +6064,7 @@ const csvq=v=>'"'+String(v).replace(/"/g,'""')+'"';
 /* ---------- Flow ---------- */
 function jumpUI(){const j=$('#jumpDl'),s2=$('#step2'),s3=$('#step3');if(!j||s2.classList.contains('hidden')){j&&j.classList.add('hidden');return}
   const r2=s2.getBoundingClientRect(),r3=s3.getBoundingClientRect(),h=window.innerHeight;j.classList.toggle('hidden',!(r2.top<h*0.6&&r3.top>h-40))}
-function openWeekly(){const h=location.hash;if(h==='#weeklyPrep'||h==='#testPrep'||h==='#wordPrep'||h==='#itemPrep'){const w=$(h);if(w){w.open=true;w.scrollIntoView()}}else if(h==='#mySchool')showSchoolForm()}
+function openWeekly(){const h=location.hash;if(h==='#weeklyPrep'||h==='#testPrep'||h==='#wordPrep'||h==='#actPrep'||h==='#itemPrep'){const w=$(h);if(w){w.open=true;w.scrollIntoView()}}else if(h==='#mySchool')showSchoolForm()}
 /* My school details live above the lesson plan. Before a lesson is open (link from the home page or the Test & TOS maker) the form is shown under step 1, and goes back when a lesson opens. */
 function showSchoolForm(){const det=$('#mySchool'),hold=$('#schoolHold'),s2=$('#step2');if(!det)return;
   if(s2&&s2.classList.contains('hidden')&&hold&&det.parentNode!==hold){hold.classList.add('card');hold.appendChild(det)}
@@ -6099,6 +6116,7 @@ document.addEventListener('DOMContentLoaded',()=>{
 <script src="./weekly-prep.js"></script>
 <script src="./science-extra.js"></script>
 <script src="./test-builder.js"></script>
+<script src="./activity-pages.js"></script>
 <script src="./word-games.js"></script>
 <script src="./item-analysis.js"></script>
 </body>
