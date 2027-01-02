@@ -23,6 +23,14 @@ One small service (`guroprep-ai`) that does four things:
    and let the AI suggest new writing rules from the 👎 drafts (you approve them before they are used).
    Saved without names or IPs; the teacher's typed "idea" is never saved.
 
+8. **GuroPrep LET totals (January 2027).** The card "GuroPrep LET" in admin.html shows the LET review site (let.guroprep.com): accounts, learners today / 7 days / 30 days, answers, study plans, timed tests, a 14-day table and answers by subject. `/api/admin/let` asks the LET server for its totals (`LET_STATS_URL`, default `http://127.0.0.1:13841/ops/summary`) with `LET_STATS_KEY`. Only counts are sent: no names, account numbers, answers or notes. Connect it once on the server:
+
+   ```sh
+   K=$(sudo docker compose -p moveuplet exec -T web cat /data/stats.key)
+   sudo sed -i '/^LET_STATS_KEY=/d' /etc/guroprep/ai.env && echo "LET_STATS_KEY=$K" | sudo tee -a /etc/guroprep/ai.env > /dev/null
+   sudo systemctl restart guroprep-ai
+   ```
+
 See everything at **https://guroprep.com/admin.html** (needs `ADMIN_KEY`). Data files: `/var/lib/guroprep/stats.json`, `applications.jsonl`, `ai-drafts.jsonl` (AI drafts and feedback) and `ai-rules.json` (extra writing rules).
 
 - `ai-server.js` — small Node.js service (no packages needed). Listens on `127.0.0.1:3001`; Nginx forwards `/api/` to it.
@@ -39,6 +47,8 @@ See everything at **https://guroprep.com/admin.html** (needs `ADMIN_KEY`). Data 
 | `DAILY_LIMIT_TOTAL` | `500` | Drafts for the whole site per day |
 | `AI_LEARNING` | `auto` | `auto`: good drafts become examples automatically · `review`: only drafts you pin in admin.html · `off`: save and use nothing |
 | `ADMIN_KEY` | (random, made by setup) | Password for admin.html |
+| `LET_STATS_KEY` | (empty) | Stats key of the LET site (`/data/stats.key` in its `web` container). Empty: the LET card shows how to connect. |
+| `LET_STATS_URL` | `http://127.0.0.1:13841/ops/summary` | Where the LET server answers. Change only if the LET site moves to another server (then use `https://let.guroprep.com/ops/summary`). |
 
 After changing settings: `sudo systemctl restart guroprep-ai`
 

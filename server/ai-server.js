@@ -592,6 +592,25 @@ function feedbackCsv() {
   const cols = ['submitted', 'type', 'message', 'page', 'contact', 'status', 'note'];
   return '\ufeff' + [cols.join(','), ...readFeedback().map(a => cols.map(c => csvCell(a[c])).join(','))].join('\r\n');
 }
+/* ---------- GuroPrep LET (let.guroprep.com) ----------
+   The LET review site keeps its own database. Its server gives site totals (counts only, no accounts or answers)
+   at /ops/summary to a caller that knows its stats key. admin.html shows them through /api/admin/let. */
+const LET_URL = process.env.LET_STATS_URL || 'http://127.0.0.1:13841/ops/summary';
+const LET_KEY = (process.env.LET_STATS_KEY || '').trim();
+async function letSummary() {
+  if (!LET_KEY) return {ok: false, reason: 'no-key'};
+  const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 6000);
+  try {
+    const r = await fetch(LET_URL, {headers: {'X-Stats-Key': LET_KEY}, signal: ctl.signal});
+    if (r.status === 401) return {ok: false, reason: 'wrong-key'};
+    if (r.status === 404) return {ok: false, reason: 'old-version'};
+    if (!r.ok) return {ok: false, reason: 'error', status: r.status};
+    return {ok: true, data: await r.json()};
+  } catch (e) {
+    return {ok: false, reason: 'unreachable'};
+  } finally { clearTimeout(timer); }
+}
+
 function adminOk(req) {
   const k = String(req.headers['x-admin-key'] || '');
   if (!ADMIN_KEY || k.length !== ADMIN_KEY.length) return false;
@@ -691,6 +710,7 @@ const server = http.createServer(async (req, res) => {
         if (KEY) { try { await callAI({system: 'Reply with JSON only: {"ok": true}', user: 'Test', temperature: 0, maxTokens: 50, timeoutMs: 30000}); } catch (e) {} }
         return send(res, 200, Object.assign({model: MODEL, setModel: SET_MODEL, keySet: !!KEY}, aiHealth));
       }
+      if (req.method === 'GET' && url === '/api/admin/let') return send(res, 200, await letSummary());
       if (req.method === 'GET' && url === '/api/admin/summary') { saveStats(); return send(res, 200, summary()); }
       if (req.method === 'GET' && url === '/api/admin/applications') return send(res, 200, {applications: readApps().reverse()});
       if (req.method === 'GET' && url === '/api/admin/applications.csv') {

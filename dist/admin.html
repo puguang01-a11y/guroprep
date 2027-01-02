@@ -61,6 +61,16 @@ button.small{padding:5px 10px;font-size:.85rem;border-radius:8px}
 
   <div class="kpis" id="kpis"></div>
 
+  <section class="card" id="letCard"><h2>🎓 GuroPrep LET · LET 备考网站 <a class="muted" href="https://let.guroprep.com/" target="_blank" rel="noopener" style="font-weight:400;font-size:.9rem">let.guroprep.com ↗</a></h2>
+    <div id="letNote" class="muted">…</div>
+    <div class="kpis" id="letKpis" style="margin-top:8px"></div>
+    <div class="two" id="letTables" style="display:none;margin-top:14px">
+      <div><h2 style="font-size:1rem">Last 14 days · 最近 14 天</h2><div class="wrap"><table id="letDays"></table></div></div>
+      <div><h2 style="font-size:1rem">Answers by subject, 30 days · 各科答题（30 天）</h2><div class="wrap"><table id="letAreas"></table></div>
+        <p class="muted" id="letMore"></p></div>
+    </div>
+    <p class="muted" id="letFoot" style="display:none"><b>Accounts</b> = people who signed in with Google or Facebook (one person who uses both counts twice). <b>Learners</b> = accounts that answered at least one question. Days follow Philippine time. Only totals are sent from the LET server: no names, account numbers, answers or notes.</p></section>
+
   <section class="card" id="devices"><h2>🎯 Teachers' devices this month (December goal)</h2>
     <div class="kpis" id="devKpis"></div>
     <div class="wrap"><table id="devMonths"></table></div>
@@ -130,6 +140,31 @@ button.small{padding:5px 10px;font-size:.85rem;border-radius:8px}
       (rows.length ? rows.map(function(r){ return '<tr>' + cols.map(function(c){ return '<td class="' + (c[2] ? 'n' : '') + (c[2] && r[c[0]] === 0 ? ' z' : '') + '"' + (c[4] ? ' title="' + esc(c[4]) + '"' : '') + '>' + (c[3] ? c[3](r) : esc(r[c[0]])) + '</td>'; }).join('') + '</tr>'; }).join('') : '<tr><td colspan="' + cols.length + '" class="muted">No data yet.</td></tr>') + '</tbody>';
   }
   function kpi(label, value, goal){ return '<div class="kpi"><b>' + esc(value) + '</b><span>' + esc(label) + '</span>' + (goal ? '<div class="goal">' + esc(goal) + '</div>' : '') + '</div>'; }
+  function drawLet(r){
+    var note = $('letNote'), show = function(on){ $('letTables').style.display = on ? 'grid' : 'none'; $('letFoot').style.display = on ? 'block' : 'none'; if (!on) $('letKpis').innerHTML = ''; };
+    if (!r.ok) {
+      show(false);
+      var why = {'no-key': 'Not connected yet · 还没有连接。', 'wrong-key': 'The LET stats key is wrong · 密钥不对。', 'old-version': 'The LET site has not been updated yet · LET 网站还没更新到新版本。', 'unreachable': 'The LET server did not answer · 连不上 LET 服务器。', 'error': 'The LET server returned an error · LET 服务器报错。'}[r.reason] || 'Not available.';
+      note.innerHTML = '<b>' + esc(why) + '</b> Run these three lines once on the server, then press Refresh · 在服务器上运行一次下面三行，再点 Refresh：' +
+        '<div class="steps">K=$(sudo docker compose -p moveuplet exec -T web cat /data/stats.key)\nsudo sed -i \'/^LET_STATS_KEY=/d\' /etc/guroprep/ai.env && echo "LET_STATS_KEY=$K" | sudo tee -a /etc/guroprep/ai.env > /dev/null\nsudo systemctl restart guroprep-ai</div>';
+      return;
+    }
+    var d = r.data, n = function(v){ return Number(v || 0).toLocaleString('en-US'); };
+    note.textContent = 'Updated ' + when(d.time) + ' · today is ' + d.today;
+    $('letKpis').innerHTML =
+      kpi('Accounts · 注册账号', n(d.accounts.total), '+' + n(d.accounts.new7) + ' in the last 7 days · ' + n(d.accounts.studied) + ' have answered a question') +
+      kpi('Learners today · 今日学习人数', n(d.learners.today), n(d.learners.week) + ' in 7 days · ' + n(d.learners.month) + ' in 30 days') +
+      kpi('Answers today · 今日答题', n(d.answers.today), n(d.answers.week) + ' in 7 days · ' + n(d.answers.total) + ' all time') +
+      kpi('Study plans · 学习计划', n(d.plans)) +
+      kpi('Timed tests · 限时测试', n(d.tests.finished), n(d.tests.started) + ' started') +
+      kpi('Chapters completed · 读完章节', n(d.chapters));
+    table('letDays', [['date','Day',0,function(x){ return esc(String(x.date).slice(5)); }],['accounts','New accounts',1],['learners','Learners',1],['answers','Answers',1]], d.days.slice().reverse());
+    var areas = Object.keys(d.areas).map(function(k){ var a = d.areas[k]; return {name: k, answers: a.answers, pct: a.answers ? Math.round(100 * a.right / a.answers) + '%' : '—'}; }).sort(function(a, b){ return b.answers - a.answers; });
+    table('letAreas', [['name','Subject'],['answers','Answers',1],['pct','Correct',1]], areas.length ? areas : [{name: 'No answers in the last 30 days', answers: '', pct: ''}]);
+    $('letMore').textContent = n(d.fieldPapers) + ' specialization paper(s) in progress or finished · ' + n(d.comments) + ' comment(s) · ' + n(d.reports) + ' open question report(s) · ' + n(d.files) + ' uploaded file(s)' + (d.accounts.tracked < d.accounts.total ? ' · New-account counts start on the day this version went live.' : '');
+    show(true);
+  }
+  async function loadLet(){ try { drawLet(await (await api('let')).json()); } catch (e) { $('letNote').textContent = 'Update the server to see this (git pull, then sudo systemctl restart guroprep-ai).'; } }
   function drawDevices(dv){
     dv = dv || {months: []};
     var g = dv.goal || {month: '2026-12', tried: 300, steady: 60};
@@ -168,7 +203,7 @@ button.small{padding:5px 10px;font-size:.85rem;border-radius:8px}
     var max = Math.max.apply(null, s.topSubjects.map(function(x){ return x.lessons; }).concat([1]));
     table('subjects', [['name','Grade · subject'],['lessons','Lessons',1],['bar','',0,function(r){ return '<div class="bar" style="width:' + Math.round(240 * r.lessons / max) + 'px"></div>'; }]], s.topSubjects);
     $('appCount').textContent = a.applications.length + ' application(s)';
-    loadAi(); loadLearning(); loadFeedback();
+    loadAi(); loadLearning(); loadFeedback(); loadLet();
     table('apps', [['submitted','Date',0,function(r){ return esc(String(r.submitted).slice(0, 10)); }],['name','Name'],['email','Email'],['mobile','Mobile'],['location','Location'],['courses','Wants to teach'],['testScore','IELTS / TOEFL score'],['currentWork','Current work'],['onlineExperience','Online exp.'],['availability','Availability'],['equipment','Equipment'],['internet','Internet']], a.applications);
   }
   var FB = [], FBT = {problem: '⚠️ Problem', suggestion: '💡 Suggestion', feature: '➕ New feature', other: '💬 Other'};
